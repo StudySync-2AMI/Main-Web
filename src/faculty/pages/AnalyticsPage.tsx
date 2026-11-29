@@ -1,0 +1,136 @@
+import React, { useState } from 'react';
+import { AlertTriangle, BarChart3, Send, CheckCircle2 } from 'lucide-react';
+import { mockStudentRoster } from '../data/facultyData';
+import { useTranslation } from '../context/LanguageContext';
+
+const GRADE_DISTRIBUTION = [
+  { grade: 'A / A-', count: 68, pct: 26, color: 'bg-emerald-500' },
+  { grade: 'B+ / B', count: 94, pct: 36, color: 'bg-blue-500' },
+  { grade: 'C+ / C', count: 62, pct: 24, color: 'bg-amber-500' },
+  { grade: 'D / F', count: 36, pct: 14, color: 'bg-rose-500' },
+];
+
+export const AnalyticsPage: React.FC = () => {
+  const { language } = useTranslation();
+  const isAr = language === 'ar';
+  const [nudgedIds, setNudgedIds] = useState<string[]>([]);
+
+  const handleNudge = (key: string) => {
+    setNudgedIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50">
+      <div className="max-w-6xl mx-auto space-y-5">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">
+            {isAr ? 'تحليلات الدفعة والإنذار المبكر' : 'Cohort Analytics & Early Risk Engine'}
+          </h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {isAr
+              ? 'رصد الطلاب المعرضين للخطر الأكاديمي مبكراً من خلال دمج نسب الغياب ودرجات أعمال السنة'
+              : 'Identify at-risk students early by combining absence rates, quiz/midterm scores, and GPA'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          {/* Early Risk Table */}
+          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600" />
+              <h2 className="text-sm font-bold text-slate-900">
+                {isAr ? 'مؤشر الخطر الأكاديمي للطلاب' : 'Student Risk Matrix'}
+              </h2>
+            </div>
+
+            <table className="w-full text-left rtl:text-right border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr>
+                  <th className="px-4 py-2.5">{isAr ? 'الطالب' : 'Student'}</th>
+                  <th className="px-4 py-2.5">{isAr ? 'المقرر' : 'Course'}</th>
+                  <th className="px-4 py-2.5">{isAr ? 'الغياب' : 'Absence'}</th>
+                  <th className="px-4 py-2.5">{isAr ? 'أعمال السنة' : 'Year-Work'}</th>
+                  <th className="px-4 py-2.5">{isAr ? 'التقييم' : 'Risk'}</th>
+                  <th className="px-4 py-2.5 text-right rtl:text-left">{isAr ? 'إجراء' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {mockStudentRoster.map((s) => {
+                  const key = `${s.studentId}-${s.courseCode}`;
+                  const absPct = Math.round((s.absentSessions / s.totalSessions) * 100);
+                  const yearWork = s.quizScore + s.midtermScore + s.labScore;
+                  const risk = absPct > 25 || yearWork < 28 ? 'High' : absPct > 15 ? 'Medium' : 'Low';
+                  const isNudged = nudgedIds.includes(key);
+
+                  return (
+                    <tr key={key} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-semibold text-slate-900">{isAr ? s.nameAr : s.name}</td>
+                      <td className="px-4 py-3 font-mono text-blue-700 font-bold">{s.courseCode}</td>
+                      <td className="px-4 py-3 font-mono">{absPct}%</td>
+                      <td className="px-4 py-3 font-mono">{yearWork} / 40</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`px-2 py-0.5 rounded font-bold text-[11px] border ${
+                            risk === 'High'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : risk === 'Medium'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {risk}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right rtl:text-left">
+                        {isNudged ? (
+                          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Sent
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleNudge(key)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-lg font-semibold cursor-pointer"
+                          >
+                            <Send className="w-3 h-3" />
+                            <span>{isAr ? 'تنبيه' : 'Nudge'}</span>
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Grade Distribution Card */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-blue-600" />
+              <h2 className="text-sm font-bold text-slate-900">
+                {isAr ? 'توزيع التقديرات المتوقع (CS301)' : 'CS301 Projected Distribution'}
+              </h2>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              {GRADE_DISTRIBUTION.map((row) => (
+                <div key={row.grade} className="space-y-1">
+                  <div className="flex justify-between font-semibold text-slate-700">
+                    <span>{row.grade}</span>
+                    <span className="font-mono text-slate-500">{row.count} students ({row.pct}%)</span>
+                  </div>
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div className={`h-full ${row.color}`} style={{ width: `${row.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
