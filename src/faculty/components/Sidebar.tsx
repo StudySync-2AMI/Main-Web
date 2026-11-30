@@ -37,7 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     { to: '/faculty/assignments', label: t('nav.assignments'), icon: ClipboardList },
     { to: '/faculty/materials', label: t('nav.materials'), icon: FolderGit2 },
     { to: '/faculty/chat', label: t('nav.chat'), icon: MessageSquare },
-    { to: '/faculty/forum', label: t('nav.forum'), icon: HelpCircle },
+    { to: '/faculty/forum', label: language === 'ar' ? 'استفسارات الطلاب' : 'Official Inquiries', icon: HelpCircle },
     { to: '/faculty/office-hours', label: t('nav.officeHours'), icon: CalendarClock },
     { to: '/faculty/analytics', label: t('nav.analytics'), icon: BarChart3, profOnly: true },
     { to: '/faculty/advising', label: t('nav.advising'), icon: UserCheck2, badge: '2', profOnly: true },

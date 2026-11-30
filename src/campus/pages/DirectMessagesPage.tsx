@@ -100,11 +100,6 @@ export const DirectMessagesPage: React.FC = () => {
                     alt={user.name}
                     className="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200"
                   />
-                  <span
-                    className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
-                      user.status === 'online' ? 'bg-emerald-500' : 'bg-slate-400'
-                    }`}
-                  />
                 </div>
 
                 <div className="flex-1 min-w-0">

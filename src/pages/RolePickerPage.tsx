@@ -119,65 +119,65 @@ export const RolePickerPage: React.FC = () => {
     avatarClass: string;
     pillClass: string;
   }[] = [
-    {
-      id: 'test-student-campus',
-      role: 'student',
-      studentPortal: 'campus',
-      initials: 'KT',
-      name: 'Kareem Tarek',
-      nameAr: 'كريم طارق',
-      roleTag: 'Student',
-      roleTagAr: 'طالب',
-      portal: 'Campus Hub • Chats, AI Co-Pilot & Labs',
-      portalAr: 'المجتمع • المحادثات والمساعد الذكي',
-      icon: MessageSquare,
-      avatarClass: 'bg-blue-600 text-white',
-      pillClass: 'bg-blue-50 text-blue-700 border-blue-200/80',
-    },
-    {
-      id: 'test-student-sis',
-      role: 'student',
-      studentPortal: 'sis',
-      initials: 'KT',
-      name: 'Kareem Tarek',
-      nameAr: 'كريم طارق',
-      roleTag: 'Student',
-      roleTagAr: 'طالب',
-      portal: 'SIS Portal • Registration, Fawry & Grades',
-      portalAr: 'ابن الهيثم • التسجيل، فوري والدرجات',
-      icon: FileText,
-      avatarClass: 'bg-cyan-600 text-white',
-      pillClass: 'bg-cyan-50 text-cyan-700 border-cyan-200/80',
-    },
-    {
-      id: 'test-prof',
-      role: 'professor',
-      initials: 'AM',
-      name: 'Prof. Ahmed Mansour',
-      nameAr: 'أ.د. أحمد منصور',
-      roleTag: 'Professor',
-      roleTagAr: 'دكتور',
-      portal: 'Faculty Gate • Grading, Risk & Advising',
-      portalAr: 'بوابة الأساتذة • الدرجات والإرشاد',
-      icon: BookOpenCheck,
-      avatarClass: 'bg-violet-600 text-white',
-      pillClass: 'bg-violet-50 text-violet-700 border-violet-200/80',
-    },
-    {
-      id: 'test-ta',
-      role: 'ta',
-      initials: 'SN',
-      name: 'Eng. Sarah Nabil',
-      nameAr: 'م. سارة نبيل',
-      roleTag: 'TA',
-      roleTagAr: 'معيد',
-      portal: 'Faculty Gate • Labs, Attendance & Q&A',
-      portalAr: 'الهيئة المعاونة • المعامل والمنتدى',
-      icon: Users,
-      avatarClass: 'bg-emerald-600 text-white',
-      pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-    },
-  ];
+      {
+        id: 'test-student-campus',
+        role: 'student',
+        studentPortal: 'campus',
+        initials: 'KT',
+        name: 'Kareem Tarek',
+        nameAr: 'كريم طارق',
+        roleTag: 'Student',
+        roleTagAr: 'طالب',
+        portal: 'Campus Hub • Chats, AI Co-Pilot & Labs',
+        portalAr: 'المجتمع • المحادثات والمساعد الذكي',
+        icon: MessageSquare,
+        avatarClass: 'bg-blue-600 text-white',
+        pillClass: 'bg-blue-50 text-blue-700 border-blue-200/80',
+      },
+      {
+        id: 'test-student-sis',
+        role: 'student',
+        studentPortal: 'sis',
+        initials: 'KT',
+        name: 'Kareem Tarek',
+        nameAr: 'كريم طارق',
+        roleTag: 'Student',
+        roleTagAr: 'طالب',
+        portal: 'SIS Portal • Registration, Fawry & Grades',
+        portalAr: 'ابن الهيثم • التسجيل، فوري والدرجات',
+        icon: FileText,
+        avatarClass: 'bg-cyan-600 text-white',
+        pillClass: 'bg-cyan-50 text-cyan-700 border-cyan-200/80',
+      },
+      {
+        id: 'test-prof',
+        role: 'professor',
+        initials: 'AM',
+        name: 'Prof. Ahmed Mansour',
+        nameAr: 'أ.د. أحمد منصور',
+        roleTag: 'Professor',
+        roleTagAr: 'دكتور',
+        portal: 'Faculty Gate • Grading, Risk & Advising',
+        portalAr: 'بوابة الأساتذة • الدرجات والإرشاد',
+        icon: BookOpenCheck,
+        avatarClass: 'bg-violet-600 text-white',
+        pillClass: 'bg-violet-50 text-violet-700 border-violet-200/80',
+      },
+      {
+        id: 'test-ta',
+        role: 'ta',
+        initials: 'SN',
+        name: 'Eng. Sarah Nabil',
+        nameAr: 'م. سارة نبيل',
+        roleTag: 'TA',
+        roleTagAr: 'معيد',
+        portal: 'Faculty Gate • Labs, Attendance & Q&A',
+        portalAr: 'الهيئة المعاونة • المعامل والمنتدى',
+        icon: Users,
+        avatarClass: 'bg-emerald-600 text-white',
+        pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      },
+    ];
 
   const inputBaseClass =
     'w-full h-11 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10';
@@ -264,11 +264,10 @@ export const RolePickerPage: React.FC = () => {
                     setAuthTab('login');
                     setFormError(null);
                   }}
-                  className={`px-4 py-2 rounded-lg transition-all cursor-pointer ${
-                    authTab === 'login'
+                  className={`px-4 py-2 rounded-lg transition-all cursor-pointer ${authTab === 'login'
                       ? 'bg-white text-slate-900 shadow-xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                    }`}
                 >
                   {isAr ? 'تسجيل الدخول' : 'Sign In'}
                 </button>
@@ -280,11 +279,10 @@ export const RolePickerPage: React.FC = () => {
                     setAuthTab('signup');
                     setFormError(null);
                   }}
-                  className={`px-4 py-2 rounded-lg transition-all cursor-pointer ${
-                    authTab === 'signup'
+                  className={`px-4 py-2 rounded-lg transition-all cursor-pointer ${authTab === 'signup'
                       ? 'bg-white text-slate-900 shadow-xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                    }`}
                 >
                   {isAr ? 'حساب جديد' : 'Sign Up'}
                 </button>
@@ -302,22 +300,20 @@ export const RolePickerPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setStudentTarget('campus')}
-                      className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-                        studentTarget === 'campus'
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${studentTarget === 'campus'
                           ? 'bg-white text-blue-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                        }`}
                     >
                       {isAr ? 'المجتمع (Hub)' : 'Campus Hub'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setStudentTarget('sis')}
-                      className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-                        studentTarget === 'sis'
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${studentTarget === 'sis'
                           ? 'bg-white text-blue-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                        }`}
                     >
                       {isAr ? 'ابن الهيثم (SIS)' : 'SIS Portal'}
                     </button>
@@ -338,11 +334,10 @@ export const RolePickerPage: React.FC = () => {
                       key={r.id}
                       type="button"
                       onClick={() => handleRoleChangeInForm(r.id)}
-                      className={`h-10 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                        active
+                      className={`h-10 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${active
                           ? 'bg-blue-50/80 text-blue-700 border-blue-300 ring-2 ring-blue-600/10'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
-                      }`}
+                        }`}
                     >
                       <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
                       <span className="truncate">{r.label}</span>

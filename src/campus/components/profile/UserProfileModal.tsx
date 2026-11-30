@@ -1,22 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User } from '../../types/chat';
-import { 
-  X, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  MessageSquare, 
-  UserPlus, 
-  Share2, 
-  Globe, 
-  Code2, 
-  Sparkles, 
-  Award, 
-  BookOpen,
-  Calendar,
+import {
+  X,
+  Mail,
+  MapPin,
+  Clock,
+  MessageSquare,
+  Globe,
   ExternalLink,
-  Check
+  CalendarClock,
 } from 'lucide-react';
 
 interface UserProfileModalProps {
@@ -31,7 +24,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onSendMessage,
 }) => {
   const navigate = useNavigate();
-  const [invited, setInvited] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -47,6 +39,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const isDoctor = user.role === 'doctor';
   const isTA = user.role === 'ta';
+  const isStaff = isDoctor || isTA;
 
   const handleMessageClick = () => {
     if (onSendMessage) {
@@ -57,228 +50,168 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     onClose();
   };
 
-  const handleInviteSquad = () => {
-    setInvited(true);
-    setTimeout(() => setInvited(false), 2500);
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${user.name}'s Profile`}
-      className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200"
+      onClick={onClose}
+      className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50"
     >
-      <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 relative">
-        {/* Cover Banner */}
-        <div className="h-32 w-full relative bg-gradient-to-r from-teal-700 via-emerald-600 to-slate-900">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 text-xs"
+      >
+        {/* Clean Cover Banner */}
+        <div className="h-24 w-full relative bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900">
           {user.coverImage && (
             <img
               src={user.coverImage}
               alt="Cover"
-              className="w-full h-full object-cover opacity-60"
+              className="w-full h-full object-cover opacity-75"
             />
           )}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 p-1.5 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors backdrop-blur-xs cursor-pointer"
+            aria-label="Close profile"
+            className="absolute top-3 right-3 p-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Profile Content */}
-        <div className="px-6 pb-6 pt-0 relative">
-          {/* Avatar & Main Identity */}
-          <div className="flex justify-between items-end -mt-12 mb-3">
-            <div className="relative">
+        <div className="px-5 pb-5 space-y-4">
+          {/* Avatar overlapping banner */}
+          <div className="flex items-end justify-between gap-3 -mt-10 relative z-10">
+            <div className="relative shrink-0">
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="w-24 h-24 rounded-2xl object-cover ring-4 ring-white shadow-lg bg-slate-100"
-              />
-              <span
-                className={`absolute bottom-1 right-1 w-4 h-4 rounded-full ring-2 ring-white ${
-                  user.status === 'online'
-                    ? 'bg-emerald-500'
-                    : user.status === 'busy'
-                    ? 'bg-rose-500'
-                    : 'bg-slate-400'
-                }`}
+                className="w-20 h-20 rounded-2xl object-cover ring-4 ring-white shadow-md bg-slate-100"
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleMessageClick}
-                aria-label={`Send direct message to ${user.name}`}
-                className="flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>Message</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleInviteSquad}
-                aria-label={`Invite ${user.name} to study squad`}
-                className={`p-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  invited
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                }`}
-                title={invited ? 'Invitation Sent!' : 'Invite to Study Squad'}
-              >
-                {invited ? <Check className="w-4 h-4 text-emerald-600" /> : <UserPlus className="w-4 h-4" />}
-              </button>
-            </div>
+            <span className="text-[11px] text-slate-500 font-medium truncate max-w-[200px]">
+              {user.faculty}
+            </span>
           </div>
 
-          {/* Names & Role */}
+          {/* Name & Role */}
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xl font-black text-slate-900">{user.name}</h3>
-              {user.nameAr && (
-                <span className="text-xs text-slate-500 font-semibold">({user.nameAr})</span>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 mt-1">
+            <h3 className="text-lg font-extrabold text-slate-900 leading-tight">{user.name}</h3>
+            {user.nameAr && (
+              <p className="text-[11px] text-slate-400 font-medium">{user.nameAr}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
               {isDoctor && (
-                <span className="bg-purple-100 text-purple-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-purple-200">
-                  Professor / Faculty Doctor
+                <span className="bg-violet-50 text-violet-700 border border-violet-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  Professor
                 </span>
               )}
               {isTA && (
-                <span className="bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-blue-200">
-                  Teaching Assistant (TA)
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  Teaching Assistant
                 </span>
               )}
-              {!isDoctor && !isTA && (
-                <span className="bg-teal-100 text-teal-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-teal-200">
+              {!isStaff && (
+                <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
                   Student • Level {user.level || 3}
                 </span>
               )}
-              <span className="text-xs text-slate-500">{user.department || user.faculty}</span>
+              <span className="text-[11px] text-slate-500">
+                {user.department} • {user.faculty}
+              </span>
             </div>
-
-            {/* Custom Status Message */}
-            {user.statusMessage && (
-              <div className="mt-2.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-center gap-2">
-                <span className="text-sm">💬</span>
-                <span className="italic font-medium">{user.statusMessage}</span>
-              </div>
-            )}
           </div>
 
           {/* Bio */}
-          {user.bio && (
-            <p className="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
-              {user.bio}
-            </p>
-          )}
+          {user.bio && <p className="text-xs text-slate-600 leading-relaxed">{user.bio}</p>}
 
-          {/* Doctor / TA Office Hours Section */}
-          {(user.officeHours || user.officeLocation) && (
-            <div className="mt-3 p-3 bg-purple-50/60 border border-purple-200/80 rounded-2xl text-xs space-y-1.5 text-purple-950">
-              <span className="font-bold text-[11px] text-purple-800 uppercase tracking-wider block">
+          {/* Professor / TA Office Hours */}
+          {isStaff && (user.officeHours || user.officeLocation) && (
+            <div className="p-3.5 bg-blue-50/60 border border-blue-200/80 rounded-xl space-y-1.5 text-slate-800">
+              <span className="font-bold text-[11px] text-blue-800 uppercase tracking-wider block">
                 Office Hours & Location
               </span>
               {user.officeHours && (
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-purple-700" />
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   <span>{user.officeHours}</span>
                 </div>
               )}
               {user.officeLocation && (
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-purple-700" />
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   <span>{user.officeLocation}</span>
                 </div>
               )}
             </div>
           )}
 
-          {/* Badges Earned */}
-          {user.badges && user.badges.length > 0 && (
-            <div className="mt-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Campus Badges & Achievements
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {user.badges.map((b) => (
-                  <div
-                    key={b.id}
-                    title={b.description}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border ${b.color}`}
-                  >
-                    <span>{b.icon}</span>
-                    <span>{b.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Skills Tags */}
-          {user.skills && user.skills.length > 0 && (
-            <div className="mt-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Skills & Tech Stack
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {user.skills.map((skill, i) => (
-                  <span
-                    key={i}
-                    className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-0.5 rounded-lg border border-slate-200"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Social Links & Meta */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              {user.github && (
+          {/* Social & Contact Links */}
+          {(user.email || user.linkedin || user.github) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {user.email && (
                 <a
-                  href={user.github}
-                  
-                  className="flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-teal-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200"
-                  title="GitHub Profile"
+                  href={`mailto:${user.email}`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium"
                 >
-                  <Code2 className="w-3.5 h-3.5" />
-                  <span>GitHub</span>
+                  <Mail className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{user.email}</span>
                 </a>
               )}
               {user.linkedin && (
                 <a
                   href={user.linkedin}
-                  
-                  className="flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"
-                  title="LinkedIn Profile"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 hover:text-blue-700 font-semibold"
                 >
-                  <Globe className="w-3.5 h-3.5" />
+                  <Globe className="w-3.5 h-3.5 text-blue-600" />
                   <span>LinkedIn</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               )}
-              {user.email && (
+              {user.github && (
                 <a
-                  href={`mailto:${user.email}`}
-                  className="p-1.5 text-slate-600 hover:text-teal-600 hover:bg-slate-100 rounded-lg transition-colors"
-                  title={user.email}
+                  href={user.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 hover:text-blue-700 font-semibold"
                 >
-                  <Mail className="w-4 h-4" />
+                  <Globe className="w-3.5 h-3.5 text-slate-600" />
+                  <span>GitHub / Portfolio</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               )}
             </div>
+          )}
 
-            <div className="text-[11px] text-slate-400">
-              Joined {user.joinedDate || 'Fall 2024'}
-            </div>
+          {/* Actions */}
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={handleMessageClick}
+              className="flex-1 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>Message</span>
+            </button>
+
+            {isStaff && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate('/student/campus/office-hours');
+                }}
+                className="h-10 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <CalendarClock className="w-4 h-4 text-blue-600" />
+                <span>Book Office Hours</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

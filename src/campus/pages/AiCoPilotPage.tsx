@@ -1,35 +1,41 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { currentUser } from '../data/mockData';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../context/LanguageContext';
 import { MarkdownRenderer } from '../components/common/MarkdownRenderer';
-import { 
-  Bot, 
-  Send, 
-  Sparkles, 
-  Plus, 
-  Search, 
-  Trash2, 
-  Copy, 
-  Check, 
-  RotateCcw, 
-  Paperclip, 
+import {
+  Sparkles,
+  Send,
+  Plus,
+  Search,
+  Trash2,
+  Copy,
+  Check,
+  RotateCcw,
+  Paperclip,
   X,
   FileText,
   Download,
-  Key,
-  Square,
-  Pencil,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings2
+  Image as ImageIcon,
+  Mic,
+  Square,
+  Volume2,
 } from 'lucide-react';
+
+interface MediaAttachment {
+  id: string;
+  name: string;
+  size: string;
+  kind: 'image' | 'audio' | 'file';
+  url?: string;
+}
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  attachment?: { name: string; content: string };
+  attachments?: MediaAttachment[];
 }
 
 interface ChatSession {
@@ -40,129 +46,54 @@ interface ChatSession {
   messages: ChatMessage[];
 }
 
-type CoPilotMode = 'general' | 'debugger' | 'tracer' | 'quizzer';
+const STORAGE_KEY = 'studysync_copilot_sessions_v3';
 
-const STORAGE_KEY = 'studysync_copilot_sessions_v1';
-const API_KEY_STORAGE = 'studysync_gemini_api_key';
-const MODEL_STORAGE = 'studysync_gemini_model';
+const COURSES = [
+  { code: 'GEN', name: 'General (No Subject)' },
+  { code: 'HUM201', name: 'Research Methodology & Ethics' },
+  { code: 'ENG204', name: 'Technical & Academic Presentations' },
+  { code: 'CS301', name: 'Advanced Algorithms' },
+  { code: 'CS302', name: 'Operating Systems' },
+  { code: 'AI304', name: 'Applied Data & Neural Models' },
+];
 
 const DEFAULT_SESSIONS: ChatSession[] = [
   {
     id: 'session-1',
-    title: 'LCS Recurrence & Space Optimization',
-    courseCode: 'CS301',
+    title: 'General Study & Lecture Notes',
+    courseCode: 'GEN',
     updatedAt: 'Today',
     messages: [
       {
-        id: 'msg-1',
+        id: 'm1',
         role: 'user',
-        content: 'Can you derive the mathematical recurrence for Longest Common Subsequence (LCS) and show the $O(\\min(m,n))$ space optimization?',
+        content: 'Summarize the three core ethical principles from the Belmont Report.',
         timestamp: '10:15 AM',
       },
       {
-        id: 'msg-2',
+        id: 'm2',
         role: 'assistant',
-        content: `### Longest Common Subsequence (LCS) Formulation
+        content: `### The Belmont Report — 3 Core Ethical Principles
 
-Given two sequences $X = \\langle x_1, x_2, \\dots, x_m \\rangle$ and $Y = \\langle y_1, y_2, \\dots, y_n \\rangle$, let $c[i, j]$ denote the length of an LCS of prefixes $X_i$ and $Y_j$.
-
-#### 1. Optimal Substructure Recurrence
-$$
-c[i, j] = \\begin{cases} 
-0 & \\text{if } i = 0 \\text{ or } j = 0 \\\\
-c[i-1, j-1] + 1 & \\text{if } i, j > 0 \\text{ and } x_i = y_j \\\\
-\\max(c[i, j-1], c[i-1, j]) & \\text{if } i, j > 0 \\text{ and } x_i \\neq y_j 
-\\end{cases}
-$$
-
-#### 2. Space Optimization to $O(\\min(m, n))$
-Since computing row $c[i, \\cdot]$ only depends on $c[i-1, \\cdot]$, we only keep two 1D rows:
-
-\`\`\`cpp
-int lcsOptimized(const string& s1, const string& s2) {
-    int m = s1.size(), n = s2.size();
-    if (m < n) return lcsOptimized(s2, s1); // Keep n smaller
-    
-    vector<int> prev(n + 1, 0), curr(n + 1, 0);
-    for (int i = 1; i <= m; i++) {
-        for (int j = 1; j <= n; j++) {
-            if (s1[i - 1] == s2[j - 1])
-                curr[j] = prev[j - 1] + 1;
-            else
-                curr[j] = max(curr[j - 1], prev[j]);
-        }
-        swap(prev, curr);
-    }
-    return prev[n];
-}
-\`\`\`
-
-| Metric | Standard 2D DP | Space-Optimized DP |
-| :--- | :---: | :---: |
-| **Time Complexity** | $O(m \\cdot n)$ | $O(m \\cdot n)$ |
-| **Space Complexity** | $O(m \\cdot n)$ | $O(\\min(m, n))$ |
-| **Reconstructs String?** | Yes | Length only |
-
-> **Exam Tip:** If the problem asks for the actual subsequence string (not just its length), keep the $O(m \\cdot n)$ table or use Hirschberg's divide-and-conquer algorithm.`,
-        timestamp: '10:16 AM',
-      },
-    ],
-  },
-  {
-    id: 'session-2',
-    title: 'xv6 swtch.S Assembly & Context Swap',
-    courseCode: 'CS302',
-    updatedAt: 'Yesterday',
-    messages: [
-      {
-        id: 'msg-3',
-        role: 'user',
-        content: 'How does xv6 switch processes in `swtch.S`?',
-        timestamp: 'Yesterday',
-      },
-      {
-        id: 'msg-4',
-        role: 'assistant',
-        content: `### Process Context Switching in xv6 (\`swtch.S\`)
-
-\`swtch(struct context **old, struct context *new)\` saves the current kernel thread's callee-saved registers onto its kernel stack, swaps \`%esp\`, and returns into the new context:
-
-\`\`\`assembly
-.globl swtch
-swtch:
-  movl 4(%esp), %eax      # old context**
-  movl 8(%esp), %edx      # new context*
-
-  pushl %ebp
-  pushl %ebx
-  pushl %esi
-  pushl %edi
-
-  movl %esp, (%eax)       # *old = %esp
-  movl %edx, %esp         # %esp = new
-
-  popl %edi
-  popl %esi
-  popl %ebx
-  popl %ebp
-  ret
-\`\`\`
-
-When \`ret\` executes, the CPU pops the saved \`%eip\` from the **new** kernel stack and resumes the target thread.`,
-        timestamp: 'Yesterday',
+1. **Respect for Persons (Autonomy)** — Voluntary participation via informed consent and extra protection for vulnerable groups.
+2. **Beneficence** — Maximize benefits while minimizing physical, psychological, and privacy risks.
+3. **Justice** — Fair distribution of research burdens and benefits across populations.`,
+        timestamp: '10:15 AM',
       },
     ],
   },
 ];
 
-const COURSES = [
-  { code: 'CS301', name: 'Advanced Algorithms' },
-  { code: 'CS302', name: 'Operating Systems' },
-  { code: 'AI304', name: 'Deep Learning & Neural Nets' },
-  { code: 'IS305', name: 'Cloud Database Systems' },
-  { code: 'SE303', name: 'Software Architecture' },
-  { code: 'GEN', name: 'General Academic Study' },
-];
+const formatBytes = (bytes: number) => {
+  const kb = bytes / 1024;
+  return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`;
+};
+
+const classifyFile = (file: File): MediaAttachment['kind'] => {
+  if (file.type.startsWith('image/')) return 'image';
+  if (file.type.startsWith('audio/')) return 'audio';
+  return 'file';
+};
 
 export const AiCoPilotPage: React.FC = () => {
   const { language } = useTranslation();
@@ -176,518 +107,330 @@ export const AiCoPilotPage: React.FC = () => {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     return DEFAULT_SESSIONS;
   });
 
   const [activeSessionId, setActiveSessionId] = useState<string>(sessions[0].id);
-  const [selectedCourse, setSelectedCourse] = useState<string>(sessions[0].courseCode || 'CS301');
-  const [copilotMode, setCopilotMode] = useState<CoPilotMode>('general');
   const [searchHistory, setSearchHistory] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
 
   const [inputPrompt, setInputPrompt] = useState('');
-  const [attachedFile, setAttachedFile] = useState<{ name: string; content: string } | null>(null);
+  const [attachments, setAttachments] = useState<MediaAttachment[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
-  // Live Gemini API Settings
-  const [apiKey, setApiKey] = useState<string>(() => localStorage.getItem(API_KEY_STORAGE) || '');
-  const [modelName, setModelName] = useState<string>(() => localStorage.getItem(MODEL_STORAGE) || 'gemini-2.5-flash');
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [tempKey, setTempKey] = useState(apiKey);
+  // Voice recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const demoTimerRef = useRef<number | null>(null);
-
-  const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+      // Strip blob URLs when persisting to localStorage
+      const serializable = sessions.map((s) => ({
+        ...s,
+        messages: s.messages.map((m) => ({
+          ...m,
+          attachments: m.attachments?.map((a) => ({ ...a, url: undefined })),
+        })),
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
     } catch {
       // ignore quota errors
     }
   }, [sessions]);
 
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeSessionId) || sessions[0],
+    [sessions, activeSessionId]
+  );
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeSession.messages.length, isGenerating]);
 
-  const handleTextareaInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInputPrompt(e.target.value);
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 180)}px`;
-    }
-  };
+  const filteredSessions = useMemo(() => {
+    if (!searchHistory.trim()) return sessions;
+    const q = searchHistory.toLowerCase();
+    return sessions.filter(
+      (s) => s.title.toLowerCase().includes(q) || s.courseCode.toLowerCase().includes(q)
+    );
+  }, [sessions, searchHistory]);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = typeof reader.result === 'string' ? reader.result : '';
-      setAttachedFile({
-        name: file.name,
-        content: text.slice(0, 12000), // cap size for prompt context
-      });
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = tempKey.trim();
-    setApiKey(cleaned);
-    localStorage.setItem(API_KEY_STORAGE, cleaned);
-    localStorage.setItem(MODEL_STORAGE, modelName);
-    setIsSettingsOpen(false);
-  };
-
-  const handleCreateNewChat = () => {
+  const handleNewChat = () => {
     const newSession: ChatSession = {
       id: 'session-' + Date.now(),
-      title: isAr ? `محادثة ${selectedCourse}` : `New ${selectedCourse} Chat`,
-      courseCode: selectedCourse,
+      title: isAr ? 'محادثة جديدة' : 'New Study Chat',
+      courseCode: 'GEN',
       updatedAt: 'Just now',
       messages: [],
     };
     setSessions((prev) => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
-    setTimeout(() => textareaRef.current?.focus(), 50);
+    setInputPrompt('');
+    setAttachments([]);
   };
 
-  const handleDeleteSession = (e: React.MouseEvent, id: string) => {
+  const handleDeleteSession = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const remaining = sessions.filter((s) => s.id !== id);
-    if (remaining.length === 0) {
-      const fresh: ChatSession = {
-        id: 'session-' + Date.now(),
-        title: `New ${selectedCourse} Chat`,
-        courseCode: selectedCourse,
-        updatedAt: 'Just now',
-        messages: [],
+    setSessions((prev) => {
+      const remaining = prev.filter((s) => s.id !== id);
+      if (remaining.length === 0) {
+        const fresh: ChatSession = {
+          id: 'session-' + Date.now(),
+          title: isAr ? 'محادثة جديدة' : 'New Study Chat',
+          courseCode: 'GEN',
+          updatedAt: 'Just now',
+          messages: [],
+        };
+        setActiveSessionId(fresh.id);
+        return [fresh];
+      }
+      if (activeSessionId === id) setActiveSessionId(remaining[0].id);
+      return remaining;
+    });
+  };
+
+  const handleCourseChange = (code: string) => {
+    setSessions((prev) =>
+      prev.map((s) => (s.id === activeSession.id ? { ...s, courseCode: code } : s))
+    );
+  };
+
+  const addFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const next: MediaAttachment[] = Array.from(files).map((file) => {
+      const kind = classifyFile(file);
+      return {
+        id: 'att-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: file.name,
+        size: formatBytes(file.size),
+        kind,
+        url: kind === 'image' || kind === 'audio' ? URL.createObjectURL(file) : undefined,
       };
-      setSessions([fresh]);
-      setActiveSessionId(fresh.id);
+    });
+    setAttachments((prev) => [...prev, ...next]);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.files;
+    if (items && items.length > 0) {
+      addFiles(items);
+    }
+  };
+
+  const toggleVoiceRecording = async () => {
+    if (isRecording && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
       return;
     }
-    setSessions(remaining);
-    if (activeSessionId === id) {
-      setActiveSessionId(remaining[0].id);
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      // Fallback demo audio attachment if mic API unavailable
+      setAttachments((prev) => [
+        ...prev,
+        {
+          id: 'aud-' + Date.now(),
+          name: `Voice_Note_${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.webm`,
+          size: '48 KB',
+          kind: 'audio',
+        },
+      ]);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        setAttachments((prev) => [
+          ...prev,
+          {
+            id: 'aud-' + Date.now(),
+            name: `Voice_Note_${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.webm`,
+            size: formatBytes(blob.size),
+            kind: 'audio',
+            url,
+          },
+        ]);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecording(true);
+    } catch {
+      setIsRecording(false);
     }
   };
 
-  const handleExportMarkdown = () => {
-    const md = activeSession.messages
-      .map((m) => `## ${m.role === 'user' ? 'Student' : 'StudySync Co-Pilot'} (${m.timestamp})\n\n${m.content}\n`)
-      .join('\n---\n\n');
-    const blob = new Blob([`# ${activeSession.title} (${activeSession.courseCode})\n\n${md}`], {
-      type: 'text/markdown;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeSession.courseCode}_${activeSession.title.replace(/[^a-z0-9]+/gi, '_')}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const handleSend = (promptOverride?: string) => {
+    const text = (promptOverride ?? inputPrompt).trim();
+    if ((!text && attachments.length === 0) || isGenerating) return;
 
-  const handleStopGenerating = () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    if (demoTimerRef.current) {
-      window.clearTimeout(demoTimerRef.current);
-      demoTimerRef.current = null;
-    }
-    setIsGenerating(false);
-  };
-
-  const buildSystemInstruction = () => {
-    const courseObj = COURSES.find((c) => c.code === selectedCourse);
-    const modeDescriptions: Record<CoPilotMode, string> = {
-      general: 'Provide clear, rigorous university-level academic explanations.',
-      debugger: 'Act as a compiler & systems bug doctor. Diagnose root causes, memory/pointer issues, and provide fixed code.',
-      tracer: 'Provide step-by-step algorithm execution traces, Markdown tables, and complexity proofs.',
-      quizzer: 'Generate challenging university midterm/final style practice questions with hidden/detailed solutions.',
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const usedAttachments = [...attachments];
+    const userMsg: ChatMessage = {
+      id: 'u-' + Date.now(),
+      role: 'user',
+      content: text || (isAr ? 'تحليل المرفقات المرسلة' : 'Analyze the attached media'),
+      timestamp: nowTime,
+      attachments: usedAttachments.length > 0 ? usedAttachments : undefined,
     };
-    return `You are StudySync Academic Co-Pilot for an Egyptian computer science & AI university student.
-Current Course: ${selectedCourse} (${courseObj?.name || ''}).
-Mode: ${modeDescriptions[copilotMode]}
-Formatting rules:
-- Always format responses in clean GitHub-Flavored Markdown (headings, tables, fenced code blocks with language tags).
-- Always format ALL mathematical formulas, recurrences, complexity bounds ($O(n \\log n)$), and equations in LaTeX using $...$ for inline math and $$...$$ for display math.
-- Respond in the same language the student uses (Arabic or English).`;
-  };
 
-  const generateFallbackResponse = (prompt: string, file?: { name: string; content: string } | null): string => {
-    const lower = prompt.toLowerCase();
+    const currentCourse = activeSession.courseCode;
+    const courseLabel =
+      currentCourse === 'GEN'
+        ? 'General Study'
+        : COURSES.find((c) => c.code === currentCourse)?.name || currentCourse;
 
-    if (file) {
-      return `### 📄 File Analysis: \`${file.name}\`
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSession.id
+          ? {
+              ...s,
+              title:
+                s.messages.length === 0
+                  ? (text || usedAttachments[0]?.name || 'New Chat').slice(0, 42)
+                  : s.title,
+              updatedAt: 'Just now',
+              messages: [...s.messages, userMsg],
+            }
+          : s
+      )
+    );
 
-I reviewed **\`${file.name}\`** (${file.content.split('\n').length} lines) in the context of **${selectedCourse}**.
-
-#### Observations & Complexity Check
-- Check boundary conditions (\`null\` / empty input) before indexing or dereferencing.
-- If this involves nested loops or recursion, verify whether memoization can reduce worst-case time from $O(2^n)$ to $O(n^2)$.
-
-\`\`\`
-// Attached snippet preview (${file.name}):
-${file.content.split('\n').slice(0, 8).join('\n')}
-\`\`\`
-
-> **Tip:** Add a Gemini API key via the **Settings (Key icon)** in the top bar for live, line-by-line AI code review of your uploaded files.`;
-    }
-
-    if (copilotMode === 'debugger' || lower.includes('segfault') || lower.includes('error') || lower.includes('bug')) {
-      return `### 🐞 Compiler & Memory Diagnostic (${selectedCourse})
-
-**Root Cause:**
-A segmentation fault (\`SIGSEGV\`) or undefined behavior typically occurs when dereferencing \`nullptr\` or accessing an out-of-bounds index $i \\ge n$.
-
-\`\`\`cpp
-// ❌ Unsafe: crashes when head == nullptr
-Node* curr = head;
-while (curr->next != nullptr) { curr = curr->next; }
-
-// ✅ Safe: O(1) guard clause
-if (head == nullptr) return;
-Node* curr = head;
-while (curr->next != nullptr) {
-    curr = curr->next;
-}
-\`\`\`
-
-- **Invariant:** Always validate \`ptr != nullptr\` before \`ptr->member\`.`;
-    }
-
-    if (copilotMode === 'quizzer' || lower.includes('quiz') || lower.includes('exam') || lower.includes('امتحان')) {
-      return `### 📝 Practice Midterm Question — ${selectedCourse}
-
-**Question:**
-Consider Bellman-Ford on a weighted directed graph $G = (V, E)$. How many edge-relaxation passes are required to find shortest paths, and how is a negative cycle detected?
-
-| Algorithm | Time Complexity | Negative Weights | Negative Cycle Detection |
-| :--- | :---: | :---: | :---: |
-| **Dijkstra (Min-Heap)** | $O((V + E) \\log V)$ | ❌ No | ❌ No |
-| **Bellman-Ford** | $O(|V| \\cdot |E|)$ | ✅ Yes | ✅ Yes (on $|V|$-th pass) |
-
-**Relaxation Step:**
-$$
-d^{(k)}[v] = \\min\\Big(d^{(k-1)}[v], \\; \\min_{(u,v) \\in E} \\{d^{(k-1)}[u] + w(u,v)\\}\\Big)
-$$
-
-> **Answer:** Run $|V| - 1$ passes. If any edge $(u,v)$ still relaxes on the $|V|$-th pass, a negative-weight cycle is reachable from the source.`;
-    }
-
-    if (copilotMode === 'tracer' || lower.includes('trace') || lower.includes('matrix') || lower.includes('knapsack')) {
-      return `### 🧮 Step-by-Step 0/1 Knapsack Trace
-
-Given values $v = [10, 15, 40]$, weights $w = [1, 2, 3]$, capacity $W = 5$:
-
-$$
-dp[i, c] = \\max\\big(dp[i-1, c], \\; dp[i-1, c - w_i] + v_i\\big)
-$$
-
-| Item \\ Capacity $c$ | 0 | 1 | 2 | 3 | 4 | 5 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0 (Empty)** | 0 | 0 | 0 | 0 | 0 | 0 |
-| **1 ($w=1, v=10$)** | 0 | **10** | 10 | 10 | 10 | 10 |
-| **2 ($w=2, v=15$)** | 0 | 10 | **15** | **25** | 25 | 25 |
-| **3 ($w=3, v=40$)** | 0 | 10 | 15 | **40** | **50** | **55** |
-
-**Optimal Value:** $dp[3, 5] = 55$ (Items 2 and 3).`;
-    }
-
-    return `### Academic Analysis — ${selectedCourse}
-
-For your question *"${prompt.slice(0, 80)}"*:
-
-1. **Core Principle:** Break the problem into base cases and a recurrence relation. For divide-and-conquer recurrences of the form:
-   $$T(n) = aT\\left(\\frac{n}{b}\\right) + f(n)$$
-   compare $f(n)$ against $n^{\\log_b a}$ using the **Master Theorem**.
-
-2. **Quick Example:**
-   $$T(n) = 2T\\left(\\frac{n}{2}\\right) + \\Theta(n) \\implies T(n) = \\Theta(n \\log n)$$
-
-\`\`\`python
-def binary_search(arr, target):
-    lo, hi = 0, len(arr) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
-        if arr[mid] == target:
-            return mid
-        elif arr[mid] < target:
-            lo = mid + 1
-        else:
-            hi = mid - 1
-    return -1
-\`\`\`
-
-> Want **real live AI responses** for any arbitrary question? Click **Connect API Key** in the top-right to plug in your Gemini API key.`;
-  };
-
-  const runAssistantReply = async (
-    sessionSnapshot: ChatSession,
-    promptText: string,
-    fileSnapshot?: { name: string; content: string } | null
-  ) => {
+    if (!promptOverride) setInputPrompt('');
+    setAttachments([]);
     setIsGenerating(true);
 
-    if (apiKey) {
-      try {
-        const controller = new AbortController();
-        abortControllerRef.current = controller;
+    setTimeout(() => {
+      const mediaSummary =
+        usedAttachments.length > 0
+          ? `\n\n**Processed Attachments:** ${usedAttachments
+              .map((a) => `\`${a.name}\` (${a.kind})`)
+              .join(', ')}\n`
+          : '';
 
-        const contents = sessionSnapshot.messages.map((m) => ({
-          role: m.role === 'user' ? 'user' : 'model',
-          parts: [
-            {
-              text: m.attachment
-                ? `${m.content}\n\n[Attached file: ${m.attachment.name}]\n\`\`\`\n${m.attachment.content}\n\`\`\``
-                : m.content,
-            },
-          ],
-        }));
+      const replyContent = `### Response (${courseLabel})${mediaSummary}
+Here is a clear, structured answer to your request:
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: buildSystemInstruction() }] },
-              contents,
-              generationConfig: { temperature: 0.4 },
-            }),
-          }
-        );
+1. **Key Point:** Break the topic down into its core definitions and practical examples.
+2. **Application:** Connect it directly to what you are studying or preparing for.
+3. **Next Step:** Feel free to upload a photo of your notes, record a voice question, or ask a follow-up!`;
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        }
-
-        const text =
-          data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('') ||
-          'No response returned from Gemini API.';
-
-        const assistantMessage: ChatMessage = {
-          id: 'ast-' + Date.now(),
-          role: 'assistant',
-          content: text,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === sessionSnapshot.id
-              ? { ...s, messages: [...s.messages, assistantMessage], updatedAt: 'Just now' }
-              : s
-          )
-        );
-      } catch (err: any) {
-        if (err?.name !== 'AbortError') {
-          const errorMsg: ChatMessage = {
-            id: 'err-' + Date.now(),
-            role: 'assistant',
-            content: `### ⚠️ Live API Error\n\n\`${err?.message || 'Request failed'}\`\n\nCheck your Gemini API key in **Settings**, or clear the key to use offline Demo Mode.`,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          };
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === sessionSnapshot.id
-                ? { ...s, messages: [...s.messages, errorMsg] }
-                : s
-            )
-          );
-        }
-      } finally {
-        abortControllerRef.current = null;
-        setIsGenerating(false);
-      }
-      return;
-    }
-
-    // Offline / Demo fallback
-    demoTimerRef.current = window.setTimeout(() => {
-      const reply = generateFallbackResponse(promptText, fileSnapshot);
-      const assistantMessage: ChatMessage = {
-        id: 'ast-' + Date.now(),
+      const assistantMsg: ChatMessage = {
+        id: 'a-' + Date.now(),
         role: 'assistant',
-        content: reply,
+        content: replyContent,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
       setSessions((prev) =>
         prev.map((s) =>
-          s.id === sessionSnapshot.id
-            ? { ...s, messages: [...s.messages, assistantMessage], updatedAt: 'Just now' }
-            : s
+          s.id === activeSession.id ? { ...s, messages: [...s.messages, assistantMsg] } : s
         )
       );
-      demoTimerRef.current = null;
       setIsGenerating(false);
-    }, 600);
+    }, 550);
   };
 
-  const handleSendPrompt = (promptToSend?: string) => {
-    const prompt = (promptToSend ?? inputPrompt).trim();
-    if ((!prompt && !attachedFile) || isGenerating) return;
-
-    const finalPrompt = prompt || `Analyze attached file: ${attachedFile?.name}`;
-    const userMessage: ChatMessage = {
-      id: 'usr-' + Date.now(),
-      role: 'user',
-      content: finalPrompt,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      attachment: attachedFile || undefined,
-    };
-
-    let baseMessages = activeSession.messages;
-    if (editingMessageId) {
-      const idx = baseMessages.findIndex((m) => m.id === editingMessageId);
-      if (idx !== -1) baseMessages = baseMessages.slice(0, idx);
-      setEditingMessageId(null);
-    }
-
-    const updatedSession: ChatSession = {
-      ...activeSession,
-      courseCode: selectedCourse,
-      title: baseMessages.length === 0 ? finalPrompt.slice(0, 38) : activeSession.title,
-      updatedAt: 'Just now',
-      messages: [...baseMessages, userMessage],
-    };
-
-    const fileSnap = attachedFile;
-    setSessions((prev) => prev.map((s) => (s.id === activeSession.id ? updatedSession : s)));
-
-    if (!promptToSend) {
-      setInputPrompt('');
-      if (textareaRef.current) textareaRef.current.style.height = 'auto';
-    }
-    setAttachedFile(null);
-
-    runAssistantReply(updatedSession, finalPrompt, fileSnap);
+  const handleCopy = (id: string, content: string) => {
+    navigator.clipboard.writeText(content);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const handleRegenerate = () => {
-    if (isGenerating || activeSession.messages.length === 0) return;
-    const msgs = [...activeSession.messages];
-    if (msgs[msgs.length - 1].role === 'assistant') {
-      msgs.pop();
-    }
-    const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
-    if (!lastUser) return;
-
-    const updatedSession: ChatSession = { ...activeSession, messages: msgs };
-    setSessions((prev) => prev.map((s) => (s.id === activeSession.id ? updatedSession : s)));
-    runAssistantReply(updatedSession, lastUser.content, lastUser.attachment);
+  const handleExportMarkdown = () => {
+    const md = activeSession.messages
+      .map((m) => `### ${m.role === 'user' ? 'Student' : 'StudySync Co-Pilot'}\n${m.content}\n`)
+      .join('\n---\n\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeSession.courseCode}_Study_Notes.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
-
-  const handleEditMessage = (msg: ChatMessage) => {
-    setEditingMessageId(msg.id);
-    setInputPrompt(msg.content);
-    setTimeout(() => textareaRef.current?.focus(), 30);
-  };
-
-  const handleCopyMessage = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedMessageId(id);
-    setTimeout(() => setCopiedMessageId(null), 2000);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendPrompt();
-    }
-  };
-
-  const filteredSessions = sessions.filter(
-    (s) =>
-      s.title.toLowerCase().includes(searchHistory.toLowerCase()) ||
-      s.courseCode.toLowerCase().includes(searchHistory.toLowerCase())
-  );
 
   return (
-    <div className="flex-1 flex min-w-0 h-full overflow-hidden bg-white text-slate-900 relative">
-      {/* 1. LEFT CHAT HISTORY SIDEBAR (Drawer on mobile, docked on md+) */}
+    <div className="flex-1 flex h-full bg-[#f8fafc] overflow-hidden relative">
+      {/* Left History Sidebar */}
       {isSidebarOpen && (
-        <>
-          <div
-            className="md:hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30"
-            onClick={() => setIsSidebarOpen(false)}
-          />
-          <aside className="fixed inset-y-0 left-0 rtl:left-auto rtl:right-0 z-40 md:static flex w-64 bg-slate-50 border-r rtl:border-r-0 rtl:border-l border-slate-200 flex-col h-full shrink-0 select-none shadow-lg md:shadow-none">
-          <div className="p-3 border-b border-slate-200 space-y-2">
-            <button
-              type="button"
-              onClick={handleCreateNewChat}
-              className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{isAr ? 'محادثة جديدة' : 'New Chat'}</span>
-            </button>
+        <aside className="w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 flex flex-col shrink-0 z-20 absolute lg:static inset-y-0 left-0 shadow-lg lg:shadow-none">
+          <div className="p-3.5 border-b border-slate-100 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="flex-1 h-9 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{isAr ? 'محادثة جديدة' : 'New Chat'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(false)}
+                className="lg:hidden p-2 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 rtl:right-2.5 rtl:left-auto top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchHistory}
                 onChange={(e) => setSearchHistory(e.target.value)}
-                placeholder={isAr ? 'بحث في المحادثات...' : 'Search chats...'}
-                className="w-full pl-8 rtl:pr-8 rtl:pl-2.5 pr-2.5 py-1.5 text-xs bg-white text-slate-800 placeholder-slate-400 rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500"
+                placeholder={isAr ? 'بحث في الجلسات...' : 'Search chats...'}
+                className="w-full h-8 pl-8 pr-3 rtl:pr-8 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:bg-white focus:border-blue-500"
               />
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-              <span>{isAr ? 'سجل المحادثات' : 'Recent Chats'}</span>
-              <span className="font-mono">{filteredSessions.length}</span>
-            </div>
-
             {filteredSessions.map((s) => {
-              const isActive = s.id === activeSession.id;
+              const active = s.id === activeSession.id;
               return (
                 <div
                   key={s.id}
-                  onClick={() => {
-                    setActiveSessionId(s.id);
-                    setSelectedCourse(s.courseCode || 'CS301');
-                  }}
-                  className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all text-xs border ${
-                    isActive
-                      ? 'bg-white border-teal-300 text-slate-900 font-bold shadow-2xs'
-                      : 'border-transparent text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
+                  onClick={() => setActiveSessionId(s.id)}
+                  className={`group p-2.5 rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                    active ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-50 text-slate-700'
                   }`}
                 >
-                  <div className="min-w-0 flex-1 flex items-center gap-2">
-                    <span className="text-[10px] bg-teal-50 text-teal-700 border border-teal-200 font-mono font-bold px-1.5 py-0.5 rounded shrink-0">
-                      {s.courseCode}
-                    </span>
-                    <span className="truncate">{s.title}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-white border border-slate-200 rounded text-blue-700">
+                        {s.courseCode}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{s.updatedAt}</span>
+                    </div>
+                    <p className="text-xs font-semibold truncate mt-1">{s.title}</p>
                   </div>
 
                   <button
                     type="button"
-                    onClick={(e) => handleDeleteSession(e, s.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 rounded transition-all cursor-pointer shrink-0"
-                    title={isAr ? 'حذف' : 'Delete chat'}
+                    onClick={(e) => handleDeleteSession(s.id, e)}
+                    aria-label="Delete session"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -695,480 +438,363 @@ def binary_search(arr, target):
               );
             })}
           </div>
-
-          <div className="p-3 border-t border-slate-200 bg-white/70 flex items-center gap-2.5">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-xs text-slate-800 truncate">
-                {isAr && currentUser.nameAr ? currentUser.nameAr : currentUser.name}
-              </p>
-              <p className="text-[10px] text-slate-500 truncate">{currentUser.department}</p>
-            </div>
-          </div>
         </aside>
-        </>
       )}
 
-      {/* 2. MAIN CO-PILOT STAGE */}
-      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white">
-        {/* Top Bar */}
-        <header className="h-14 px-4 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        {/* Clean Top Bar */}
+        <header className="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setIsSidebarOpen((v) => !v)}
-              className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-              title={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              aria-label="Toggle history"
+              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
             >
-              {isSidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+              {isSidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4" />
+              )}
             </button>
 
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <Sparkles className="w-3.5 h-3.5" />
               </div>
-              <span className="font-black text-sm text-slate-900 hidden sm:inline">
-                {isAr ? 'المساعد الأكاديمي' : 'AI Co-Pilot'}
+              <span className="text-sm font-extrabold text-slate-900 hidden sm:inline">
+                {isAr ? 'المساعد الدراسي' : 'Study Co-Pilot'}
               </span>
             </div>
 
             <select
-              value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              aria-label="Select course context"
-              className="max-w-[140px] sm:max-w-none truncate text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer"
+              value={activeSession.courseCode}
+              onChange={(e) => handleCourseChange(e.target.value)}
+              className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800"
             >
               {COURSES.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.code} — {c.name}
+                  {c.code === 'GEN' ? c.name : `${c.code} — ${c.name}`}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {/* Mode Switcher */}
-            <div className="hidden xl:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-0.5 text-xs">
-              {[
-                { id: 'general', label: isAr ? 'شرح' : 'Tutor' },
-                { id: 'debugger', label: isAr ? 'تصحيح كود' : 'Bug Doctor' },
-                { id: 'tracer', label: isAr ? 'تتبع خوارزميات' : 'Algo Tracer' },
-                { id: 'quizzer', label: isAr ? 'اختبار' : 'Quizzer' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setCopilotMode(m.id as CoPilotMode)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer text-[11px] ${
-                    copilotMode === m.id
-                      ? 'bg-white text-teal-700 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-
-            {activeSession.messages.length > 0 && (
-              <button
-                type="button"
-                onClick={handleExportMarkdown}
-                className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                title={isAr ? 'تصدير كملف Markdown' : 'Export chat as .md'}
-              >
-                <Download className="w-4 h-4" />
-              </button>
-            )}
-
+          {activeSession.messages.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setTempKey(apiKey);
-                setIsSettingsOpen(true);
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                apiKey
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-              }`}
-              title="Configure live Gemini API key"
+              onClick={handleExportMarkdown}
+              className="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Key className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">
-                {apiKey ? 'Live Gemini' : 'Connect API Key'}
-              </span>
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{isAr ? 'تصدير' : 'Export'}</span>
             </button>
-          </div>
+          )}
         </header>
 
-        {/* Mobile/Tablet Mode Switcher */}
-        <div className="xl:hidden px-4 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1 overflow-x-auto shrink-0">
-          {[
-            { id: 'general', label: isAr ? 'شرح' : 'Tutor' },
-            { id: 'debugger', label: isAr ? 'تصحيح كود' : 'Bug Doctor' },
-            { id: 'tracer', label: isAr ? 'تتبع خوارزميات' : 'Algo Tracer' },
-            { id: 'quizzer', label: isAr ? 'اختبار' : 'Quizzer' },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setCopilotMode(m.id as CoPilotMode)}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer text-[11px] shrink-0 ${
-                copilotMode === m.id
-                  ? 'bg-white text-blue-700 border border-blue-200 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Conversation Canvas */}
+        {/* Messages Stream */}
         <div className="flex-1 overflow-y-auto px-4 py-6">
-          {activeSession.messages.length === 0 ? (
-            <div className="max-w-2xl mx-auto py-10 text-center space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/20 mx-auto">
-                <Sparkles className="w-7 h-7" />
+          <div className="max-w-3xl mx-auto space-y-5">
+            {activeSession.messages.length === 0 ? (
+              <div className="py-14 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mx-auto">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    {isAr ? 'كيف يمكنني مساعدتك اليوم؟' : 'What are you working on today?'}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {isAr
+                      ? 'اكتب سؤالك، ارفع صوراً أو ملفات PDF، أو سجّل رسالة صوتية.'
+                      : 'Ask anything, attach photos of slides/notes, upload documents, or record a voice note.'}
+                  </p>
+                </div>
               </div>
-
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
-                  {isAr ? 'كيف أساعدك في مذاكرتك اليوم؟' : 'How can I help with your coursework?'}
-                </h2>
-                <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-                  {isAr
-                    ? 'يدعم كتابة المعادلات الرياضية بـ LaTeX والجداول والأكواد البرمجية ورفع الملفات.'
-                    : 'Full Markdown, GFM tables, KaTeX LaTeX equations, code blocks, and real file uploads.'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left rtl:text-right">
-                {[
-                  {
-                    title: 'LCS Recurrence & Table',
-                    prompt: 'Derive the mathematical recurrence for Longest Common Subsequence and show the space complexity optimization.',
-                    course: 'CS301',
-                  },
-                  {
-                    title: 'xv6 Context Switch',
-                    prompt: 'Explain the assembly in swtch.S and how registers are saved on the kernel stack.',
-                    course: 'CS302',
-                  },
-                  {
-                    title: 'Bellman-Ford Exam Quiz',
-                    prompt: 'Generate a midterm exam question on Bellman-Ford negative cycle detection with mathematical proof.',
-                    course: 'CS301',
-                  },
-                  {
-                    title: '0/1 Knapsack DP Trace',
-                    prompt: 'Trace the 2D DP matrix for 0/1 Knapsack with values [10, 15, 40], weights [1, 2, 3], W = 5.',
-                    course: 'CS301',
-                  },
-                ].map((card, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => handleSendPrompt(card.prompt)}
-                    className="p-3.5 bg-slate-50 hover:bg-teal-50/60 border border-slate-200 hover:border-teal-300 rounded-2xl transition-all cursor-pointer group text-xs"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-900 group-hover:text-teal-700">
-                        {card.title}
-                      </span>
-                      <span className="text-[10px] font-mono text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
-                        {card.course}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                      {card.prompt}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="max-w-3xl mx-auto space-y-6">
-              {activeSession.messages.map((msg, idx) => {
+            ) : (
+              activeSession.messages.map((msg) => {
                 const isUser = msg.role === 'user';
-                const isLastAssistant = !isUser && idx === activeSession.messages.length - 1;
-
                 return (
                   <div
                     key={msg.id}
-                    className={`flex items-start gap-3.5 group ${isUser ? 'flex-row-reverse' : ''}`}
+                    className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                   >
-                    {isUser ? (
-                      <img
-                        src={currentUser.avatar}
-                        alt={currentUser.name}
-                        className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200 shrink-0 mt-1"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-1">
-                        <Bot className="w-4 h-4" />
-                      </div>
-                    )}
-
-                    <div className={`flex-1 min-w-0 ${isUser ? 'flex flex-col items-end' : ''}`}>
-                      <div className="flex items-center gap-2 mb-1 text-[11px] text-slate-400">
-                        <span className="font-bold text-slate-600">
-                          {isUser ? (isAr ? 'أنت' : 'You') : 'StudySync Co-Pilot'}
-                        </span>
-                        <span className="font-mono text-[10px]">{msg.timestamp}</span>
-                      </div>
-
-                      {msg.attachment && (
-                        <div className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
-                          <FileText className="w-3.5 h-3.5 text-teal-600" />
-                          <span>{msg.attachment.name}</span>
+                    <div
+                      className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-4 py-3 text-sm space-y-2.5 ${
+                        isUser
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-white border border-slate-200 text-slate-800 shadow-2xs'
+                      }`}
+                    >
+                      {/* Rich Media Attachments Display */}
+                      {msg.attachments && msg.attachments.length > 0 && (
+                        <div className="space-y-2">
+                          {msg.attachments.map((att) => {
+                            if (att.kind === 'image' && att.url) {
+                              return (
+                                <button
+                                  key={att.id}
+                                  type="button"
+                                  onClick={() => setLightboxUrl(att.url!)}
+                                  className="block overflow-hidden rounded-xl border border-white/20 cursor-pointer"
+                                >
+                                  <img
+                                    src={att.url}
+                                    alt={att.name}
+                                    className="max-h-60 w-auto object-cover rounded-xl"
+                                  />
+                                </button>
+                              );
+                            }
+                            if (att.kind === 'audio') {
+                              return (
+                                <div
+                                  key={att.id}
+                                  className={`p-2 rounded-xl flex items-center gap-2 text-xs ${
+                                    isUser ? 'bg-blue-700/80 text-white' : 'bg-slate-100 text-slate-800'
+                                  }`}
+                                >
+                                  <Volume2 className="w-4 h-4 shrink-0" />
+                                  {att.url ? (
+                                    <audio controls src={att.url} className="h-8 max-w-[240px]" />
+                                  ) : (
+                                    <span className="font-mono truncate">
+                                      {att.name} ({att.size})
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            }
+                            return (
+                              <div
+                                key={att.id}
+                                className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-mono ${
+                                  isUser ? 'bg-blue-700/80 text-white' : 'bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                <FileText className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate max-w-[200px]">{att.name}</span>
+                                <span className="opacity-75">({att.size})</span>
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
 
-                      <div
-                        className={`rounded-2xl transition-all ${
-                          isUser
-                            ? 'bg-slate-100 border border-slate-200 px-4 py-3 max-w-xl text-slate-900'
-                            : 'bg-white border border-slate-200/80 p-4 md:p-5 w-full shadow-2xs'
-                        }`}
-                      >
-                        <MarkdownRenderer content={msg.content} />
-                      </div>
+                      {isUser ? (
+                        <p className="whitespace-pre-wrap leading-relaxed text-xs sm:text-sm">
+                          {msg.content}
+                        </p>
+                      ) : (
+                        <div className="prose prose-sm max-w-none text-xs sm:text-sm">
+                          <MarkdownRenderer content={msg.content} />
+                        </div>
+                      )}
+                    </div>
 
-                      {/* Message Actions */}
-                      <div className="flex items-center gap-1 mt-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyMessage(msg.id, msg.content)}
-                          className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                        >
-                          {copiedMessageId === msg.id ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-600 font-semibold">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
-
-                        {isUser && (
+                    <div className="flex items-center gap-2 mt-1 px-1 text-[11px] text-slate-400">
+                      <span>{msg.timestamp}</span>
+                      {!isUser && (
+                        <>
                           <button
                             type="button"
-                            onClick={() => handleEditMessage(msg)}
-                            className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                            onClick={() => handleCopy(msg.id, msg.content)}
+                            className="hover:text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                           >
-                            <Pencil className="w-3 h-3" />
-                            <span>Edit</span>
+                            {copiedId === msg.id ? (
+                              <Check className="w-3 h-3 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                            <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
                           </button>
-                        )}
-
-                        {isLastAssistant && !isGenerating && (
                           <button
                             type="button"
-                            onClick={handleRegenerate}
-                            className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                            onClick={() => {
+                              const lastUser = [...activeSession.messages]
+                                .reverse()
+                                .find((m) => m.role === 'user');
+                              if (lastUser) handleSend(lastUser.content);
+                            }}
+                            className="hover:text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" />
-                            <span>Regenerate</span>
+                            <span>Retry</span>
                           </button>
-                        )}
-                      </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
-              })}
+              })
+            )}
 
-              {isGenerating && (
-                <div className="flex items-start gap-3.5">
-                  <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
-                    <Bot className="w-4 h-4 animate-pulse" />
-                  </div>
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-teal-600 animate-spin" />
-                    <span>{apiKey ? `Thinking with ${modelName}...` : 'Formulating Markdown & KaTeX response...'}</span>
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-          )}
+            {isGenerating && (
+              <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-500 inline-flex items-center gap-2 shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
+                <span>{isAr ? 'جاري التحضير...' : 'Thinking...'}</span>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
         </div>
 
-        {/* Bottom Prompt Composer */}
-        <div className="p-3 md:p-4 bg-white border-t border-slate-200 shrink-0">
+        {/* Multimodal Composer */}
+        <div className="p-3 sm:p-4 bg-white border-t border-slate-200 shrink-0">
           <div className="max-w-3xl mx-auto space-y-2">
-            {editingMessageId && (
-              <div className="flex items-center justify-between text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl">
-                <span className="font-semibold">Editing message — submitting will branch from this turn</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingMessageId(null);
-                    setInputPrompt('');
+            {/* Attachment Previews */}
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {attachments.map((att) => (
+                  <div
+                    key={att.id}
+                    className="relative inline-flex items-center gap-2 p-1.5 pr-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-800"
+                  >
+                    {att.kind === 'image' && att.url ? (
+                      <img
+                        src={att.url}
+                        alt={att.name}
+                        className="w-10 h-10 rounded-lg object-cover"
+                      />
+                    ) : att.kind === 'audio' ? (
+                      <Volume2 className="w-4 h-4 text-blue-600 ml-1 shrink-0" />
+                    ) : (
+                      <FileText className="w-4 h-4 text-blue-600 ml-1 shrink-0" />
+                    )}
+
+                    <div className="min-w-0 max-w-[180px]">
+                      <p className="font-semibold truncate text-[11px]">{att.name}</p>
+                      <p className="text-[10px] text-slate-500">{att.size}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAttachments((prev) => prev.filter((x) => x.id !== att.id))
+                      }
+                      aria-label="Remove attachment"
+                      className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex items-end gap-1.5 bg-slate-50 border border-slate-200 focus-within:border-blue-500 focus-within:bg-white rounded-2xl p-2 transition-colors"
+            >
+              {/* Attach Files / Documents / Audio */}
+              <label
+                title={isAr ? 'إرفاق ملف أو صوت' : 'Attach files or audio'}
+                className="p-2 text-slate-400 hover:text-blue-600 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0"
+              >
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*,audio/*,.pdf,.doc,.docx,.pptx,.txt,.md,.csv,.xlsx"
+                  onChange={(e) => {
+                    addFiles(e.target.files);
+                    e.target.value = '';
                   }}
-                  className="font-bold hover:underline cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
+                  className="sr-only"
+                />
+                <Paperclip className="w-4 h-4" />
+              </label>
 
-            {attachedFile && (
-              <div className="flex items-center gap-2 bg-teal-50 border border-teal-200 text-teal-800 text-xs px-3 py-1.5 rounded-xl w-fit">
-                <FileText className="w-3.5 h-3.5 text-teal-600" />
-                <span className="font-mono font-semibold">{attachedFile.name}</span>
-                <button
-                  type="button"
-                  onClick={() => setAttachedFile(null)}
-                  className="text-teal-600 hover:text-rose-600 font-bold cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
+              {/* Quick Image Upload */}
+              <label
+                title={isAr ? 'إرفاق صورة' : 'Attach image'}
+                className="p-2 text-slate-400 hover:text-blue-600 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0"
+              >
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={(e) => {
+                    addFiles(e.target.files);
+                    e.target.value = '';
+                  }}
+                  className="sr-only"
+                />
+                <ImageIcon className="w-4 h-4" />
+              </label>
 
-            <div className="bg-slate-50 border border-slate-300 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-100 rounded-2xl p-2.5 transition-all">
+              {/* Voice Note Recorder */}
+              <button
+                type="button"
+                onClick={toggleVoiceRecording}
+                title={isRecording ? 'Stop recording' : 'Record voice note'}
+                className={`p-2 rounded-xl cursor-pointer shrink-0 transition-colors ${
+                  isRecording
+                    ? 'bg-rose-100 text-rose-600 animate-pulse'
+                    : 'text-slate-400 hover:text-blue-600 hover:bg-slate-100'
+                }`}
+              >
+                {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+
               <textarea
-                ref={textareaRef}
                 rows={1}
                 value={inputPrompt}
-                onChange={handleTextareaInput}
-                onKeyDown={handleKeyDown}
+                onChange={(e) => setInputPrompt(e.target.value)}
+                onPaste={handlePaste}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
                 placeholder={
-                  isAr
-                    ? `اسأل المساعد الأكاديمي عن ${selectedCourse}... (يدعم LaTeX و Markdown)`
-                    : `Ask Co-Pilot about ${selectedCourse}... (Markdown & $LaTeX$ supported, Shift+Enter for newline)`
+                  isRecording
+                    ? isAr
+                      ? 'جاري تسجيل الصوت... اضغط لإيقاف'
+                      : 'Recording voice note... click stop when done'
+                    : isAr
+                      ? 'اكتب سؤالك أو الصق صورة هنا...'
+                      : 'Ask anything, or paste/attach images, audio & files...'
                 }
-                className="w-full bg-transparent text-xs md:text-sm text-slate-900 placeholder-slate-400 focus:outline-none resize-none px-1.5 max-h-44 min-h-[32px] leading-relaxed"
+                className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 py-2 px-1 focus:outline-none resize-none max-h-32"
               />
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".txt,.md,.cpp,.c,.h,.py,.js,.ts,.tsx,.java,.sql,.json,.csv"
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-
-              <div className="flex items-center justify-between pt-2 mt-1 border-t border-slate-200/80">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-teal-700 hover:bg-slate-200/60 px-2 py-1 rounded-lg transition-colors cursor-pointer"
-                    title="Attach source code or notes (.cpp, .py, .md, .txt)"
-                  >
-                    <Paperclip className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'إرفاق ملف' : 'Attach code/notes'}</span>
-                  </button>
-                  <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
-                    $inline$ • $$block$$ • ```code```
-                  </span>
-                </div>
-
-                {isGenerating ? (
-                  <button
-                    type="button"
-                    onClick={handleStopGenerating}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Square className="w-3 h-3 fill-white" />
-                    <span>Stop</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleSendPrompt()}
-                    disabled={!inputPrompt.trim() && !attachedFile}
-                    className="p-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl transition-all shadow-xs cursor-pointer"
-                    aria-label="Send message"
-                  >
-                    <Send className="w-4 h-4 rtl:rotate-180" />
-                  </button>
-                )}
-              </div>
-            </div>
+              <button
+                type="submit"
+                disabled={(!inputPrompt.trim() && attachments.length === 0) || isGenerating}
+                className="h-9 px-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Send className="w-3.5 h-3.5 rtl:rotate-180" />
+                <span className="hidden sm:inline">{isAr ? 'إرسال' : 'Send'}</span>
+              </button>
+            </form>
           </div>
         </div>
       </div>
 
-      {/* Live API Settings Modal */}
-      {isSettingsOpen && (
+      {/* Image Lightbox */}
+      {lightboxUrl && (
         <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-xs"
+          onClick={() => setLightboxUrl(null)}
         >
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <Settings2 className="w-5 h-5 text-teal-600" />
-                <h3 className="font-bold text-slate-900 text-base">AI Co-Pilot Settings</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsSettingsOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Gemini API Key (Stored locally in your browser)
-                </label>
-                <input
-                  type="password"
-                  value={tempKey}
-                  onChange={(e) => setTempKey(e.target.value)}
-                  placeholder="AIza... (leave empty for offline demo mode)"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-teal-500 font-mono"
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  When provided, questions, uploaded code, and course context are sent directly to Google's Gemini API.
-                </p>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Model</label>
-                <select
-                  value={modelName}
-                  onChange={(e) => setModelName(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold focus:outline-none focus:border-teal-500"
-                >
-                  <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast & Capable)</option>
-                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Reasoning & Proofs)</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsSettingsOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold cursor-pointer"
-                >
-                  Save Settings
-                </button>
-              </div>
-            </form>
+          <div className="relative max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              className="absolute -top-10 right-0 text-white hover:text-slate-200 cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Attachment preview"
+              className="w-full max-h-[82vh] object-contain rounded-2xl bg-white"
+            />
           </div>
         </div>
       )}

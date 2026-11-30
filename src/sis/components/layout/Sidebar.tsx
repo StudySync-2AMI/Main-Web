@@ -14,6 +14,7 @@ import {
   CreditCard,
   Building2,
   BookPlus,
+  HelpCircle,
   X
 } from 'lucide-react';
 import { mockStudentProfile } from '../../data/sisData';
@@ -39,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     { to: '/student/sis/departments', label: t('nav.departments'), icon: Building2 },
     { to: '/student/sis/graduation', label: t('nav.graduation'), icon: Compass },
     { to: '/student/sis/requests', label: t('nav.requests'), icon: FileText },
+    { to: '/student/sis/inquiries', label: language === 'ar' ? 'الاستفسارات الرسمية' : 'Official Q&A', icon: HelpCircle },
     { to: '/student/sis/profile', label: t('nav.profile'), icon: UserCheck2 },
   ];
 

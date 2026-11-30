@@ -16,8 +16,6 @@ import { CareerTrackPage } from './campus/pages/CareerTrackPage';
 import { TeammateMatcherPage } from './campus/pages/TeammateMatcherPage';
 import { TimetablePage } from './campus/pages/TimetablePage';
 import { MaterialsPage as CampusMaterials } from './campus/pages/MaterialsPage';
-import { CalendarPage } from './campus/pages/CalendarPage';
-import { ForumPage as CampusForum } from './campus/pages/ForumPage';
 import { CourseReviewsPage } from './campus/pages/CourseReviewsPage';
 import { LostAndFoundPage } from './campus/pages/LostAndFoundPage';
 import { ProfilePage as CampusProfile } from './campus/pages/ProfilePage';
@@ -36,6 +34,7 @@ import { TranscriptPage } from './sis/pages/TranscriptPage';
 import { DepartmentAllocationPage } from './sis/pages/DepartmentAllocationPage';
 import { GraduationAuditPage } from './sis/pages/GraduationAuditPage';
 import { RequestsAndDocsPage } from './sis/pages/RequestsAndDocsPage';
+import { OfficialInquiriesPage } from './sis/pages/OfficialInquiriesPage';
 import { ProfilePage as SisProfile } from './sis/pages/ProfilePage';
 
 // Faculty (Professor & TA)
@@ -80,8 +79,8 @@ export const App: React.FC = () => {
               <Route path="teammates" element={<TeammateMatcherPage />} />
               <Route path="timetable" element={<TimetablePage />} />
               <Route path="materials" element={<CampusMaterials />} />
-              <Route path="calendar" element={<CalendarPage />} />
-              <Route path="forum" element={<CampusForum />} />
+              <Route path="calendar" element={<Navigate to="/student/campus/timetable" replace />} />
+              <Route path="forum" element={<Navigate to="/student/sis/inquiries" replace />} />
               <Route path="reviews" element={<CourseReviewsPage />} />
               <Route path="lost-found" element={<LostAndFoundPage />} />
               <Route path="profile" element={<CampusProfile />} />
@@ -107,6 +106,7 @@ export const App: React.FC = () => {
               <Route path="departments" element={<DepartmentAllocationPage />} />
               <Route path="graduation" element={<GraduationAuditPage />} />
               <Route path="requests" element={<RequestsAndDocsPage />} />
+              <Route path="inquiries" element={<OfficialInquiriesPage />} />
               <Route path="profile" element={<SisProfile />} />
             </Route>
 

@@ -437,15 +437,6 @@ export const ChannelList: React.FC<ChannelListProps> = ({
                       alt={user.name}
                       className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200"
                     />
-                    <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
-                        user.status === 'online'
-                          ? 'bg-emerald-500'
-                          : user.status === 'busy'
-                          ? 'bg-rose-500'
-                          : 'bg-slate-400'
-                      }`}
-                    />
                   </div>
 
                   <div className="min-w-0 flex-1">
