@@ -1,11 +1,13 @@
 import React from 'react';
 import { mockStudentProfile } from '../data/sisData';
+import { useTranslation } from '../../shared/LanguageContext';
 import { Compass, CheckCircle2, Circle, Clock, Award, ShieldCheck, Printer } from 'lucide-react';
 
 export const GraduationAuditPage: React.FC = () => {
+  const { t } = useTranslation('sis');
   const auditCategories = [
     {
-      title: 'General University Requirements (متطلبات جامعة)',
+      title: t('ui.sis_pages_GraduationAuditPage.cat_university_req'),
       required: 12,
       earned: 10,
       courses: [
@@ -17,7 +19,7 @@ export const GraduationAuditPage: React.FC = () => {
       ],
     },
     {
-      title: 'Faculty Core Science & Math (متطلبات كلية)',
+      title: t('ui.sis_pages_GraduationAuditPage.cat_faculty_core'),
       required: 42,
       earned: 42,
       courses: [
@@ -36,7 +38,7 @@ export const GraduationAuditPage: React.FC = () => {
       ],
     },
     {
-      title: 'Computer Science Major Mandatory (إجباري تخصص)',
+      title: t('ui.sis_pages_GraduationAuditPage.cat_major_mandatory'),
       required: 60,
       earned: 24,
       courses: [
@@ -53,7 +55,7 @@ export const GraduationAuditPage: React.FC = () => {
       ],
     },
     {
-      title: 'Major Electives & Special Topics (اختياري تخصص)',
+      title: t('ui.sis_pages_GraduationAuditPage.cat_major_electives'),
       required: 22,
       earned: 8,
       courses: [

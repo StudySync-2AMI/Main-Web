@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Channel, ChannelCategory } from '../../types/chat';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { X, Hash, Lock, BookOpen, Users, Volume2 } from 'lucide-react';
 
 interface CreateChannelModalProps {
@@ -14,7 +14,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
   onClose,
   onCreateChannel,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const modalRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +48,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
       nameAr: nameAr.trim() || undefined,
       category,
       courseCode: category === 'courses' ? courseCode.trim().toUpperCase() : undefined,
-      description: description.trim() || (isAr ? 'مجموعة دراسية للطلاب' : 'Student collaboration group'),
+      description: description.trim() || (t('ui.campus_components_chat_CreateChannelModal.student_collaboration_group')),
       isPrivate,
     });
 
@@ -78,17 +78,17 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
             </div>
             <div>
               <h3 id="create-channel-title" className="font-bold text-slate-900 text-base">
-                {isAr ? 'إنشاء قناة أو مجموعة دراسية جديدة' : 'Create New Channel / Squad'}
+                {t('ui.campus_components_chat_CreateChannelModal.create_new_channel_squad')}
               </h3>
               <p className="text-xs text-slate-500">
-                {isAr ? 'حدد نوع القناة واسمها للانضمام مع زملائك' : 'Set up a discussion room or private squad'}
+                {t('ui.campus_components_chat_CreateChannelModal.set_up_a_discussion_room_or_priv')}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close modal'}
+            aria-label={t('ui.campus_components_chat_CreateChannelModal.close_modal')}
             className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -98,7 +98,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {isAr ? 'اسم القناة (English):' : 'Channel Name:'} <span className="text-rose-500">*</span>
+              {t('ui.campus_components_chat_CreateChannelModal.channel_name')} <span className="text-rose-500">*</span>
             </label>
             <input
               ref={firstInputRef}
@@ -113,20 +113,20 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
 
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {isAr ? 'الاسم بالعربية (اختياري):' : 'Arabic Name (Optional):'}
+              {t('ui.campus_components_chat_CreateChannelModal.arabic_name_optional')}
             </label>
             <input
               type="text"
               value={nameAr}
               onChange={(e) => setNameAr(e.target.value)}
-              placeholder="مثال: فريق مشروع الذكاء الاصطناعي"
+              placeholder={t('ui.campus_components_chat_CreateChannelModal.arabic_name_placeholder')}
               className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-teal-500 font-medium"
             />
           </div>
 
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {isAr ? 'فئة القناة:' : 'Category:'}
+              {t('ui.campus_components_chat_CreateChannelModal.category')}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -140,8 +140,8 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
               >
                 <Lock className="w-4 h-4 text-amber-500 shrink-0" />
                 <div>
-                  <div className="text-xs">{isAr ? 'مجموعة دراسية' : 'Study Squad'}</div>
-                  <div className="text-[10px] text-slate-400">{isAr ? 'خاصة ومغلقة' : 'Private squad'}</div>
+                  <div className="text-xs">{t('ui.campus_components_chat_CreateChannelModal.study_squad')}</div>
+                  <div className="text-[10px] text-slate-400">{t('ui.campus_components_chat_CreateChannelModal.private_squad')}</div>
                 </div>
               </button>
 
@@ -156,8 +156,8 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
               >
                 <BookOpen className="w-4 h-4 text-teal-600 shrink-0" />
                 <div>
-                  <div className="text-xs">{isAr ? 'مقرر دراسي' : 'Course Subject'}</div>
-                  <div className="text-[10px] text-slate-400">{isAr ? 'عام للدفعة' : 'Classmates & TAs'}</div>
+                  <div className="text-xs">{t('ui.campus_components_chat_CreateChannelModal.course_subject')}</div>
+                  <div className="text-[10px] text-slate-400">{t('ui.campus_components_chat_CreateChannelModal.classmates_tas')}</div>
                 </div>
               </button>
             </div>
@@ -166,7 +166,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
           {category === 'courses' && (
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'كود المقرر الدراسي:' : 'Course Code:'}
+                {t('ui.campus_components_chat_CreateChannelModal.course_code')}
               </label>
               <input
                 type="text"
@@ -180,13 +180,13 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
 
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              {isAr ? 'وصف القناة أو أهدافها:' : 'Description:'}
+              {t('ui.campus_components_chat_CreateChannelModal.description')}
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder={isAr ? 'اكتب نبذة عن موضوع النقاش...' : 'What will you discuss here?'}
+              placeholder={t('ui.campus_components_chat_CreateChannelModal.what_will_you_discuss_here')}
               className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-teal-500"
             />
           </div>
@@ -200,7 +200,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
               className="w-4 h-4 text-teal-600 rounded-sm focus:ring-teal-500 cursor-pointer"
             />
             <label htmlFor="private-check" className="text-xs font-semibold text-slate-700 cursor-pointer">
-              {isAr ? 'قناة خاصة (بالدعوة فقط)' : 'Make this channel private (invite-only)'}
+              {t('ui.campus_components_chat_CreateChannelModal.make_this_channel_private_invite')}
             </label>
           </div>
 
@@ -210,13 +210,13 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer transition-colors"
             >
-              {isAr ? 'إلغاء' : 'Cancel'}
+              {t('ui.campus_components_chat_CreateChannelModal.cancel')}
             </button>
             <button
               type="submit"
               className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold cursor-pointer shadow-sm transition-all"
             >
-              {isAr ? 'إنشاء القناة' : 'Create Channel'}
+              {t('ui.campus_components_chat_CreateChannelModal.create_channel')}
             </button>
           </div>
         </form>

@@ -35,6 +35,38 @@ export const mockDirectMessages: Record<string, DirectMessage[]> = {
       timestamp: 'Yesterday at 6:10 PM',
       isRead: true,
     },
+    {
+      id: 'dm-4',
+      senderId: 'usr-st-02',
+      receiverId: currentUser.id,
+      text: 'Also sent you an invite to our CS302 Raft team if you still need a group:',
+      timestamp: 'Today at 10:15 AM',
+      isRead: true,
+      custom: {
+        type: 'team_invite',
+        courseCode: 'CS302',
+        teamName: 'CS302 Team',
+        inviteCode: 'CS302-R1',
+        currentSize: 2,
+        maxSize: 3,
+        status: 'pending',
+      },
+    },
+    {
+      id: 'dm-5',
+      senderId: currentUser.id,
+      receiverId: 'usr-st-02',
+      text: 'And I also requested to join your AI304 group:',
+      timestamp: 'Today at 10:25 AM',
+      isRead: true,
+      custom: {
+        type: 'team_join_request',
+        courseCode: 'AI304',
+        postTitle: 'Arabic Speech-to-Text Fine-Tuning Team',
+        requesterName: 'Kareem Tarek',
+        status: 'pending',
+      },
+    },
   ],
   'usr-ta-01': [ // Eng. Sarah Nabil
     {
@@ -53,6 +85,23 @@ export const mockDirectMessages: Record<string, DirectMessage[]> = {
       timestamp: 'Today at 09:35 AM',
       isRead: true,
     },
+    {
+      id: 'dms-3',
+      senderId: currentUser.id,
+      receiverId: 'usr-ta-01',
+      text: 'Thanks! I booked a quick office hours slot to walk through my Lab 4 solution:',
+      timestamp: 'Today at 11:05 AM',
+      isRead: true,
+      custom: {
+        type: 'office_hours_booked',
+        staffName: 'Eng. Sarah Nabil (TA)',
+        courseCode: 'CS301',
+        dayTime: 'Sunday · 1:00 PM – 1:15 PM',
+        location: 'Room C-204',
+        topic: 'Lab 4 Dijkstra & Network Flow check-in',
+        status: 'confirmed',
+      },
+    },
   ],
   'usr-st-03': [ // Nour El-Din
     {
@@ -63,54 +112,137 @@ export const mockDirectMessages: Record<string, DirectMessage[]> = {
       timestamp: '2 days ago',
       isRead: true,
     },
+    {
+      id: 'dmn-2',
+      senderId: 'usr-st-03',
+      receiverId: currentUser.id,
+      text: 'Saw your post on Teammate Finder for CS301 — would love to pair up!',
+      timestamp: 'Today at 12:10 PM',
+      isRead: true,
+      custom: {
+        type: 'team_join_request',
+        courseCode: 'CS301',
+        postTitle: 'Graph & DP Assignment #3 Study/Coding Pair',
+        requesterName: 'Nour El-Din',
+        status: 'pending',
+      },
+    },
+    {
+      id: 'dmn-3',
+      senderId: currentUser.id,
+      receiverId: 'usr-st-03',
+      text: 'Sent you the invite link to our CS301 pair:',
+      timestamp: 'Today at 12:15 PM',
+      isRead: true,
+      custom: {
+        type: 'team_invite',
+        courseCode: 'CS301',
+        teamName: 'CS301 Team',
+        inviteCode: 'CS301-K9M',
+        currentSize: 1,
+        maxSize: 2,
+        status: 'pending',
+      },
+    },
   ],
 };
 
 export const mockProjectListings: ProjectListing[] = [
   {
     id: 'proj-1',
-    title: 'Autonomous Drone Navigation using Edge AI & SLAM',
-    titleAr: 'ملاحة الطائرات المسيرة ذاتياً باستخدام الذكاء الاصطناعي والحوسبة الطرفية',
-    category: 'graduation',
-    creator: sampleUsers.student_omar,
-    description: 'Senior graduation project building an autonomous drone navigating indoor GPS-denied environments using ROS2, PyTorch, and stereo depth cameras.',
-    descriptionAr: 'مشروع تخرج لبناء نظام ملاحة ذاتي للدرونز في البيئات المغلقة باستخدام كاميرات العمق وشبكات الرؤية الحاسوبية ونظام ROS2.',
-    neededRoles: ['Embedded Systems / C++', 'Frontend Web Dashboard', 'ROS2 Robotics Engineer'],
+    courseCode: 'CS302',
+    courseName: 'Operating Systems & Concurrency',
+    courseNameAr: 'نظم التشغيل والبرمجيات المتزامنة',
+    title: 'Raft Key-Value Store — need 1 partner',
+    titleAr: 'مشروع Raft Key-Value Store — مطلوب زميل واحد',
+    creator: sampleUsers.student_nour,
+    description: 'Lab Section 2. We already have 2 people working on the Raft log and WAL in C++/Rust. Looking for 1 more teammate to help with concurrency tests and benchmarks.',
+    descriptionAr: 'سكشن 2. احنا اتنين شغالين على الـ Raft والـ WAL بلغة C++/Rust ومحتاجين شخص تالت يمسك التستنج والـ benchmarks.',
+    skills: ['C++', 'Rust', 'Testing'],
     currentTeamSize: 2,
+    maxTeamSize: 3,
+    status: 'Open',
+    postedAt: '2h ago',
+  },
+  {
+    id: 'proj-2',
+    courseCode: 'SE303',
+    courseName: 'Software Architecture & Design Patterns',
+    courseNameAr: 'معمارية البرمجيات وأنماط التصميم',
+    title: 'Looking for a group for the Semester Project',
+    titleAr: 'بدور على جروب لمشروع مادة SE303',
+    creator: sampleUsers.student_omar,
+    description: 'Section 4. Comfortable with React, TypeScript, and UML/architecture docs. Happy to join an existing group of 2-3 or start a new one.',
+    descriptionAr: 'سكشن 4. عندي خبرة كويسة في React و TypeScript ورسومات الـ UML. متاح أنضم لجروب أو نبدأ جروب جديد.',
+    skills: ['React', 'TypeScript', 'UML'],
+    currentTeamSize: 1,
     maxTeamSize: 4,
-    tags: ['Robotics', 'PyTorch', 'ROS2', 'C++', 'Computer Vision'],
+    status: 'Open',
+    postedAt: 'Yesterday',
+  },
+  {
+    id: 'proj-3',
+    courseCode: 'CS301',
+    courseName: 'Advanced Algorithms & Complexity',
+    courseNameAr: 'الخوارزميات المتقدمة ونظرية التعقيد',
+    title: 'Graph & DP Assignment #3 Study/Coding Pair',
+    titleAr: 'شريك لحل مشروع الرسوم البيانية والبرمجة الديناميكية',
+    creator: currentUser,
+    description: 'Looking for 1 partner to split implementation and test cases for the shortest-path & network flow project due next Thursday.',
+    descriptionAr: 'بدور على زميل واحد نقسم مع بعض الكود وحالات الاختبار لمشروع الـ Network Flow قبل تسليم الخميس.',
+    skills: ['Python', 'C++'],
+    currentTeamSize: 1,
+    maxTeamSize: 2,
+    status: 'Open',
+    postedAt: '1 day ago',
+  },
+  {
+    id: 'proj-4',
+    courseCode: 'AI304',
+    courseName: 'Deep Learning & Neural Networks',
+    courseNameAr: 'التعلم العميق والشبكات العصبية',
+    title: 'Arabic Speech-to-Text Fine-Tuning Team',
+    titleAr: 'فريق تدريب نموذج تحويل الصوت العربي لنص',
+    creator: sampleUsers.student_nour,
+    description: 'We have Colab Pro credits and dataset preprocessing done. Looking for 1 person who knows PyTorch or HuggingFace.',
+    descriptionAr: 'جهزنا الداتا وعندنا رصيد Colab Pro، محتاجين شخص واحد فاهم PyTorch أو HuggingFace.',
+    skills: ['PyTorch', 'HuggingFace'],
+    currentTeamSize: 2,
+    maxTeamSize: 3,
     status: 'Open',
     postedAt: '2 days ago',
   },
   {
-    id: 'proj-2',
-    title: 'Distributed High-Throughput Key-Value Storage Engine',
-    titleAr: 'محرك تخزين موزع عالي الأداء بنظام Raft Consensus',
-    category: 'course_project',
-    creator: sampleUsers.student_nour,
-    description: 'Course project for CS302 Operating Systems & Concurrency. Implementing Raft consensus protocol, write-ahead logging, and LSM tree storage.',
-    descriptionAr: 'مشروع مادة نظم التشغيل الموزعة لتطبيق خوارزمية Raft للتوافقية وهياكل أشجار LSM بلغة Rust أو C++.',
-    neededRoles: ['Rust / C++ Systems Dev', 'Benchmarking & Performance Tester'],
+    id: 'proj-5',
+    courseCode: 'GRAD',
+    courseName: 'Graduation Project',
+    courseNameAr: 'مشروع التخرج',
+    title: 'Indoor Drone Navigation (ROS2 + Edge AI)',
+    titleAr: 'ملاحة الطائرات المسيرة داخل المباني (ROS2)',
+    creator: sampleUsers.student_omar,
+    description: 'Senior graduation team of 2. Looking for 1-2 more students interested in embedded C++ or a simple web monitoring dashboard.',
+    descriptionAr: 'فريق مشروع تخرج من اتنين، محتاجين 1 أو 2 مهتمين بالـ Embedded C++ أو لوحة تحكم ويب.',
+    skills: ['ROS2', 'C++', 'React'],
     currentTeamSize: 2,
-    maxTeamSize: 3,
-    tags: ['Systems', 'Rust', 'Concurrency', 'OS'],
+    maxTeamSize: 4,
     status: 'Open',
     postedAt: '3 days ago',
   },
   {
-    id: 'proj-3',
-    title: 'Egypt HealthCare AI Triage Assistant - Hackathon',
-    titleAr: 'مساعد الفرز الطبي الذكي للمستشفيات الجامعية في الهاكاثون',
-    category: 'hackathon',
-    creator: currentUser,
-    description: 'Entering the National AI Health Hackathon next month. Building a fast Arabic multilingual speech-to-triage system for ER hospital admissions.',
-    descriptionAr: 'المشاركة في هاكاثون الذكاء الاصطناعي الصحي لبناء نظام صوتي بالعامية المصرية لفرز حالات الطوارئ الطبية بالمستشفيات.',
-    neededRoles: ['Flutter Mobile Dev', 'NLP / Speech Engineer', 'UI/UX Designer'],
-    currentTeamSize: 2,
+    id: 'proj-6',
+    courseCode: 'OTHER',
+    courseName: 'Hackathon / General',
+    courseNameAr: 'هاكاثون / عام',
+    title: 'National AI Health Hackathon — Need UI/Flutter',
+    titleAr: 'هاكاثون الذكاء الاصطناعي الصحي — مطلوب UI/Flutter',
+    creator: sampleUsers.student_omar,
+    description: 'Backend & AI APIs are ready. Need 1 person to help wire up the mobile screens over the weekend.',
+    descriptionAr: 'الـ Backend والـ AI جاهزين، محتاجين شخص واحد يخلص شاشات الموبايل في الويك إند.',
+    skills: ['Flutter', 'Figma'],
+    currentTeamSize: 3,
     maxTeamSize: 4,
-    tags: ['Healthcare', 'NLP', 'Flutter', 'FastAPI'],
     status: 'Open',
-    postedAt: 'Yesterday',
+    postedAt: '4 days ago',
   },
 ];
 
@@ -355,3 +487,192 @@ export const initialAiTutorChat: AiTutorMessage[] = [
   },
 ];
 
+
+// --- Extracted Component & Page Mock Data ---
+
+export interface CampusNotificationItem {
+  id: string;
+  titleKey: string;
+  time: string;
+  unread: boolean;
+  to: string;
+}
+
+export const INITIAL_CAMPUS_NOTIFS: CampusNotificationItem[] = [
+  {
+    id: 'n1',
+    titleKey: 'ui.campus_components_common_NotificationBell.notif_n1',
+    time: '15m ago',
+    unread: true,
+    to: '/student/campus/materials',
+  },
+  {
+    id: 'n2',
+    titleKey: 'ui.campus_components_common_NotificationBell.notif_n2',
+    time: '1h ago',
+    unread: true,
+    to: '/student/campus/office-hours',
+  },
+  {
+    id: 'n3',
+    titleKey: 'ui.campus_components_common_NotificationBell.notif_n3',
+    time: '3h ago',
+    unread: false,
+    to: '/student/campus/assignments',
+  },
+];
+
+export interface CopilotMediaAttachment {
+  id: string;
+  name: string;
+  size: string;
+  kind: 'image' | 'audio' | 'file';
+  url?: string;
+}
+
+export interface CopilotChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  attachments?: CopilotMediaAttachment[];
+}
+
+export interface CopilotChatSession {
+  id: string;
+  title: string;
+  courseCode: string;
+  updatedAt: string;
+  messages: CopilotChatMessage[];
+}
+
+export const COPILOT_COURSES = [
+  { code: 'GEN', name: 'General (No Subject)' },
+  { code: 'HUM201', name: 'Research Methodology & Ethics' },
+  { code: 'ENG204', name: 'Technical & Academic Presentations' },
+  { code: 'CS301', name: 'Advanced Algorithms' },
+  { code: 'CS302', name: 'Operating Systems' },
+  { code: 'AI304', name: 'Applied Data & Neural Models' },
+];
+
+export const DEFAULT_COPILOT_SESSIONS: CopilotChatSession[] = [
+  {
+    id: 'session-1',
+    title: 'General Study & Lecture Notes',
+    courseCode: 'GEN',
+    updatedAt: 'Today',
+    messages: [
+      {
+        id: 'm1',
+        role: 'user',
+        content: 'Summarize the three core ethical principles from the Belmont Report.',
+        timestamp: '10:15 AM',
+      },
+      {
+        id: 'm2',
+        role: 'assistant',
+        content: `### The Belmont Report — 3 Core Ethical Principles
+
+1. **Respect for Persons (Autonomy)** — Voluntary participation via informed consent and extra protection for vulnerable groups.
+2. **Beneficence** — Maximize benefits while minimizing physical, psychological, and privacy risks.
+3. **Justice** — Fair distribution of research burdens and benefits across populations.`,
+        timestamp: '10:15 AM',
+      },
+    ],
+  },
+];
+
+export interface CareerOpportunityPost {
+  id: string;
+  platform: 'Campus Official' | 'LinkedIn' | 'X' | 'Facebook';
+  groupName?: string;
+  groupAvatar?: string;
+  authorName: string;
+  authorHandle?: string;
+  authorAvatar?: string;
+  postedAt: string;
+  titleKey: string;
+  bodyKey: string;
+  likes?: number;
+  comments?: number;
+  link?: string;
+}
+
+export const CAREER_OPPORTUNITY_POSTS: CareerOpportunityPost[] = [
+  {
+    id: 'op-1',
+    platform: 'LinkedIn',
+    authorName: 'University Career Center',
+    authorHandle: '@univ-careers',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=120&q=80',
+    postedAt: '2h ago',
+    titleKey: 'ui.campus_pages_CareerTrackPage.post_op1_title',
+    bodyKey: 'ui.campus_pages_CareerTrackPage.post_op1_body',
+    likes: 124,
+    comments: 19,
+    link: 'https://example.edu/careers',
+  },
+  {
+    id: 'op-2',
+    platform: 'Campus Official',
+    authorName: 'Prof. Dr. Ahmed Mansour',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+    postedAt: 'Yesterday',
+    titleKey: 'ui.campus_pages_CareerTrackPage.post_op2_title',
+    bodyKey: 'ui.campus_pages_CareerTrackPage.post_op2_body',
+    likes: 42,
+    comments: 8,
+  },
+  {
+    id: 'op-3',
+    platform: 'Facebook',
+    groupName: 'Egypt Scholarships & Exchange Hub',
+    groupAvatar:
+      'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=120&q=80',
+    authorName: 'Nourhan Khaled',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
+    postedAt: '2 days ago',
+    titleKey: 'ui.campus_pages_CareerTrackPage.post_op3_title',
+    bodyKey: 'ui.campus_pages_CareerTrackPage.post_op3_body',
+    likes: 215,
+    comments: 37,
+    link: 'https://erasmus-plus.ec.europa.eu',
+  },
+  {
+    id: 'op-4',
+    platform: 'X',
+    authorName: 'Student Union & Career Office',
+    authorHandle: '@FCAI_Union',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80',
+    postedAt: '3 days ago',
+    titleKey: 'ui.campus_pages_CareerTrackPage.post_op4_title',
+    bodyKey: 'ui.campus_pages_CareerTrackPage.post_op4_body',
+    likes: 89,
+    comments: 14,
+  },
+];
+
+export const LOST_AND_FOUND_SAMPLE_PHOTOS: Record<string, string> = {
+  'lf-1':
+    'https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=600&q=80',
+  'lf-3':
+    'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
+};
+
+export interface StudentTask {
+  id: string;
+  title: string;
+  courseCode: string;
+  due: string;
+  done: boolean;
+}
+
+export const DEFAULT_STUDENT_TASKS: StudentTask[] = [
+  { id: 't1', title: 'Submit CS301 Assignment #3 (DP & Knapsack)', courseCode: 'CS301', due: 'Fri 11:59 PM', done: false },
+  { id: 't2', title: 'Finish xv6 page table trap debugging', courseCode: 'CS302', due: 'Sat', done: false },
+  { id: 't3', title: 'Review Lecture 7 DP slides before lab', courseCode: 'CS301', due: 'Completed', done: true },
+];

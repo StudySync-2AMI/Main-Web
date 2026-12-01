@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { currentUser as defaultUser, allUsersList, sampleCourses } from '../data/mockData';
 import { User } from '../types/chat';
 import { UserProfileModal } from '../components/profile/UserProfileModal';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import {
   Edit3,
   Globe,
@@ -41,7 +41,7 @@ const BANNER_PRESETS = [
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const [user, setUser] = useState<User>(defaultUser);
@@ -92,7 +92,7 @@ export const ProfilePage: React.FC = () => {
       github: socials.github.trim() || undefined,
     }));
     setIsEditing(false);
-    showToast(isAr ? 'تم حفظ الملف الشخصي' : 'Profile updated');
+    showToast(t('ui.campus_pages_ProfilePage.profile_updated'));
   };
 
   const filteredDirectory = useMemo(() => {
@@ -149,7 +149,7 @@ export const ProfilePage: React.FC = () => {
                 <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-xs cursor-pointer backdrop-blur-xs">
                   <input type="file" accept="image/*" onChange={handleBannerUpload} className="sr-only" />
                   <Camera className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{isAr ? 'تغيير الغلاف' : 'Change Banner'}</span>
+                  <span className="hidden sm:inline">{t('ui.campus_pages_ProfilePage.change_banner')}</span>
                 </label>
               )}
               <button
@@ -162,7 +162,7 @@ export const ProfilePage: React.FC = () => {
                 }`}
               >
                 {isEditing ? <X className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
-                <span>{isEditing ? (isAr ? 'إلغاء' : 'Cancel') : isAr ? 'تعديل الملف' : 'Edit Profile'}</span>
+                <span>{isEditing ? (t('ui.campus_pages_ProfilePage.cancel')) : t('ui.campus_pages_ProfilePage.edit_profile')}</span>
               </button>
             </div>
           </div>
@@ -236,7 +236,7 @@ export const ProfilePage: React.FC = () => {
                 {/* Banner Theme Picker */}
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-slate-600 mr-1">
-                    {isAr ? 'لون الغلاف:' : 'Banner Theme:'}
+                    {t('ui.campus_pages_ProfilePage.banner_theme')}
                   </span>
                   {BANNER_PRESETS.map((cls, idx) => (
                     <button
@@ -255,7 +255,7 @@ export const ProfilePage: React.FC = () => {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    {isAr ? 'الاسم المعروض' : 'Display Name'}
+                    {t('ui.campus_pages_ProfilePage.display_name')}
                   </label>
                   <input
                     type="text"
@@ -267,7 +267,7 @@ export const ProfilePage: React.FC = () => {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    {isAr ? 'نبذة عنك' : 'Bio'}
+                    {t('ui.campus_pages_ProfilePage.bio')}
                   </label>
                   <textarea
                     rows={3}
@@ -281,7 +281,7 @@ export const ProfilePage: React.FC = () => {
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">
                   <span className="font-bold text-slate-800 flex items-center gap-1.5">
                     <Share2 className="w-3.5 h-3.5 text-blue-600" />
-                    {isAr ? 'الروابط الاجتماعية والأكاديمية' : 'Social & Academic Links'}
+                    {t('ui.campus_pages_ProfilePage.social_academic_links')}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {socialItems.map((item) => (
@@ -308,7 +308,7 @@ export const ProfilePage: React.FC = () => {
                     type="submit"
                     className="h-10 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer shadow-xs"
                   >
-                    {isAr ? 'حفظ التغييرات' : 'Save Changes'}
+                    {t('ui.campus_pages_ProfilePage.save_changes')}
                   </button>
                 </div>
               </form>
@@ -324,12 +324,12 @@ export const ProfilePage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-blue-600" />
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'مقررات الفصل الحالي' : 'Current Semester Courses'}
+                  {t('ui.campus_pages_ProfilePage.current_semester_courses')}
                 </h2>
               </div>
               {!showCourses && (
                 <span className="text-[11px] font-semibold text-slate-400">
-                  {isAr ? 'مخفي من الملف العام' : 'Hidden from public profile'}
+                  {t('ui.campus_pages_ProfilePage.hidden_from_public_profile')}
                 </span>
               )}
             </div>
@@ -359,27 +359,27 @@ export const ProfilePage: React.FC = () => {
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
               <Shield className="w-4 h-4 text-blue-600" />
               <h2 className="text-sm font-bold text-slate-900">
-                {isAr ? 'إعدادات الخصوصية' : 'Privacy & Visibility'}
+                {t('ui.campus_pages_ProfilePage.privacy_visibility')}
               </h2>
             </div>
 
             <div className="divide-y divide-slate-100 text-xs">
               {[
                 {
-                  label: isAr ? 'إظهار مقرراتي الحالية في الملف' : 'Show Enrolled Courses',
-                  desc: isAr ? 'يساعد زملاء نفس المادة في التعرف عليك' : 'Visible to classmates in your faculty',
+                  label: t('ui.campus_pages_ProfilePage.show_enrolled_courses'),
+                  desc: t('ui.campus_pages_ProfilePage.visible_to_classmates_in_your_fa'),
                   value: showCourses,
                   toggle: () => setShowCourses((v) => !v),
                 },
                 {
-                  label: isAr ? 'السماح بالرسائل المباشرة' : 'Allow Direct Messages',
-                  desc: isAr ? 'استقبال رسائل خاصة من زملاء الكلية' : 'Peers can message you directly',
+                  label: t('ui.campus_pages_ProfilePage.allow_direct_messages'),
+                  desc: t('ui.campus_pages_ProfilePage.peers_can_message_you_directly'),
                   value: allowDms,
                   toggle: () => setAllowDms((v) => !v),
                 },
                 {
-                  label: isAr ? 'إظهار البريد الجامعي للجميع' : 'Show University Email',
-                  desc: isAr ? 'عند الإيقاف يظهر للأساتذة فقط' : 'When off, visible to faculty & TAs only',
+                  label: t('ui.campus_pages_ProfilePage.show_university_email'),
+                  desc: t('ui.campus_pages_ProfilePage.when_off_visible_to_faculty_tas_'),
                   value: showEmailPublicly,
                   toggle: () => setShowEmailPublicly((v) => !v),
                 },
@@ -416,7 +416,7 @@ export const ProfilePage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-blue-600" />
               <h2 className="text-sm font-bold text-slate-900">
-                {isAr ? 'دليل الزملاء وهيئة التدريس' : 'Campus Peer & Staff Directory'}
+                {t('ui.campus_pages_ProfilePage.campus_peer_staff_directory')}
               </h2>
             </div>
 
@@ -427,7 +427,7 @@ export const ProfilePage: React.FC = () => {
                   type="text"
                   value={searchDirectory}
                   onChange={(e) => setSearchDirectory(e.target.value)}
-                  placeholder={isAr ? 'ابحث بالاسم أو القسم...' : 'Search by name or department...'}
+                  placeholder={t('ui.campus_pages_ProfilePage.search_by_name_or_department')}
                   className="h-9 pl-8 pr-3 rtl:pr-8 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500"
                 />
               </div>
@@ -435,9 +435,9 @@ export const ProfilePage: React.FC = () => {
               <div className="inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
                 {(
                   [
-                    { id: 'all', label: isAr ? 'الكل' : 'All' },
-                    { id: 'students', label: isAr ? 'الطلاب' : 'Students' },
-                    { id: 'staff', label: isAr ? 'الأساتذة والمعيدون' : 'Faculty & TAs' },
+                    { id: 'all', label: t('ui.campus_pages_ProfilePage.all') },
+                    { id: 'students', label: t('ui.campus_pages_ProfilePage.students') },
+                    { id: 'staff', label: t('ui.campus_pages_ProfilePage.faculty_tas') },
                   ] as const
                 ).map((tab) => (
                   <button

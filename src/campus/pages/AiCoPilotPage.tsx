@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { MarkdownRenderer } from '../components/common/MarkdownRenderer';
+import { AiCoPilotSidebar } from '../components/copilot/AiCoPilotSidebar';
 import {
   Sparkles,
   Send,
@@ -22,67 +23,15 @@ import {
   Volume2,
 } from 'lucide-react';
 
-interface MediaAttachment {
-  id: string;
-  name: string;
-  size: string;
-  kind: 'image' | 'audio' | 'file';
-  url?: string;
-}
-
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
-  attachments?: MediaAttachment[];
-}
-
-interface ChatSession {
-  id: string;
-  title: string;
-  courseCode: string;
-  updatedAt: string;
-  messages: ChatMessage[];
-}
+import {
+  COPILOT_COURSES as COURSES,
+  DEFAULT_COPILOT_SESSIONS as DEFAULT_SESSIONS,
+  CopilotMediaAttachment as MediaAttachment,
+  CopilotChatMessage as ChatMessage,
+  CopilotChatSession as ChatSession,
+} from '../data/campusExtendedData';
 
 const STORAGE_KEY = 'studysync_copilot_sessions_v3';
-
-const COURSES = [
-  { code: 'GEN', name: 'General (No Subject)' },
-  { code: 'HUM201', name: 'Research Methodology & Ethics' },
-  { code: 'ENG204', name: 'Technical & Academic Presentations' },
-  { code: 'CS301', name: 'Advanced Algorithms' },
-  { code: 'CS302', name: 'Operating Systems' },
-  { code: 'AI304', name: 'Applied Data & Neural Models' },
-];
-
-const DEFAULT_SESSIONS: ChatSession[] = [
-  {
-    id: 'session-1',
-    title: 'General Study & Lecture Notes',
-    courseCode: 'GEN',
-    updatedAt: 'Today',
-    messages: [
-      {
-        id: 'm1',
-        role: 'user',
-        content: 'Summarize the three core ethical principles from the Belmont Report.',
-        timestamp: '10:15 AM',
-      },
-      {
-        id: 'm2',
-        role: 'assistant',
-        content: `### The Belmont Report — 3 Core Ethical Principles
-
-1. **Respect for Persons (Autonomy)** — Voluntary participation via informed consent and extra protection for vulnerable groups.
-2. **Beneficence** — Maximize benefits while minimizing physical, psychological, and privacy risks.
-3. **Justice** — Fair distribution of research burdens and benefits across populations.`,
-        timestamp: '10:15 AM',
-      },
-    ],
-  },
-];
 
 const formatBytes = (bytes: number) => {
   const kb = bytes / 1024;
@@ -96,7 +45,7 @@ const classifyFile = (file: File): MediaAttachment['kind'] => {
 };
 
 export const AiCoPilotPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
@@ -167,7 +116,7 @@ export const AiCoPilotPage: React.FC = () => {
   const handleNewChat = () => {
     const newSession: ChatSession = {
       id: 'session-' + Date.now(),
-      title: isAr ? 'محادثة جديدة' : 'New Study Chat',
+      title: t('ui.campus_pages_AiCoPilotPage.new_study_chat'),
       courseCode: 'GEN',
       updatedAt: 'Just now',
       messages: [],
@@ -185,7 +134,7 @@ export const AiCoPilotPage: React.FC = () => {
       if (remaining.length === 0) {
         const fresh: ChatSession = {
           id: 'session-' + Date.now(),
-          title: isAr ? 'محادثة جديدة' : 'New Study Chat',
+          title: t('ui.campus_pages_AiCoPilotPage.new_study_chat'),
           courseCode: 'GEN',
           updatedAt: 'Just now',
           messages: [],
@@ -288,7 +237,7 @@ export const AiCoPilotPage: React.FC = () => {
     const userMsg: ChatMessage = {
       id: 'u-' + Date.now(),
       role: 'user',
-      content: text || (isAr ? 'تحليل المرفقات المرسلة' : 'Analyze the attached media'),
+      content: text || (t('ui.campus_pages_AiCoPilotPage.analyze_the_attached_media')),
       timestamp: nowTime,
       attachments: usedAttachments.length > 0 ? usedAttachments : undefined,
     };
@@ -373,72 +322,18 @@ Here is a clear, structured answer to your request:
     <div className="flex-1 flex h-full bg-[#f8fafc] overflow-hidden relative">
       {/* Left History Sidebar */}
       {isSidebarOpen && (
-        <aside className="w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 flex flex-col shrink-0 z-20 absolute lg:static inset-y-0 left-0 shadow-lg lg:shadow-none">
-          <div className="p-3.5 border-b border-slate-100 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={handleNewChat}
-                className="flex-1 h-9 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>{isAr ? 'محادثة جديدة' : 'New Chat'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsSidebarOpen(false)}
-                className="lg:hidden p-2 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 rtl:right-3 rtl:left-auto top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchHistory}
-                onChange={(e) => setSearchHistory(e.target.value)}
-                placeholder={isAr ? 'بحث في الجلسات...' : 'Search chats...'}
-                className="w-full h-8 pl-8 pr-3 rtl:pr-8 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:bg-white focus:border-blue-500"
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            {filteredSessions.map((s) => {
-              const active = s.id === activeSession.id;
-              return (
-                <div
-                  key={s.id}
-                  onClick={() => setActiveSessionId(s.id)}
-                  className={`group p-2.5 rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors ${
-                    active ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-white border border-slate-200 rounded text-blue-700">
-                        {s.courseCode}
-                      </span>
-                      <span className="text-[10px] text-slate-400">{s.updatedAt}</span>
-                    </div>
-                    <p className="text-xs font-semibold truncate mt-1">{s.title}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => handleDeleteSession(s.id, e)}
-                    aria-label="Delete session"
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </aside>
+        <AiCoPilotSidebar
+          sessions={filteredSessions}
+          activeSessionId={activeSession.id}
+          searchHistory={searchHistory}
+          onSearchChange={setSearchHistory}
+          onSelectSession={setActiveSessionId}
+          onNewChat={handleNewChat}
+          onDeleteSession={handleDeleteSession}
+          onCloseMobile={() => setIsSidebarOpen(false)}
+          newChatLabel={t('ui.campus_pages_AiCoPilotPage.new_chat')}
+          searchPlaceholder={t('ui.campus_pages_AiCoPilotPage.search_chats')}
+        />
       )}
 
       {/* Main Chat Area */}
@@ -464,7 +359,7 @@ Here is a clear, structured answer to your request:
                 <Sparkles className="w-3.5 h-3.5" />
               </div>
               <span className="text-sm font-extrabold text-slate-900 hidden sm:inline">
-                {isAr ? 'المساعد الدراسي' : 'Study Co-Pilot'}
+                {t('ui.campus_pages_AiCoPilotPage.study_co_pilot')}
               </span>
             </div>
 
@@ -488,7 +383,7 @@ Here is a clear, structured answer to your request:
               className="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isAr ? 'تصدير' : 'Export'}</span>
+              <span className="hidden sm:inline">{t('ui.campus_pages_AiCoPilotPage.export')}</span>
             </button>
           )}
         </header>
@@ -503,12 +398,10 @@ Here is a clear, structured answer to your request:
                 </div>
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-900">
-                    {isAr ? 'كيف يمكنني مساعدتك اليوم؟' : 'What are you working on today?'}
+                    {t('ui.campus_pages_AiCoPilotPage.what_are_you_working_on_today')}
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    {isAr
-                      ? 'اكتب سؤالك، ارفع صوراً أو ملفات PDF، أو سجّل رسالة صوتية.'
-                      : 'Ask anything, attach photos of slides/notes, upload documents, or record a voice note.'}
+                    {t('ui.campus_pages_AiCoPilotPage.ask_anything_attach_photos_of_sl')}
                   </p>
                 </div>
               </div>
@@ -633,7 +526,7 @@ Here is a clear, structured answer to your request:
             {isGenerating && (
               <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-500 inline-flex items-center gap-2 shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
-                <span>{isAr ? 'جاري التحضير...' : 'Thinking...'}</span>
+                <span>{t('ui.campus_pages_AiCoPilotPage.thinking')}</span>
               </div>
             )}
             <div ref={bottomRef} />
@@ -692,7 +585,7 @@ Here is a clear, structured answer to your request:
             >
               {/* Attach Files / Documents / Audio */}
               <label
-                title={isAr ? 'إرفاق ملف أو صوت' : 'Attach files or audio'}
+                title={t('ui.campus_pages_AiCoPilotPage.attach_files_or_audio')}
                 className="p-2 text-slate-400 hover:text-blue-600 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <input
@@ -710,7 +603,7 @@ Here is a clear, structured answer to your request:
 
               {/* Quick Image Upload */}
               <label
-                title={isAr ? 'إرفاق صورة' : 'Attach image'}
+                title={t('ui.campus_pages_AiCoPilotPage.attach_image')}
                 className="p-2 text-slate-400 hover:text-blue-600 rounded-xl hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <input
@@ -753,12 +646,8 @@ Here is a clear, structured answer to your request:
                 }}
                 placeholder={
                   isRecording
-                    ? isAr
-                      ? 'جاري تسجيل الصوت... اضغط لإيقاف'
-                      : 'Recording voice note... click stop when done'
-                    : isAr
-                      ? 'اكتب سؤالك أو الصق صورة هنا...'
-                      : 'Ask anything, or paste/attach images, audio & files...'
+                    ? t('ui.campus_pages_AiCoPilotPage.recording_voice_note_click_stop_')
+                    : t('ui.campus_pages_AiCoPilotPage.ask_anything_or_paste_attach_ima')
                 }
                 className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 py-2 px-1 focus:outline-none resize-none max-h-32"
               />
@@ -769,7 +658,7 @@ Here is a clear, structured answer to your request:
                 className="h-9 px-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Send className="w-3.5 h-3.5 rtl:rotate-180" />
-                <span className="hidden sm:inline">{isAr ? 'إرسال' : 'Send'}</span>
+                <span className="hidden sm:inline">{t('ui.campus_pages_AiCoPilotPage.send')}</span>
               </button>
             </form>
           </div>

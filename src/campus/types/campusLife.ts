@@ -1,4 +1,4 @@
-import { User } from './chat';
+import { User, CustomMessagePayload } from './chat';
 
 export interface DirectMessage {
   id: string;
@@ -7,20 +7,22 @@ export interface DirectMessage {
   text: string;
   timestamp: string;
   isRead: boolean;
+  custom?: CustomMessagePayload;
 }
 
 export interface ProjectListing {
   id: string;
+  courseCode: string; // e.g. 'CS301', 'CS302', 'GRAD', 'OTHER'
+  courseName?: string;
+  courseNameAr?: string;
   title: string;
   titleAr: string;
-  category: 'graduation' | 'course_project' | 'hackathon';
   creator: User;
   description: string;
   descriptionAr: string;
-  neededRoles: string[];
+  skills?: string[];
   currentTeamSize: number;
   maxTeamSize: number;
-  tags: string[];
   status: 'Open' | 'Filled';
   postedAt: string;
 }

@@ -12,6 +12,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { mockStudentProfile } from '../../data/sisData';
+import { useTranslation } from '../../../shared/LanguageContext';
 
 interface PaymentGatewayModalProps {
   totalAmount: number;
@@ -28,6 +29,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   onClose,
   onPaymentSuccess,
 }) => {
+  const { t } = useTranslation('sis');
   const [method, setMethod] = useState<'fawry' | 'card' | 'wallet'>('fawry');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
@@ -173,7 +175,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                 </div>
 
                 <p className="text-[11px] text-amber-800 leading-relaxed">
-                  Go to any Fawry kiosk, merchant, or MyFawry app. Choose <strong>University Fees (خدمات الجامعات)</strong>, enter code <code>{fawryCode}</code>, and pay cash or debit.
+                  {t('ui.sis_components_payment_PaymentGatewayModal.fawry_instructions', { code: fawryCode })}
                 </p>
               </div>
             )}
@@ -244,10 +246,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                     onChange={(e) => setWalletProvider(e.target.value)}
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
                   >
-                    <option value="Vodafone Cash">Vodafone Cash (ڤودافون كاش)</option>
-                    <option value="InstaPay">InstaPay Egypt (إنستاباي)</option>
-                    <option value="Orange Cash">Orange Cash (أورانج كاش)</option>
-                    <option value="Etisalat Cash">Etisalat Cash (اتصالات كاش)</option>
+                    <option value="Vodafone Cash">{t('ui.sis_components_payment_PaymentGatewayModal.wallet_vodafone')}</option>
+                    <option value="InstaPay">{t('ui.sis_components_payment_PaymentGatewayModal.wallet_instapay')}</option>
+                    <option value="Orange Cash">{t('ui.sis_components_payment_PaymentGatewayModal.wallet_orange')}</option>
+                    <option value="Etisalat Cash">{t('ui.sis_components_payment_PaymentGatewayModal.wallet_etisalat')}</option>
                   </select>
                 </div>
 

@@ -4,6 +4,7 @@ import { Course } from '../types/course';
 import { CourseCard } from '../components/registration/CourseCard';
 import { RegistrationCart } from '../components/registration/RegistrationCart';
 import { PaymentGatewayModal } from '../components/payment/PaymentGatewayModal';
+import { useTranslation } from '../../shared/LanguageContext';
 import {
   Search,
   Filter,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export const RegistrationPage: React.FC = () => {
+  const { t } = useTranslation('sis');
   const [courses] = useState<Course[]>(availableSpringCourses);
   const [selectedCourses, setSelectedCourses] = useState<Course[]>([
     availableSpringCourses[0], // CS311
@@ -127,11 +129,11 @@ export const RegistrationPage: React.FC = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-blue-500"
             >
-              <option value="ALL">All Course Types</option>
-              <option value="Major Mandatory">Major Mandatory (إجباري تخصص)</option>
-              <option value="Major Elective">Major Elective (اختياري تخصص)</option>
-              <option value="Faculty Core">Faculty Core (متطلبات كلية)</option>
-              <option value="University Req">University Requirement (متطلبات جامعة)</option>
+              <option value="ALL">{t('ui.sis_pages_RegistrationPage.all_course_types')}</option>
+              <option value="Major Mandatory">{t('ui.sis_pages_RegistrationPage.type_major_mandatory')}</option>
+              <option value="Major Elective">{t('ui.sis_pages_RegistrationPage.type_major_elective')}</option>
+              <option value="Faculty Core">{t('ui.sis_pages_RegistrationPage.type_faculty_core')}</option>
+              <option value="University Req">{t('ui.sis_pages_RegistrationPage.type_university_req')}</option>
             </select>
 
             <div className="relative flex-1 min-w-[200px]">

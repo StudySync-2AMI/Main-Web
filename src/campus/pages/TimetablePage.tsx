@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { mockWeeklyTimetable } from '../data/campusExtendedData';
 import { sampleCalendarEvents } from '../data/mockData';
 import { TimetableBlock } from '../types/campusLife';
+import { ClassBlockModal } from '../components/calendar/ClassBlockModal';
 import { CalendarEvent, EventCategory } from '../types/calendar';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import {
   Clock,
   MapPin,
@@ -23,136 +24,29 @@ import {
   X,
   AlertCircle,
 } from 'lucide-react';
+import {
+  DayKey,
+  ScopeFilter,
+  DAYS,
+  WEEKDAYS,
+  MONTH_NAMES,
+  START_HOUR,
+  END_HOUR,
+  HOUR_HEIGHT,
+  toMinutes,
+  formatHourLabel,
+  pad2,
+  toDateKey,
+  extractDateKey,
+  formatTime,
+  CATEGORY_META,
+  getBlockTheme,
+} from '../components/calendar/timetableUtils';
 
-type DayKey = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday';
-type ScopeFilter = 'all' | 'official' | 'deadlines_exams' | 'personal';
-
-const DAYS: DayKey[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-const DAY_SHORT: Record<DayKey, { en: string; ar: string }> = {
-  Sunday: { en: 'Sun', ar: 'أحد' },
-  Monday: { en: 'Mon', ar: 'إثنين' },
-  Tuesday: { en: 'Tue', ar: 'ثلاثاء' },
-  Wednesday: { en: 'Wed', ar: 'أربعاء' },
-  Thursday: { en: 'Thu', ar: 'خميس' },
-};
-
-const DAY_FULL_AR: Record<DayKey, string> = {
-  Sunday: 'الأحد',
-  Monday: 'الإثنين',
-  Tuesday: 'الثلاثاء',
-  Wednesday: 'الأربعاء',
-  Thursday: 'الخميس',
-};
-
-const START_HOUR = 8;
-const END_HOUR = 18;
-const HOUR_HEIGHT = 60;
-
-const toMinutes = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + (m || 0);
-};
-
-const formatHourLabel = (h: number) => {
-  if (h === 12) return '12 PM';
-  return h > 12 ? `${h - 12} PM` : `${h} AM`;
-};
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-const toDateKey = (y: number, m: number, d: number) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
-const extractDateKey = (iso: string) => iso.slice(0, 10);
-const formatTime = (iso: string) => {
-  const timePart = iso.split('T')[1];
-  if (!timePart) return 'All day';
-  const [hh, mm] = timePart.split(':').map(Number);
-  const ampm = hh >= 12 ? 'PM' : 'AM';
-  const h12 = hh % 12 || 12;
-  return `${h12}:${pad2(mm || 0)} ${ampm}`;
-};
-
-const CATEGORY_META: Record<
-  EventCategory,
-  { label: string; pill: string; dot: string; border: string }
-> = {
-  lecture: {
-    label: 'Lecture',
-    pill: 'bg-blue-50 text-blue-700 border-blue-200',
-    dot: 'bg-blue-600',
-    border: 'border-l-blue-600',
-  },
-  section: {
-    label: 'Lab / Section',
-    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'bg-emerald-600',
-    border: 'border-l-emerald-600',
-  },
-  deadline: {
-    label: 'Deadline',
-    pill: 'bg-rose-50 text-rose-700 border-rose-200',
-    dot: 'bg-rose-600',
-    border: 'border-l-rose-600',
-  },
-  exam: {
-    label: 'Exam',
-    pill: 'bg-violet-50 text-violet-700 border-violet-200',
-    dot: 'bg-violet-600',
-    border: 'border-l-violet-600',
-  },
-  holiday: {
-    label: 'Holiday',
-    pill: 'bg-amber-50 text-amber-800 border-amber-200',
-    dot: 'bg-amber-500',
-    border: 'border-l-amber-500',
-  },
-  personal: {
-    label: 'Personal',
-    pill: 'bg-slate-100 text-slate-700 border-slate-200',
-    dot: 'bg-slate-500',
-    border: 'border-l-slate-500',
-  },
-};
-
-const getBlockTheme = (type: TimetableBlock['type']) => {
-  if (type === 'lab') {
-    return {
-      card: 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-200 border-l-emerald-600 text-slate-900',
-      badge: 'bg-emerald-100 text-emerald-800',
-      dot: 'bg-emerald-600',
-    };
-  }
-  if (type === 'section') {
-    return {
-      card: 'bg-violet-50/90 hover:bg-violet-100/80 border-violet-200 border-l-violet-600 text-slate-900',
-      badge: 'bg-violet-100 text-violet-800',
-      dot: 'bg-violet-600',
-    };
-  }
-  return {
-    card: 'bg-blue-50/90 hover:bg-blue-100/80 border-blue-200 border-l-blue-600 text-slate-900',
-    badge: 'bg-blue-100 text-blue-800',
-    dot: 'bg-blue-600',
-  };
-};
 
 export const TimetablePage: React.FC = () => {
   const navigate = useNavigate();
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const [viewMode, setViewMode] = useState<'week' | 'month' | 'agenda'>('week');
@@ -371,12 +265,10 @@ export const TimetablePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? 'الجدول الدراسي والتقويم' : 'Schedule & Academic Calendar'}
+              {t('ui.campus_pages_TimetablePage.schedule_academic_calendar')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? 'عرض موحد للمحاضرات والمعامل الأسبوعية الثابتة مع المواعيد النهائية والامتحانات.'
-                : 'Unified view of your constant official classes alongside deadlines, exams, and study blocks.'}
+              {t('ui.campus_pages_TimetablePage.unified_view_of_your_constant_of')}
             </p>
           </div>
 
@@ -391,7 +283,7 @@ export const TimetablePage: React.FC = () => {
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span>{isAr ? 'أسبوعي' : 'Week'}</span>
+                <span>{t('ui.campus_pages_TimetablePage.week')}</span>
               </button>
               <button
                 type="button"
@@ -401,7 +293,7 @@ export const TimetablePage: React.FC = () => {
                 }`}
               >
                 <CalendarIcon className="w-3.5 h-3.5" />
-                <span>{isAr ? 'شهري' : 'Month'}</span>
+                <span>{t('ui.campus_pages_TimetablePage.month')}</span>
               </button>
               <button
                 type="button"
@@ -411,7 +303,7 @@ export const TimetablePage: React.FC = () => {
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
-                <span>{isAr ? 'الأجندة' : 'Agenda'}</span>
+                <span>{t('ui.campus_pages_TimetablePage.agenda')}</span>
               </button>
             </div>
 
@@ -424,7 +316,7 @@ export const TimetablePage: React.FC = () => {
               className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>{isAr ? 'إضافة حدث' : 'Add Event'}</span>
+              <span>{t('ui.campus_pages_TimetablePage.add_event')}</span>
             </button>
 
             <button
@@ -454,10 +346,10 @@ export const TimetablePage: React.FC = () => {
           <div className="flex items-center gap-1.5 flex-wrap text-xs">
             {(
               [
-                { id: 'all', label: isAr ? 'الكل (الجدول + الأحداث)' : 'All' },
-                { id: 'official', label: isAr ? 'الجدول الرسمي الثابت (محاضرات ومعامل)' : 'Official Classes Only' },
-                { id: 'deadlines_exams', label: isAr ? 'التسليمات والامتحانات' : 'Deadlines & Exams' },
-                { id: 'personal', label: isAr ? 'مذاكرة شخصية' : 'Personal Study' },
+                { id: 'all', label: t('ui.campus_pages_TimetablePage.all') },
+                { id: 'official', label: t('ui.campus_pages_TimetablePage.official_classes_only') },
+                { id: 'deadlines_exams', label: t('ui.campus_pages_TimetablePage.deadlines_exams') },
+                { id: 'personal', label: t('ui.campus_pages_TimetablePage.personal_study') },
               ] as const
             ).map((pill) => (
               <button
@@ -477,18 +369,18 @@ export const TimetablePage: React.FC = () => {
 
           {(scopeFilter === 'all' || scopeFilter === 'official') && viewMode === 'week' && (
             <div className="flex items-center gap-1 text-[11px] font-semibold">
-              {(['ALL', 'lecture', 'lab', 'section'] as const).map((t) => (
+              {(['ALL', 'lecture', 'lab', 'section'] as const).map((typeItem) => (
                 <button
-                  key={t}
+                  key={typeItem}
                   type="button"
-                  onClick={() => setOfficialTypeFilter(t)}
+                  onClick={() => setOfficialTypeFilter(typeItem)}
                   className={`px-2.5 py-1 rounded-md border cursor-pointer ${
-                    officialTypeFilter === t
+                    officialTypeFilter === typeItem
                       ? 'bg-blue-50 text-blue-700 border-blue-200'
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  {t === 'ALL' ? (isAr ? 'الكل' : 'All Types') : t.toUpperCase()}
+                  {typeItem === 'ALL' ? (t('ui.campus_pages_TimetablePage.all_types')) : typeItem.toUpperCase()}
                 </button>
               ))}
             </div>
@@ -510,7 +402,7 @@ export const TimetablePage: React.FC = () => {
                   onClick={() => setWeekStartStr('2026-11-29')}
                   className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
                 >
-                  {isAr ? 'هذا الأسبوع' : 'This Week'}
+                  {t('ui.campus_pages_TimetablePage.this_week')}
                 </button>
                 <button
                   type="button"
@@ -535,7 +427,7 @@ export const TimetablePage: React.FC = () => {
               {/* Day Headers with Dates */}
               <div className="grid grid-cols-[68px_repeat(5,minmax(0,1fr))] border-b border-slate-200 bg-slate-50/70">
                 <div className="p-3 text-[11px] font-bold text-slate-400 text-center">
-                  {isAr ? 'الوقت' : 'Time'}
+                  {t('ui.campus_pages_TimetablePage.time')}
                 </div>
                 {weekDates.map(({ day, dateKey, dayNum, monthShort }) => {
                   const isToday = dateKey === '2026-11-30';
@@ -547,7 +439,7 @@ export const TimetablePage: React.FC = () => {
                       }`}
                     >
                       <span className="text-xs font-extrabold text-slate-900">
-                        {isAr ? DAY_FULL_AR[day] : day}
+                        {t(`ui.campus_pages_TimetablePage.day_full_${day}`)}
                       </span>
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
@@ -564,7 +456,7 @@ export const TimetablePage: React.FC = () => {
               {/* Deadlines / All-Day Strip */}
               <div className="grid grid-cols-[68px_repeat(5,minmax(0,1fr))] border-b border-slate-200 bg-slate-50/30">
                 <div className="p-2 text-[10px] font-bold uppercase text-slate-400 flex items-center justify-center">
-                  {isAr ? 'مواعيد' : 'Due'}
+                  {t('ui.campus_pages_TimetablePage.due')}
                 </div>
                 {weekDates.map(({ day, dateKey }) => {
                   const dueItems = filteredCalendarEvents.filter(
@@ -737,7 +629,7 @@ export const TimetablePage: React.FC = () => {
                         active ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      <span>{isAr ? DAY_SHORT[day].ar : DAY_SHORT[day].en}</span>
+                      <span>{t(`ui.campus_pages_TimetablePage.day_short_${day}`)}</span>
                       <span className={`text-[10px] ${active ? 'text-blue-100' : 'text-slate-400'}`}>
                         {dayNum} ({count})
                       </span>
@@ -758,7 +650,7 @@ export const TimetablePage: React.FC = () => {
                 if (dayEvents.length === 0 && dayClasses.length === 0) {
                   return (
                     <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
-                      {isAr ? 'لا توجد حصص أو مواعيد في هذا اليوم' : 'No classes or events on this day'}
+                      {t('ui.campus_pages_TimetablePage.no_classes_or_events_on_this_day')}
                     </div>
                   );
                 }
@@ -1039,83 +931,15 @@ export const TimetablePage: React.FC = () => {
 
       {/* Class Block Detail Modal */}
       {selectedBlock && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]"
-          onClick={() => setSelectedBlock(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-4 text-xs"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded">
-                    {selectedBlock.courseCode}
-                  </span>
-                  <span className="uppercase font-bold text-slate-500">{selectedBlock.type}</span>
-                </div>
-                <h3 className="text-base font-extrabold text-slate-900 mt-1.5">
-                  {selectedBlock.courseName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedBlock(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5 text-slate-700">
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>
-                  <strong>{isAr ? DAY_FULL_AR[selectedBlock.day as DayKey] : selectedBlock.day}</strong>{' '}
-                  • {selectedBlock.startTime} – {selectedBlock.endTime}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>{selectedBlock.hall}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <User className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>{selectedBlock.instructor}</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(`/student/campus/chat?channel=ch-${selectedBlock.courseCode.toLowerCase()}`)
-                }
-                className="h-9 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>{isAr ? 'المحادثة' : 'Channel'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/student/campus/materials')}
-                className="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>{isAr ? 'المواد' : 'Materials'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/student/campus/office-hours')}
-                className="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <CalendarClock className="w-3.5 h-3.5" />
-                <span>{isAr ? 'ساعات' : 'Office Hrs'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <ClassBlockModal
+          block={selectedBlock}
+          dayLabel={t(`ui.campus_pages_TimetablePage.day_full_${selectedBlock.day}`)}
+          channelLabel={t('ui.campus_pages_TimetablePage.channel')}
+          materialsLabel={t('ui.campus_pages_TimetablePage.materials')}
+          officeHrsLabel={t('ui.campus_pages_TimetablePage.office_hrs')}
+          onClose={() => setSelectedBlock(null)}
+          onNavigate={navigate}
+        />
       )}
 
       {/* Add Event Modal */}
@@ -1131,7 +955,7 @@ export const TimetablePage: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-extrabold text-slate-900">
-                {isAr ? 'إضافة حدث للتقويم' : 'Add Calendar Event'}
+                {t('ui.campus_pages_TimetablePage.add_calendar_event')}
               </h3>
               <button
                 type="button"
@@ -1206,7 +1030,7 @@ export const TimetablePage: React.FC = () => {
               type="submit"
               className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
             >
-              {isAr ? 'حفظ في التقويم' : 'Save to Calendar'}
+              {t('ui.campus_pages_TimetablePage.save_to_calendar')}
             </button>
           </form>
         </div>

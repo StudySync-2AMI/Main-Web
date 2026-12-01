@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { mockAttendanceRecords } from '../data/academicExtendedData';
 import { CourseAttendance } from '../types/academicDetails';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   AlertTriangle, 
   CheckCircle2, 
@@ -14,20 +14,20 @@ import {
 } from 'lucide-react';
 
 export const AttendancePage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('sis');
   const [records, setRecords] = useState<CourseAttendance[]>(mockAttendanceRecords);
   const [showExcuseModal, setShowExcuseModal] = useState(false);
   const [excuseCourse, setExcuseCourse] = useState('IS305');
-  const [excuseReason, setExcuseReason] = useState('عذر مرضي معتمد من الإدارة الطبية بالجامعة');
+  const [excuseReason, setExcuseReason] = useState(() =>
+    t('ui.sis_pages_AttendancePage.default_excuse_reason')
+  );
 
   const isAr = language === 'ar';
 
   const handleExcuseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     alert(
-      isAr
-        ? 'تم تقديم العذر الطبي بنجاح لشؤون الطلاب ولجنة الأعذار والغياب. سيتم مراجعة القيد خلال 48 ساعة.'
-        : 'Medical excuse submitted successfully to Student Affairs committee.'
+      t('ui.sis_pages_AttendancePage.medical_excuse_submitted_success')
     );
     setShowExcuseModal(false);
   };
@@ -38,15 +38,13 @@ export const AttendancePage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {isAr ? 'نظام تتبع الحضور والغياب الرسمي' : 'Official Attendance & Absence System'}
+            {t('ui.sis_pages_AttendancePage.official_attendance_absence_syst')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'متابعة نسب الغياب وقرارات الحرمان' : 'Course Attendance & Absence Tracker'}
+            {t('ui.sis_pages_AttendancePage.course_attendance_absence_tracke')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'تجاوز نسبة 25% من إجمالي المحاضرات والسكاشن يستوجب صدور قرار حرمان من دخول الامتحان النهائي وفقاً للائحة.'
-              : 'Absence exceeding 25% results in official exam debarment according to university regulations.'}
+            {t('ui.sis_pages_AttendancePage.absence_exceeding_25_results_in_')}
           </p>
         </div>
 
@@ -56,7 +54,7 @@ export const AttendancePage: React.FC = () => {
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             <FilePlus className="w-4 h-4" />
-            <span>{isAr ? 'تقديم عذر رسمي / طبي' : 'Submit Official Excuse'}</span>
+            <span>{t('ui.sis_pages_AttendancePage.submit_official_excuse')}</span>
           </button>
 
           <button
@@ -73,12 +71,10 @@ export const AttendancePage: React.FC = () => {
         <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <span className="font-bold block">
-            {isAr ? 'قواعد ونسب الإنذار والحرمان في لائحة الساعات المعتمدة:' : 'Attendance Regulations & Warning Tiers:'}
+            {t('ui.sis_pages_AttendancePage.attendance_regulations_warning_t')}
           </span>
           <p className="text-[11px] text-amber-800 leading-relaxed">
-            {isAr
-              ? '• حتى 15% غياب: نطاق آمن (Safe) • من 15% إلى 20%: إنذار أول (Warning 1) • من 20% إلى 25%: إنذار ثانٍ أخير (Warning 2) • أكثر من 25%: حرمان رسمي من دخول الامتحان النهائي (Debarred/Denied).'
-              : '• Up to 15%: Safe • 15% to 20%: First Warning • 20% to 25%: Final Warning • Over 25%: Barred from Final Exam.'}
+            {t('ui.sis_pages_AttendancePage.up_to_15_safe_15_to_20_first_war')}
           </p>
         </div>
       </div>
@@ -118,17 +114,17 @@ export const AttendancePage: React.FC = () => {
                   }`}
                 >
                   {isDanger
-                    ? (isAr ? '⚠️ إنذار حرمان (>25%)' : 'Denied / Barred')
+                    ? (t('ui.sis_pages_AttendancePage.denied_barred'))
                     : isWarning
-                    ? (isAr ? 'إنذار غياب أول' : 'Warning Active')
-                    : (isAr ? 'منتظم وآمن' : 'Safe Standing')}
+                    ? (t('ui.sis_pages_AttendancePage.warning_active'))
+                    : (t('ui.sis_pages_AttendancePage.safe_standing'))}
                 </span>
               </div>
 
               {/* Progress Bar */}
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>{isAr ? 'نسبة الغياب المسجلة:' : 'Absence Rate:'}</span>
+                  <span>{t('ui.sis_pages_AttendancePage.absence_rate')}</span>
                   <span className={`font-mono font-bold ${isDanger ? 'text-rose-600' : 'text-slate-800'}`}>
                     {rec.absencePercentage.toFixed(1)}%
                   </span>
@@ -150,15 +146,15 @@ export const AttendancePage: React.FC = () => {
               {/* Stats Grid */}
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center text-xs">
                 <div className="bg-slate-50 p-2 rounded-xl border border-slate-200/70">
-                  <span className="block text-[10px] text-slate-400 font-bold">{isAr ? 'المحاضرات' : 'Lectures'}</span>
+                  <span className="block text-[10px] text-slate-400 font-bold">{t('ui.sis_pages_AttendancePage.lectures')}</span>
                   <span className="font-bold text-slate-800">{rec.totalLectures}</span>
                 </div>
                 <div className="bg-emerald-50/50 p-2 rounded-xl border border-emerald-200">
-                  <span className="block text-[10px] text-emerald-700 font-bold">{isAr ? 'حضور' : 'Attended'}</span>
+                  <span className="block text-[10px] text-emerald-700 font-bold">{t('ui.sis_pages_AttendancePage.attended')}</span>
                   <span className="font-bold text-emerald-800">{rec.attendedLectures}</span>
                 </div>
                 <div className={`p-2 rounded-xl border ${isDanger ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
-                  <span className="block text-[10px] text-slate-400 font-bold">{isAr ? 'غياب' : 'Missed'}</span>
+                  <span className="block text-[10px] text-slate-400 font-bold">{t('ui.sis_pages_AttendancePage.missed')}</span>
                   <span className={`font-bold ${isDanger ? 'text-rose-700' : 'text-slate-800'}`}>{rec.missedLectures}</span>
                 </div>
               </div>
@@ -173,7 +169,7 @@ export const AttendancePage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
-                {isAr ? 'تقديم عذر طبي / قهري رسمي' : 'Submit Official Excuse'}
+                {t('ui.sis_pages_AttendancePage.submit_official_excuse')}
               </h3>
               <button
                 onClick={() => setShowExcuseModal(false)}
@@ -186,7 +182,7 @@ export const AttendancePage: React.FC = () => {
             <form onSubmit={handleExcuseSubmit} className="mt-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'المقرر المطلوب تبرير غيابه:' : 'Select Course:'}
+                  {t('ui.sis_pages_AttendancePage.select_course')}
                 </label>
                 <select
                   value={excuseCourse}
@@ -203,7 +199,7 @@ export const AttendancePage: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'نوع وتفاصيل العذر:' : 'Excuse Reason:'}
+                  {t('ui.sis_pages_AttendancePage.excuse_reason')}
                 </label>
                 <textarea
                   rows={3}
@@ -214,9 +210,7 @@ export const AttendancePage: React.FC = () => {
               </div>
 
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-[11px] text-blue-900 leading-relaxed">
-                {isAr
-                  ? 'يجب إرفاق التقرير الطبي المعتمد من الإدارة الطبية بالجامعة لمقر شؤون الطلاب خلال 7 أيام من تاريخ الغياب.'
-                  : 'Official medical certificates must be certified by the University Medical Administration within 7 days.'}
+                {t('ui.sis_pages_AttendancePage.official_medical_certificates_mu')}
               </div>
 
               <div className="pt-3 flex justify-end gap-2">
@@ -231,7 +225,7 @@ export const AttendancePage: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-sm cursor-pointer"
                 >
-                  {isAr ? 'إرسال طلب العذر' : 'Submit Excuse'}
+                  {t('ui.sis_pages_AttendancePage.submit_excuse')}
                 </button>
               </div>
             </form>

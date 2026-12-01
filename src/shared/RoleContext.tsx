@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 
-export type UserRole = 'student' | 'professor' | 'ta';
+export type UserRole = 'student' | 'professor' | 'ta' | 'it_admin';
 
 interface RoleContextValue {
   role: UserRole;
@@ -12,7 +12,9 @@ const RoleContext = createContext<RoleContextValue | undefined>(undefined);
 export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [role, setRoleState] = useState<UserRole>(() => {
     const saved = localStorage.getItem('studysync_active_role');
-    return saved === 'professor' || saved === 'ta' || saved === 'student' ? saved : 'student';
+    return saved === 'professor' || saved === 'ta' || saved === 'student' || saved === 'it_admin'
+      ? saved
+      : 'student';
   });
 
   const setRole = (next: UserRole) => {

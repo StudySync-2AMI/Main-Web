@@ -1,17 +1,44 @@
 import React, { useState } from 'react';
-import { CheckCircle2, AlertTriangle, Megaphone, Compass, Plus, Check, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Megaphone,
+  Plus,
+  Check,
+  X,
+  ExternalLink,
+  Trash2,
+} from 'lucide-react';
 import { mockAdvisingRequests } from '../data/facultyData';
 import { AdvisingRequest } from '../types/faculty';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
+
+interface PostedOpportunity {
+  id: string;
+  title: string;
+  body: string;
+  link?: string;
+  postedAt: string;
+}
 
 export const AdvisingPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
 
   const [requests, setRequests] = useState<AdvisingRequest[]>(mockAdvisingRequests);
+  const [postedOpps, setPostedOpps] = useState<PostedOpportunity[]>([
+    {
+      id: 'fop-1',
+      title: 'Looking for 2 Undergraduate Research Assistants (Spring 2027)',
+      body: 'Assist with literature review and data preparation (~6 hrs/week). Message on Campus Chat or visit Room 304.',
+      postedAt: 'Yesterday',
+    },
+  ]);
+
   const [showShareOpp, setShowShareOpp] = useState(false);
   const [oppTitle, setOppTitle] = useState('');
-  const [oppCategory, setOppCategory] = useState('Internship / Career Fair');
+  const [oppBody, setOppBody] = useState('');
+  const [oppLink, setOppLink] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -25,20 +52,24 @@ export const AdvisingPage: React.FC = () => {
 
   const handlePublishOpp = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!oppTitle.trim()) return;
+    if (!oppTitle.trim() || !oppBody.trim()) return;
+    setPostedOpps((prev) => [
+      {
+        id: 'fop-' + Date.now(),
+        title: oppTitle.trim(),
+        body: oppBody.trim(),
+        link: oppLink.trim() || undefined,
+        postedAt: 'Just now',
+      },
+      ...prev,
+    ]);
     showToast(
-      isAr
-        ? `تم نشر "${oppTitle.trim()}" في صفحة المسار والفرص للطلاب`
-        : `Shared "${oppTitle.trim()}" to Student Career & Opportunities feed`
+      t('ui.faculty_pages_AdvisingPage.published_to_student_opportuniti', { v0: oppTitle.trim() })
     );
     setOppTitle('');
+    setOppBody('');
+    setOppLink('');
     setShowShareOpp(false);
-  };
-
-  const trackLabelByStudent = (id: string) => {
-    if (id === '202401842') return 'AI & Applied Data Science';
-    if (id === '202401915') return 'Product & Business Analytics';
-    return 'Research & Graduate Studies';
   };
 
   return (
@@ -54,12 +85,10 @@ export const AdvisingPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? 'الإرشاد الأكاديمي وتوصيات المسار' : 'Academic Advising & Career Guidance'}
+              {t('ui.faculty_pages_AdvisingPage.academic_advising_opportunities')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? 'مراجعة أعباء التسجيل، متابعة المسار المهني للطلاب، ومشاركة الفرص والمنح الموصى بها.'
-                : 'Approve registration loads against bylaws, review student career tracks, and share opportunities.'}
+              {t('ui.faculty_pages_AdvisingPage.approve_registration_loads_again')}
             </p>
           </div>
 
@@ -69,19 +98,19 @@ export const AdvisingPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? 'مشاركة فرصة للطلاب' : 'Share Opportunity'}</span>
+            <span>{t('ui.faculty_pages_AdvisingPage.post_opportunity')}</span>
           </button>
         </div>
 
         {showShareOpp && (
           <form
             onSubmit={handlePublishOpp}
-            className="bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 text-xs"
+            className="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3 text-xs"
           >
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-900 flex items-center gap-1.5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <span className="font-extrabold text-slate-900 flex items-center gap-1.5">
                 <Megaphone className="w-4 h-4 text-blue-600" />
-                {isAr ? 'نشر فرصة أو منحة في تغذية الطلاب' : 'Post Opportunity to Student Career Feed'}
+                {t('ui.faculty_pages_AdvisingPage.post_to_student_opportunities_an')}
               </span>
               <button
                 type="button"
@@ -91,38 +120,92 @@ export const AdvisingPage: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+
+            <div>
               <input
                 type="text"
                 required
                 value={oppTitle}
                 onChange={(e) => setOppTitle(e.target.value)}
-                placeholder={
-                  isAr
-                    ? 'عنوان الفرصة (تدريب، منحة، ملتقى توظيف...)'
-                    : 'Opportunity title (internship, research grant, career fair...)'
-                }
-                className="sm:col-span-2 h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                placeholder={t('ui.faculty_pages_AdvisingPage.post_title')}
+                className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
               />
-              <select
-                value={oppCategory}
-                onChange={(e) => setOppCategory(e.target.value)}
-                className="h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
-              >
-                <option>Internship / Career Fair</option>
-                <option>Scholarship / Exchange</option>
-                <option>Research Assistantship</option>
-              </select>
             </div>
-            <button
-              type="submit"
-              className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
-            >
-              {isAr ? 'نشر للطلاب' : 'Publish to Career Feed'}
-            </button>
+
+            <textarea
+              rows={3}
+              required
+              value={oppBody}
+              onChange={(e) => setOppBody(e.target.value)}
+              placeholder={
+                t('ui.faculty_pages_AdvisingPage.write_the_announcement_details_a')
+              }
+              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 resize-none"
+            />
+
+            <div>
+              <input
+                type="url"
+                value={oppLink}
+                onChange={(e) => setOppLink(e.target.value)}
+                placeholder={t('ui.faculty_pages_AdvisingPage.external_link_optional_https')}
+                className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl"
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="h-9 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
+              >
+                {t('ui.faculty_pages_AdvisingPage.publish_to_students')}
+              </button>
+            </div>
           </form>
         )}
 
+        {/* Posted Opportunities List */}
+        {postedOpps.length > 0 && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {t('ui.faculty_pages_AdvisingPage.your_published_opportunities')}
+            </h2>
+            <div className="divide-y divide-slate-100">
+              {postedOpps.map((op) => (
+                <div
+                  key={op.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900">{op.title}</span>
+                      <span className="text-slate-400">• {op.postedAt}</span>
+                    </div>
+                    <p className="text-slate-600">{op.body}</p>
+                    {op.link && (
+                      <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span className="inline-flex items-center gap-1 text-blue-600">
+                          <ExternalLink className="w-3 h-3" />
+                          {op.link}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPostedOpps((prev) => prev.filter((x) => x.id !== op.id))}
+                    className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 cursor-pointer self-start sm:self-center"
+                    aria-label="Delete post"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Advising Requests */}
         <div className="space-y-4">
           {requests.map((req) => {
             const isOverload = req.requestedCredits > req.maxAllowedCredits;
@@ -141,10 +224,6 @@ export const AdvisingPage: React.FC = () => {
                       <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
                         GPA {req.gpa.toFixed(2)}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
-                        <Compass className="w-3 h-3" />
-                        {trackLabelByStudent(req.studentId)}
-                      </span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">
                       Requested: <strong>{req.requestedCredits} hrs</strong> (Max allowed:{' '}
@@ -156,7 +235,7 @@ export const AdvisingPage: React.FC = () => {
                     {req.status === 'approved' ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{isAr ? 'معتمد' : 'Approved'}</span>
+                        <span>{t('ui.faculty_pages_AdvisingPage.approved')}</span>
                       </span>
                     ) : (
                       <>
@@ -165,14 +244,14 @@ export const AdvisingPage: React.FC = () => {
                           onClick={() => updateStatus(req.id, 'approved')}
                           className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
                         >
-                          {isAr ? 'اعتماد التسجيل' : 'Approve Load'}
+                          {t('ui.faculty_pages_AdvisingPage.approve_load')}
                         </button>
                         <button
                           type="button"
                           onClick={() => updateStatus(req.id, 'flagged')}
                           className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold cursor-pointer"
                         >
-                          {isAr ? 'ملاحظة للمراجعة' : 'Flag Overload'}
+                          {t('ui.faculty_pages_AdvisingPage.flag_overload')}
                         </button>
                       </>
                     )}

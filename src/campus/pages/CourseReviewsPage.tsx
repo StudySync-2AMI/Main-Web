@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { mockCourseReviews } from '../data/campusExtendedData';
 import { CourseReview } from '../types/campusLife';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Sparkles, 
   ThumbsUp, 
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const CourseReviewsPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const [reviews, setReviews] = useState<CourseReview[]>(mockCourseReviews);
 
@@ -29,15 +29,13 @@ export const CourseReviewsPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-            {isAr ? 'خلاصة تجارب ونقاط القوة للدفعات السابقة' : 'Senior Wisdom & Course Insights'}
+            {t('ui.campus_pages_CourseReviewsPage.senior_wisdom_course_insights')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'نصائح خريجي وطلاب الدفعات الأكبر' : 'Course Reviews & Senior Advice'}
+            {t('ui.campus_pages_CourseReviewsPage.course_reviews_senior_advice')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'تجارب حقيقية ونصائح ذهبية من طلاب السنة الرابعة والخريجين حول كيفية اجتياز المقررات والتركيز على مفاتيح الامتحانات.'
-              : 'Real survival advice, difficulty ratings, and exam study tips from senior students.'}
+            {t('ui.campus_pages_CourseReviewsPage.real_survival_advice_difficulty_')}
           </p>
         </div>
       </div>
@@ -90,7 +88,7 @@ export const CourseReviewsPage: React.FC = () => {
             <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-2xl text-xs space-y-1 text-amber-950">
               <span className="font-bold text-[11px] uppercase tracking-wider block text-amber-900 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>{isAr ? 'أسرار الامتحانات والميدترم:' : 'Exam Secret Tips:'}</span>
+                <span>{t('ui.campus_pages_CourseReviewsPage.exam_secret_tips')}</span>
               </span>
               <p className="leading-relaxed">{rev.examTips}</p>
             </div>
@@ -103,7 +101,7 @@ export const CourseReviewsPage: React.FC = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors cursor-pointer"
               >
                 <ThumbsUp className="w-3.5 h-3.5 text-teal-600" />
-                <span>{isAr ? 'مفيد' : 'Helpful'} ({rev.upvotes})</span>
+                <span>{t('ui.campus_pages_CourseReviewsPage.helpful')} ({rev.upvotes})</span>
               </button>
             </div>
           </div>

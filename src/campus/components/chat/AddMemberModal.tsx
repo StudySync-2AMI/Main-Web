@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, Channel } from '../../types/chat';
 import { allUsersList, currentUser } from '../../data/mockData';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { 
   X, 
   UserPlus, 
@@ -27,7 +27,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   channel,
   onAddMembers,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -95,7 +95,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             </div>
             <div>
               <h3 id="add-member-title" className="font-bold text-slate-900 text-base">
-                {isAr ? 'إضافة أعضاء للمجموعة' : 'Add Members to Squad'}
+                {t('ui.campus_components_chat_AddMemberModal.add_members_to_squad')}
               </h3>
               <p className="text-xs text-slate-500 font-medium">#{channel.name}</p>
             </div>
@@ -104,7 +104,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
+            aria-label={t('ui.campus_components_chat_AddMemberModal.close')}
             className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -117,7 +117,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             <Link2 className="w-4 h-4 text-teal-600 shrink-0" />
             <div className="truncate">
               <span className="font-bold text-slate-800 block text-[11px]">
-                {isAr ? 'رابط دعوة مباشر للمجموعة' : 'Share Squad Invite Link'}
+                {t('ui.campus_components_chat_AddMemberModal.share_squad_invite_link')}
               </span>
               <span className="text-[10px] text-slate-400 font-mono truncate">
                 studysync.edu/join/{channel.id}
@@ -134,7 +134,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             }`}
           >
             {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedLink ? (isAr ? 'تم النسخ' : 'Copied!') : (isAr ? 'نسخ الرابط' : 'Copy')}</span>
+            <span>{copiedLink ? (t('ui.campus_components_chat_AddMemberModal.copied')) : (t('ui.campus_components_chat_AddMemberModal.copy'))}</span>
           </button>
         </div>
 
@@ -147,7 +147,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isAr ? 'بحث عن طالب أو معيد...' : 'Search classmates or TAs...'}
+              placeholder={t('ui.campus_components_chat_AddMemberModal.search_classmates_or_tas')}
               className="w-full pl-9 rtl:pr-9 rtl:pl-3 pr-3 py-2 text-xs bg-slate-50 text-slate-800 rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500 font-medium"
             />
           </div>
@@ -157,7 +157,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         <div className="mt-3 max-h-56 overflow-y-auto space-y-1 border border-slate-100 rounded-2xl p-1">
           {candidateUsers.length === 0 ? (
             <div className="p-6 text-center text-xs text-slate-400">
-              {isAr ? 'لا يوجد أعضاء متاحين للإضافة' : 'No available candidates found'}
+              {t('ui.campus_components_chat_AddMemberModal.no_available_candidates_found')}
             </div>
           ) : (
             candidateUsers.map((u) => {
@@ -220,7 +220,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
           <span className="text-xs text-slate-500 font-bold">
-            {selectedUserIds.length} {isAr ? 'محدد' : 'selected'}
+            {selectedUserIds.length} {t('ui.campus_components_chat_AddMemberModal.selected')}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -228,7 +228,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
-              {isAr ? 'إلغاء' : 'Cancel'}
+              {t('ui.campus_components_chat_AddMemberModal.cancel')}
             </button>
             <button
               type="button"
@@ -236,7 +236,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               onClick={handleConfirm}
               className="px-5 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
             >
-              {isAr ? 'إضافة إلى المجموعة' : 'Add to Squad'}
+              {t('ui.campus_components_chat_AddMemberModal.add_to_squad')}
             </button>
           </div>
         </div>

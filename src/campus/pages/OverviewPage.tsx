@@ -21,39 +21,19 @@ import {
   allUsersList 
 } from '../data/mockData';
 import { mockWeeklyTimetable, mockDirectMessages } from '../data/campusExtendedData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
-interface StudentTask {
-  id: string;
-  title: string;
-  courseCode: string;
-  due: string;
-  done: boolean;
-}
+import { DEFAULT_STUDENT_TASKS as DEFAULT_TASKS, StudentTask } from '../data/campusExtendedData';
 
 const TASKS_STORAGE_KEY = 'studysync_home_tasks_v1';
-
-const DEFAULT_TASKS: StudentTask[] = [
-  { id: 't1', title: 'Submit CS301 Assignment #3 (DP & Knapsack)', courseCode: 'CS301', due: 'Fri 11:59 PM', done: false },
-  { id: 't2', title: 'Finish xv6 page table trap debugging', courseCode: 'CS302', due: 'Sat', done: false },
-  { id: 't3', title: 'Review Lecture 7 DP slides before lab', courseCode: 'CS301', due: 'Completed', done: true },
-];
 
 const WEEKDAYS: ('Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday')[] = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'
 ];
 
-const WEEKDAYS_AR: Record<string, string> = {
-  Sunday: 'الأحد',
-  Monday: 'الإثنين',
-  Tuesday: 'الثلاثاء',
-  Wednesday: 'الأربعاء',
-  Thursday: 'الخميس',
-};
-
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   // Default to Sunday if Friday/Saturday, else current day
@@ -89,7 +69,7 @@ export const OverviewPage: React.FC = () => {
         id: 'task-' + Date.now(),
         title: newTaskTitle.trim(),
         courseCode: newTaskCourse,
-        due: isAr ? 'قريباً' : 'Upcoming',
+        due: t('ui.campus_pages_OverviewPage.upcoming'),
         done: false,
       },
       ...prev,
@@ -130,12 +110,10 @@ export const OverviewPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? `أهلاً ${displayName.split(' ')[0]}` : `Hi ${displayName.split(' ')[0]}`}
+              {t('ui.campus_pages_OverviewPage.hi', { v0: displayName.split(' ')[0] })}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              {isAr
-                ? 'خريف 2026 • الأسبوع الثامن • علوم الحاسب - الفرقة الثالثة'
-                : 'Fall 2026 • Week 8 • Computer Science, Level 3'}
+              {t('ui.campus_pages_OverviewPage.fall_2026_week_8_computer_scienc')}
             </p>
           </div>
 
@@ -145,14 +123,14 @@ export const OverviewPage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
             >
               <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              <span>{isAr ? 'الجدول الكامل' : 'Full Timetable'}</span>
+              <span>{t('ui.campus_pages_OverviewPage.full_timetable')}</span>
             </Link>
             <Link
               to="/student/campus/copilot"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs"
             >
               <Bot className="w-3.5 h-3.5" />
-              <span>{isAr ? 'اسأل المساعد' : 'Ask Co-Pilot'}</span>
+              <span>{t('ui.campus_pages_OverviewPage.ask_co_pilot')}</span>
             </Link>
           </div>
         </div>
@@ -165,7 +143,7 @@ export const OverviewPage: React.FC = () => {
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'محاضرات وسكاشن اليوم' : 'Classes Schedule'}
+                  {t('ui.campus_pages_OverviewPage.classes_schedule')}
                 </h2>
 
                 <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg overflow-x-auto">
@@ -180,7 +158,7 @@ export const OverviewPage: React.FC = () => {
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      {isAr ? WEEKDAYS_AR[day] : day.slice(0, 3)}
+                      {t(`ui.campus_pages_OverviewPage.weekday_short_${day}`)}
                     </button>
                   ))}
                 </div>
@@ -188,7 +166,7 @@ export const OverviewPage: React.FC = () => {
 
               {dayClasses.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-500">
-                  {isAr ? 'لا توجد محاضرات مسجلة في هذا اليوم.' : 'No scheduled classes on this day.'}
+                  {t('ui.campus_pages_OverviewPage.no_scheduled_classes_on_this_day')}
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100">
@@ -235,7 +213,7 @@ export const OverviewPage: React.FC = () => {
                         className="self-start sm:self-center inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors cursor-pointer shrink-0"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
-                        <span>{isAr ? 'القناة' : 'Channel'}</span>
+                        <span>{t('ui.campus_pages_OverviewPage.channel')}</span>
                       </button>
                     </div>
                   ))}
@@ -247,10 +225,10 @@ export const OverviewPage: React.FC = () => {
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'مهامي والتسليمات القادمة' : 'Tasks & Assignments'}
+                  {t('ui.campus_pages_OverviewPage.tasks_assignments')}
                 </h2>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  {tasks.filter((t) => !t.done).length} {isAr ? 'متبقية' : 'remaining'}
+                  {tasks.filter((t) => !t.done).length} {t('ui.campus_pages_OverviewPage.remaining')}
                 </span>
               </div>
 
@@ -271,7 +249,7 @@ export const OverviewPage: React.FC = () => {
                   type="text"
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
-                  placeholder={isAr ? 'أضف مهمة جديدة أو تسليم...' : 'Add a task or assignment reminder...'}
+                  placeholder={t('ui.campus_pages_OverviewPage.add_a_task_or_assignment_reminde')}
                   className="flex-1 min-w-0 text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                 />
                 <button
@@ -280,7 +258,7 @@ export const OverviewPage: React.FC = () => {
                   className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{isAr ? 'إضافة' : 'Add'}</span>
+                  <span className="hidden sm:inline">{t('ui.campus_pages_OverviewPage.add')}</span>
                 </button>
               </form>
 
@@ -336,13 +314,13 @@ export const OverviewPage: React.FC = () => {
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'أحدث الملفات والمحاضرات المرفوعة' : 'Recently Uploaded Files'}
+                  {t('ui.campus_pages_OverviewPage.recently_uploaded_files')}
                 </h2>
                 <Link
                   to="/student/campus/materials"
                   className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
                 >
-                  <span>{isAr ? 'كل الملفات' : 'All files'}</span>
+                  <span>{t('ui.campus_pages_OverviewPage.all_files')}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               </div>
@@ -381,10 +359,10 @@ export const OverviewPage: React.FC = () => {
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                   <Volume2 className="w-4 h-4 text-amber-600" />
-                  <span>{isAr ? 'إعلانات وتنبيهات' : 'Notices & Pinned'}</span>
+                  <span>{t('ui.campus_pages_OverviewPage.notices_pinned')}</span>
                 </h2>
                 <Link to="/student/campus/chat?channel=ch-announcements" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {isAr ? 'عرض الكل' : 'View all'}
+                  {t('ui.campus_pages_OverviewPage.view_all')}
                 </Link>
               </div>
 
@@ -414,10 +392,10 @@ export const OverviewPage: React.FC = () => {
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'أحدث الرسائل الخاصة' : 'Recent Messages'}
+                  {t('ui.campus_pages_OverviewPage.recent_messages')}
                 </h2>
                 <Link to="/student/campus/chat" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {isAr ? 'فتح الشات' : 'Open Chat'}
+                  {t('ui.campus_pages_OverviewPage.open_chat')}
                 </Link>
               </div>
 
@@ -452,10 +430,10 @@ export const OverviewPage: React.FC = () => {
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'مواعيد الامتحانات والتسليمات' : 'Deadlines & Exams'}
+                  {t('ui.campus_pages_OverviewPage.deadlines_exams')}
                 </h2>
                 <Link to="/student/campus/calendar" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {isAr ? 'التقويم' : 'Calendar'}
+                  {t('ui.campus_pages_OverviewPage.calendar')}
                 </Link>
               </div>
 

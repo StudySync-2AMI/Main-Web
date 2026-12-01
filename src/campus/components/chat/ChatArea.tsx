@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useLayoutEffect, useState } from 'react';
 import { Channel, Message, User, Poll } from '../../types/chat';
 import { MessageInput, ReplyingTo } from './MessageInput';
 import { UserProfileModal } from '../profile/UserProfileModal';
@@ -6,8 +6,9 @@ import { ChannelMembersDrawer } from './ChannelMembersDrawer';
 import { ThreadDrawer } from './ThreadDrawer';
 import { AddMemberModal } from './AddMemberModal';
 import { CreatePollModal } from './CreatePollModal';
+import { CustomMessageCard, CustomMessageAction } from './CustomMessageCard';
 import { currentUser } from '../../data/mockData';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { 
   Pin, 
   Users, 
@@ -42,6 +43,7 @@ interface ChatAreaProps {
   onCreatePoll: (poll: Omit<Poll, 'id'>) => void;
   onAddMembers: (userIds: string[]) => void;
   onStartDirectMessage?: (user: User) => void;
+  onCustomAction?: (messageId: string, action: CustomMessageAction) => void;
   prefillText?: string;
 }
 
@@ -55,12 +57,14 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onCreatePoll,
   onAddMembers,
   onStartDirectMessage,
+  onCustomAction,
   prefillText,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevChannelIdRef = useRef<string>(channel.id);
   const [inspectedUser, setInspectedUser] = useState<User | null>(null);
   const [isMembersOpen, setIsMembersOpen] = useState(false);
   const [activeThreadMessage, setActiveThreadMessage] = useState<Message | null>(null);
@@ -72,9 +76,15 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<ReplyingTo | null>(null);
 
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages]);
+  useLayoutEffect(() => {
+    if (!scrollRef.current) return;
+    if (prevChannelIdRef.current !== channel.id) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      prevChannelIdRef.current = channel.id;
+    } else {
+      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    }
+  }, [channel.id, messages.length]);
 
   // Keep active thread message in sync when replies are added
   useEffect(() => {
@@ -86,7 +96,11 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   const pinnedMessage = messages.find((m) => m.pinned);
   const isReadOnly = channel.isReadOnlyForStudents && currentUser.role === 'student';
-  const isSquad = channel.type === 'squad' || channel.category === 'study-squads';
+  const isSquad =
+    channel.type === 'squad' ||
+    channel.category === 'study-squads' ||
+    channel.type === 'team' ||
+    channel.category === 'teams';
   const isCourse = channel.type === 'course' || channel.category === 'courses';
 
   const handleCopyMessage = (id: string, text: string) => {
@@ -132,7 +146,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 )}
                 {channel.type === 'broadcast' && (
                   <span className="text-[10px] bg-amber-50 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-200 shrink-0">
-                    {isAr ? 'قناة رسمية' : 'Official Notice Board'}
+                    {t('ui.campus_components_chat_ChatArea.official_notice_board')}
                   </span>
                 )}
               </div>
@@ -149,10 +163,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 type="button"
                 onClick={() => setIsPollModalOpen(true)}
                 className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 rounded-xl font-bold transition-all cursor-pointer"
-                title={isAr ? 'إنشاء استطلاع رأي' : 'Create Poll'}
+                title={t('ui.campus_components_chat_ChatArea.create_poll')}
               >
                 <BarChart2 className="w-3.5 h-3.5" />
-                <span>{isAr ? 'استطلاع' : 'Poll'}</span>
+                <span>{t('ui.campus_components_chat_ChatArea.poll')}</span>
               </button>
             )}
 
@@ -162,10 +176,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 type="button"
                 onClick={() => setIsAddMemberOpen(true)}
                 className="flex items-center gap-1 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-xl font-bold transition-all cursor-pointer border border-teal-200"
-                title={isAr ? 'إضافة أعضاء للمجموعة' : 'Add Members'}
+                title={t('ui.campus_components_chat_ChatArea.add_members')}
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isAr ? 'إضافة عضو' : 'Add Member'}</span>
+                <span className="hidden sm:inline">{t('ui.campus_components_chat_ChatArea.add_member')}</span>
               </button>
             )}
 
@@ -177,7 +191,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                   autoFocus
                   value={searchInChat}
                   onChange={(e) => setSearchInChat(e.target.value)}
-                  placeholder={isAr ? 'بحث في الرسائل...' : 'Search...'}
+                  placeholder={t('ui.campus_components_chat_ChatArea.search')}
                   className="w-36 md:w-48 pl-7 rtl:pr-7 rtl:pl-2 pr-2 py-1 bg-slate-100 text-slate-800 rounded-xl text-xs border border-slate-300 focus:outline-none focus:border-teal-500"
                 />
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 rtl:right-2 rtl:left-auto" />
@@ -195,9 +209,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                aria-label={isAr ? 'بحث في الرسائل' : 'Search chat'}
+                aria-label={t('ui.campus_components_chat_ChatArea.search_chat')}
                 className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-                title={isAr ? 'بحث في الرسائل' : 'Search'}
+                title={t('ui.campus_components_chat_ChatArea.search_2')}
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -207,18 +221,18 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             <button
               type="button"
               onClick={() => setIsMembersOpen(!isMembersOpen)}
-              aria-label={isAr ? 'عرض أعضاء القناة' : 'View channel members'}
+              aria-label={t('ui.campus_components_chat_ChatArea.view_channel_members')}
               aria-expanded={isMembersOpen}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                 isMembersOpen
                   ? 'bg-teal-600 text-white shadow-xs'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
               }`}
-              title={isAr ? 'عرض الأعضاء' : 'Toggle Member List'}
+              title={t('ui.campus_components_chat_ChatArea.toggle_member_list')}
             >
               <Users className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">
-                {channel.memberCount || 24} {isAr ? 'عضو' : 'Members'}
+                {channel.memberCount || 24} {t('ui.campus_components_chat_ChatArea.members')}
               </span>
             </button>
           </div>
@@ -229,7 +243,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           <div className="bg-amber-50/90 border-b border-amber-200 px-6 py-2 flex items-center justify-between text-xs text-amber-900 shrink-0">
             <div className="flex items-center gap-2 truncate">
               <Pin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span className="font-bold">{isAr ? 'إعلان مثبت:' : 'Pinned Notice:'}</span>
+              <span className="font-bold">{t('ui.campus_components_chat_ChatArea.pinned_notice')}</span>
               <span className="truncate">{pinnedMessage.content}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0 ml-4 rtl:ml-0 rtl:mr-4">
@@ -237,7 +251,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 onClick={() => setActiveThreadMessage(pinnedMessage)}
                 className="text-[11px] text-teal-800 hover:underline font-bold cursor-pointer"
               >
-                {isAr ? 'فتح المناقشة' : 'Open Thread'}
+                {t('ui.campus_components_chat_ChatArea.open_thread')}
               </button>
               <button
                 onClick={() => setInspectedUser(pinnedMessage.sender)}
@@ -254,25 +268,30 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           ref={scrollRef}
           role="log"
           aria-live="polite"
-          aria-label={isAr ? 'سجل المحادثة' : 'Chat log'}
+          aria-label={t('ui.campus_components_chat_ChatArea.chat_log')}
           className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4"
         >
           {filteredMessages.length === 0 ? (
             <div className="text-center py-16 text-slate-400 space-y-2">
               <Hash className="w-12 h-12 mx-auto text-slate-300" />
               <p className="text-sm font-bold text-slate-700">
-                {isAr
-                  ? `بداية المحادثة في #${channel.nameAr || channel.name}`
-                  : `Welcome to #${channel.name}`}
+                {t('ui.campus_components_chat_ChatArea.welcome_to', { v0: channel.name, v1: channel.nameAr || channel.name })}
               </p>
               <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                {isAr
-                  ? 'شارك الملاحظات، واستفسر عن المحاضرات، وتناقش مع المعيدين والزملاء.'
-                  : 'Ask questions, share summaries, or discuss lectures with classmates.'}
+                {t('ui.campus_components_chat_ChatArea.ask_questions_share_summaries_or')}
               </p>
             </div>
           ) : (
             filteredMessages.map((msg) => {
+              if (msg.custom?.type === 'system_event') {
+                return (
+                  <CustomMessageCard
+                    key={msg.id}
+                    payload={msg.custom}
+                    onAction={(act) => onCustomAction?.(msg.id, act)}
+                  />
+                );
+              }
               const isDoctor = msg.sender.role === 'doctor';
               const isTA = msg.sender.role === 'ta';
               const isVoice = msg.content.includes('🎙️ [Audio Voice Note');
@@ -288,7 +307,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                     type="button"
                     onClick={() => setInspectedUser(msg.sender)}
                     className="relative shrink-0 focus:outline-none cursor-pointer"
-                    title={isAr ? `عرض الملف الشخصي لـ ${msg.sender.name}` : `View ${msg.sender.name}'s profile`}
+                    title={t('ui.campus_components_chat_ChatArea.view_s_profile', { v0: msg.sender.name })}
                   >
                     <img
                       src={msg.sender.avatar}
@@ -319,12 +338,12 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
                       {isDoctor && (
                         <span className="bg-purple-100 text-purple-700 text-[10px] font-black px-1.5 py-0.2 rounded-full border border-purple-200">
-                          {isAr ? 'أستاذ المادة' : 'Professor'}
+                          {t('ui.campus_components_chat_ChatArea.professor')}
                         </span>
                       )}
                       {isTA && (
                         <span className="bg-blue-100 text-blue-700 text-[10px] font-black px-1.5 py-0.2 rounded-full border border-blue-200">
-                          {isAr ? 'معيد' : 'TA'}
+                          {t('ui.campus_components_chat_ChatArea.ta')}
                         </span>
                       )}
                       <span className="text-[11px] text-slate-400">{msg.timestamp}</span>
@@ -372,7 +391,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                               </div>
                               <a
                                 href={att.url}
-                                aria-label={isAr ? 'تحميل المرفق' : 'Download attachment'}
+                                aria-label={t('ui.campus_components_chat_ChatArea.download_attachment')}
                                 className="p-1.5 text-slate-500 hover:text-teal-700 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
                                 title="Download"
                               >
@@ -392,7 +411,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                               <span>{msg.poll.question}</span>
                             </span>
                             <span className="text-[10px] text-slate-400 font-bold uppercase">
-                              {isAr ? 'تصويت مباشر' : 'Active Poll'}
+                              {t('ui.campus_components_chat_ChatArea.active_poll')}
                             </span>
                           </div>
 
@@ -451,6 +470,15 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                           </div>
                         </div>
                       )}
+
+                      {/* Custom Interactive Card */}
+                      {msg.custom && (
+                        <CustomMessageCard
+                          payload={msg.custom}
+                          isOwnMessage={msg.sender.id === currentUser.id}
+                          onAction={(act) => onCustomAction?.(msg.id, act)}
+                        />
+                      )}
                     </div>
 
                     {/* Reactions & Thread Summary Row */}
@@ -482,18 +510,12 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                           <MessageSquare className="w-3 h-3 text-teal-600" />
                           <span>
                             {threadCount > 0
-                              ? `${threadCount} ${
-                                  isAr
-                                    ? threadCount === 1
-                                      ? 'رد في السلسلة'
-                                      : 'ردود'
-                                    : threadCount === 1
-                                    ? 'reply'
-                                    : 'replies'
-                                }`
-                              : isAr
-                              ? 'بدء سلسلة ردود'
-                              : 'Reply in thread'}
+                              ? `${threadCount} ${t(
+                                  threadCount === 1
+                                    ? 'ui.campus_components_chat_ChatArea.thread_reply_singular'
+                                    : 'ui.campus_components_chat_ChatArea.thread_reply_plural'
+                                )}`
+                              : t('ui.campus_components_chat_ChatArea.reply_in_thread')}
                           </span>
                         </button>
                       )}
@@ -539,9 +561,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                         <button
                           type="button"
                           onClick={() => setActiveThreadMessage(msg)}
-                          aria-label={isAr ? 'الرد في سلسلة نقاش' : 'Reply in thread'}
+                          aria-label={t('ui.campus_components_chat_ChatArea.reply_in_thread')}
                           className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-teal-600 cursor-pointer"
-                          title={isAr ? 'الرد في السلسلة' : 'Reply in Thread'}
+                          title={t('ui.campus_components_chat_ChatArea.reply_in_thread_2')}
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                         </button>
@@ -557,9 +579,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                                 content: msg.content.slice(0, 60),
                               })
                             }
-                            aria-label={isAr ? 'اقتباس الرسالة' : 'Quote reply'}
+                            aria-label={t('ui.campus_components_chat_ChatArea.quote_reply')}
                             className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-teal-600 cursor-pointer"
-                            title={isAr ? 'اقتباس' : 'Quote'}
+                            title={t('ui.campus_components_chat_ChatArea.quote')}
                           >
                             <Reply className="w-3.5 h-3.5" />
                           </button>
@@ -569,9 +591,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopyMessage(msg.id, msg.content)}
-                          aria-label={isAr ? 'نسخ النص' : 'Copy message text'}
+                          aria-label={t('ui.campus_components_chat_ChatArea.copy_message_text')}
                           className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-teal-600 cursor-pointer"
-                          title={isAr ? 'نسخ النص' : 'Copy Text'}
+                          title={t('ui.campus_components_chat_ChatArea.copy_text')}
                         >
                           {copiedId === msg.id ? (
                             <Check className="w-3.5 h-3.5 text-teal-600" />
@@ -585,9 +607,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                           <button
                             type="button"
                             onClick={() => onStartDirectMessage(msg.sender)}
-                            aria-label={isAr ? 'محادثة خاصة مع المرسل' : 'Direct message sender'}
+                            aria-label={t('ui.campus_components_chat_ChatArea.direct_message_sender')}
                             className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-teal-600 cursor-pointer"
-                            title={isAr ? 'محادثة خاصة' : 'Direct Message'}
+                            title={t('ui.campus_components_chat_ChatArea.direct_message')}
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                           </button>
@@ -608,12 +630,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
               <div>
                 <span className="font-bold block">
-                  {isAr ? 'لوحة إعلانات رسمية معتمدة' : 'Official Notice Broadcast'}
+                  {t('ui.campus_components_chat_ChatArea.official_notice_broadcast')}
                 </span>
                 <span className="text-amber-800/80">
-                  {isAr
-                    ? 'النشر في هذه القناة مقتصر على إدارة الكلية ورؤساء الأقسام. يمكنك التعليق والاستفسار عبر الضغط على سلسلة الردود (Thread) أسفل أي إعلان.'
-                    : 'Posting top-level announcements is restricted to Faculty Administration. Click "Reply in Thread" to discuss any notice.'}
+                  {t('ui.campus_components_chat_ChatArea.posting_top_level_announcements_')}
                 </span>
               </div>
             </div>
@@ -622,9 +642,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           <MessageInput
             onSendMessage={onSendMessage}
             placeholder={
-              isAr
-                ? `اكتب رسالة في #${channel.nameAr || channel.name}...`
-                : `Message #${channel.name}...`
+              t('ui.campus_components_chat_ChatArea.message', { v0: channel.name, v1: channel.nameAr || channel.name })
             }
             replyingTo={replyingTo}
             onCancelReply={() => setReplyingTo(null)}

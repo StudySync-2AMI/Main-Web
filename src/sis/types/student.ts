@@ -5,51 +5,51 @@ export interface StudentOfficialRecord {
   academicStanding: string;
 
   // Bureaucratic Identity
-  academicId: string;           // رقم القيد الأكاديمي
-  nationalId: string;           // الرقم القومي
-  fullNameAr: string;           // الاسم باللغة العربية رباعي
-  fullNameEn: string;           // الاسم باللغة الإنجليزية
-  dateOfBirth: string;          // تاريخ الميلاد
-  placeOfBirth: string;         // محل الميلاد
-  governorate: string;          // المحافظة
-  nationality: string;          // الجنسية
-  religion: string;             // الديانة
-  gender: 'ذكر' | 'أنثى';        // النوع
-  address: string;              // العنوان المسجل ببطاقة الرقم القومي
-  mobileNumber: string;         // رقم الهاتف الشخصي
-  parentMobileNumber: string;   // رقم هاتف ولي الأمر
-  bloodGroup: string;           // فصيلة الدم
+  academicId: string;
+  nationalId: string;
+  fullNameAr: string;
+  fullNameEn: string;
+  dateOfBirth: string;
+  placeOfBirth: string;
+  governorate: string;
+  nationality: string;
+  religion: string;
+  gender: string;
+  address: string;
+  mobileNumber: string;
+  parentMobileNumber: string;
+  bloodGroup: string;
   avatar: string;
 
   // High School & Admission
-  highSchoolType: string;       // الشهادة الثانوية
-  highSchoolYear: string;       // سنة الحصول عليها
-  highSchoolSeatNumber: string; // رقم جلوس الثانوية العامة
-  highSchoolScore: string;      // المجموع والنسبة المئوية
-  admissionRoute: string;       // نوع القبول (مكتب التنسيق / تحويل)
-  nominationCardNumber: string; // رقم بطاقة الترشيح
+  highSchoolType: string;
+  highSchoolYear: string;
+  highSchoolSeatNumber: string;
+  highSchoolScore: string;
+  admissionRoute: string;
+  nominationCardNumber: string;
 
   // Military Records (Egyptian Univ Requirement)
-  militaryTripleNumber?: string;// الرقم العسكري الثلاثي
-  militaryStatus?: string;      // الموقف التجنيدي
-  militaryEducationStatus: string; // موقف التربية العسكرية
+  militaryTripleNumber?: string;
+  militaryStatus?: string;
+  militaryEducationStatus: string;
 
   // Academic Affiliation
-  university: string;           // اسم الجامعة
+  university: string;
   universityAr: string;
-  faculty: string;              // اسم الكلية
+  faculty: string;
   facultyAr: string;
-  department: string;           // القسم
+  department: string;
   departmentAr: string;
-  studySystem: string;          // نظام الدراسة (ساعات معتمدة)
-  academicYear: string;         // العام الجامعي
-  currentSemester: string;      // الفصل الدراسي الحالي
-  level: number;                // المستوى الدراسي
-  academicGroup: string;        // المجموعة والسكشن
-  seatNumber: string;           // رقم الجلوس بالامتحانات
+  studySystem: string;
+  academicYear: string;
+  currentSemester: string;
+  level: number;
+  academicGroup: string;
+  seatNumber: string;
 
   // Academic Standing
-  enrollmentStatus: 'مقيد ومنتظم' | 'موقوف قيده' | 'منذر أكاديمياً' | 'خريج';
+  enrollmentStatus: string;
   academicAdvisor: {
     name: string;
     nameAr: string;
@@ -58,13 +58,13 @@ export interface StudentOfficialRecord {
   };
   cumulativeGpa: number;
   maxGpa: number;
-  appreciation: string;         // التقدير التراكمي (ممتاز / جيد جداً)
-  warningsCount: number;        // عدد الإنذارات
+  appreciation: string;
+  warningsCount: number;
   totalEarnedHours: number;
   totalRequiredHours: number;
   maxAllowedHoursThisSemester: number;
   minRequiredHoursThisSemester: number;
-  tuitionStatus: 'مسدد بالكامل' | 'غير مسدد' | 'مسدد جزئياً';
+  tuitionStatus: string;
   idCardValidUntil: string;
 }
 
@@ -76,7 +76,7 @@ export interface StudentAffairsRequest {
   titleAr: string;
   destination: string;
   requestDate: string;
-  status: 'تم الاعتماد والطباعة' | 'قيد المراجعة بشؤون الطلاب' | 'بانتظار توقيع العميد';
+  status: string;
   fees: number;
   code: string;
 }

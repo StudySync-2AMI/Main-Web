@@ -7,11 +7,11 @@ import {
   mockFacultyProfile,
 } from '../data/facultyData';
 import { FacultyChannel, FacultyChannelMessage } from '../types/faculty';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
 export const ChatPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
 
   const [channels, setChannels] = useState<FacultyChannel[]>(mockFacultyChannels);
@@ -84,7 +84,7 @@ export const ChatPage: React.FC = () => {
       <aside className="hidden md:flex w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 flex-col h-full shrink-0">
         <div className="p-3 border-b border-slate-200">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {isAr ? 'قنوات المقررات والإعلانات' : 'Channels & Broadcasts'}
+            {t('ui.faculty_pages_ChatPage.channels_broadcasts')}
           </h2>
         </div>
 
@@ -128,7 +128,7 @@ export const ChatPage: React.FC = () => {
             </h3>
             {activeChannel.isBroadcastOnly && (
               <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-semibold shrink-0">
-                {isAr ? 'قراءة فقط للطلاب' : 'Broadcast Mode'}
+                {t('ui.faculty_pages_ChatPage.broadcast_mode')}
               </span>
             )}
           </div>
@@ -145,8 +145,8 @@ export const ChatPage: React.FC = () => {
             {activeChannel.threadsLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
             <span>
               {activeChannel.threadsLocked
-                ? (isAr ? 'التعليقات مغلقة' : 'Threads Locked')
-                : (isAr ? 'التعليقات مفتوحة' : 'Threads Open')}
+                ? (t('ui.faculty_pages_ChatPage.threads_locked'))
+                : (t('ui.faculty_pages_ChatPage.threads_open'))}
             </span>
           </button>
         </div>
@@ -164,7 +164,7 @@ export const ChatPage: React.FC = () => {
                   : 'bg-white text-slate-700 border-slate-200'
               }`}
             >
-              {ch.courseCode || (isAr ? 'الإعلانات' : 'Notices')}
+              {ch.courseCode || (t('ui.faculty_pages_ChatPage.notices'))}
             </button>
           ))}
         </div>
@@ -186,7 +186,7 @@ export const ChatPage: React.FC = () => {
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>{msg.replies.length} {isAr ? 'ردود' : 'replies'}</span>
+                  <span>{msg.replies.length} {t('ui.faculty_pages_ChatPage.replies')}</span>
                 </button>
               </div>
 
@@ -212,14 +212,14 @@ export const ChatPage: React.FC = () => {
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder={isAr ? 'اكتب رداً رسمياً...' : 'Write an official thread reply...'}
+                    placeholder={t('ui.faculty_pages_ChatPage.write_an_official_thread_reply')}
                     className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
                   />
                   <button
                     type="submit"
                     className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold cursor-pointer"
                   >
-                    {isAr ? 'رد' : 'Reply'}
+                    {t('ui.faculty_pages_ChatPage.reply')}
                   </button>
                 </form>
               )}
@@ -235,8 +235,8 @@ export const ChatPage: React.FC = () => {
               onChange={(e) => setText(e.target.value)}
               placeholder={
                 activeChannel.isBroadcastOnly
-                  ? (isAr ? 'نشر إعلان رسمي لجميع الطلاب...' : 'Post an official announcement to all students...')
-                  : (isAr ? `إرسال رسالة في ${activeChannel.name}...` : `Message #${activeChannel.name}...`)
+                  ? (t('ui.faculty_pages_ChatPage.post_an_official_announcement_to'))
+                  : (t('ui.faculty_pages_ChatPage.message', { v0: activeChannel.name }))
               }
               className="flex-1 bg-transparent text-xs text-slate-900 px-2 py-1 focus:outline-none"
             />

@@ -27,10 +27,10 @@ export interface ExamSeatSchedule {
   courseName: string;
   examDate: string;
   examTime: string;          // e.g. "09:00 AM - 12:00 PM"
-  hall: string;              // e.g. "مدرج 2 - مبنى أ"
-  floor: string;             // e.g. "الطابق الثاني"
+  hall: string;              // e.g. "Hall 2 - Building A"
+  floor: string;             // e.g. "2nd Floor"
   seatNumber: string;        // e.g. "4082"
-  row: string;               // e.g. "الصف الخامس (B5)"
+  row: string;               // e.g. "Row 5 (B5)"
   invigilatorDoctor: string;
 }
 

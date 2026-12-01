@@ -1,10 +1,11 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useLayoutEffect, useState } from 'react';
 import { User } from '../../types/chat';
 import { DirectMessage } from '../../types/campusLife';
 import { currentUser } from '../../data/mockData';
 import { MessageInput, ReplyingTo } from './MessageInput';
 import { UserProfileModal } from '../profile/UserProfileModal';
-import { useTranslation } from '../../context/LanguageContext';
+import { CustomMessageCard, CustomMessageAction } from './CustomMessageCard';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { 
   User as UserIcon, 
   ExternalLink, 
@@ -20,6 +21,7 @@ interface DirectMessageChatAreaProps {
   recipient: User;
   messages: DirectMessage[];
   onSendMessage: (text: string, attachmentName?: string, replyingTo?: ReplyingTo) => void;
+  onCustomAction?: (messageId: string, action: CustomMessageAction) => void;
   prefillText?: string;
 }
 
@@ -27,18 +29,26 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
   recipient,
   messages,
   onSendMessage,
+  onCustomAction,
   prefillText,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevRecipientIdRef = useRef<string>(recipient.id);
   const [inspectedUser, setInspectedUser] = useState<User | null>(null);
   const [replyingTo, setReplyingTo] = useState<ReplyingTo | null>(null);
 
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages]);
+  useLayoutEffect(() => {
+    if (!scrollRef.current) return;
+    if (prevRecipientIdRef.current !== recipient.id) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      prevRecipientIdRef.current = recipient.id;
+    } else {
+      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    }
+  }, [recipient.id, messages.length]);
 
   const isDoctor = recipient.role === 'doctor';
   const isTA = recipient.role === 'ta';
@@ -52,7 +62,7 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
             type="button"
             onClick={() => setInspectedUser(recipient)}
             className="relative cursor-pointer shrink-0"
-            title={isAr ? 'عرض الملف الشخصي' : 'View profile'}
+            title={t('ui.campus_components_chat_DirectMessageChatArea.view_profile')}
           >
             <img
               src={recipient.avatar}
@@ -82,12 +92,12 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
 
               {isDoctor && (
                 <span className="bg-purple-100 text-purple-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-purple-200">
-                  {isAr ? 'أستاذ دكتور' : 'Professor'}
+                  {t('ui.campus_components_chat_DirectMessageChatArea.professor')}
                 </span>
               )}
               {isTA && (
                 <span className="bg-blue-100 text-blue-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-blue-200">
-                  {isAr ? 'معيد / هيئة معاونة' : 'Teaching Assistant'}
+                  {t('ui.campus_components_chat_DirectMessageChatArea.teaching_assistant')}
                 </span>
               )}
             </div>
@@ -103,7 +113,7 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
           className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
         >
           <UserIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{isAr ? 'الملف الشخصي' : 'View Profile'}</span>
+          <span className="hidden sm:inline">{t('ui.campus_components_chat_DirectMessageChatArea.view_profile_2')}</span>
         </button>
       </div>
 
@@ -112,7 +122,7 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
         ref={scrollRef}
         role="log"
         aria-live="polite"
-        aria-label={isAr ? 'محادثة خاصة' : 'Direct message stream'}
+        aria-label={t('ui.campus_components_chat_DirectMessageChatArea.direct_message_stream')}
         className="flex-1 overflow-y-auto p-4 md:p-6 space-y-3.5"
       >
         {messages.length === 0 ? (
@@ -123,14 +133,10 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
               className="w-16 h-16 rounded-3xl mx-auto object-cover ring-4 ring-slate-100 shadow-sm"
             />
             <p className="font-bold text-slate-800 text-sm">
-              {isAr
-                ? `محادثة خاصة مع ${recipient.nameAr || recipient.name}`
-                : `Direct message with ${recipient.name}`}
+              {t('ui.campus_components_chat_DirectMessageChatArea.direct_message_with', { v0: recipient.name, v1: recipient.nameAr || recipient.name })}
             </p>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              {isAr
-                ? 'ابدأ المحادثة، وناقش تفاصيل مشاريع التخرج أو استفسر عن الواجبات والمقررات.'
-                : 'Send a message to discuss study projects, team coordination, or questions.'}
+              {t('ui.campus_components_chat_DirectMessageChatArea.send_a_message_to_discuss_study_')}
             </p>
           </div>
         ) : (
@@ -196,6 +202,14 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
                     <p className="whitespace-pre-wrap">{msg.text}</p>
                   )}
 
+                  {msg.custom && (
+                    <CustomMessageCard
+                      payload={msg.custom}
+                      isOwnMessage={isMe}
+                      onAction={(act) => onCustomAction?.(msg.id, act)}
+                    />
+                  )}
+
                   <div
                     className={`flex items-center justify-end gap-1 text-[10px] mt-1 ${
                       isMe ? 'text-teal-200' : 'text-slate-400'
@@ -215,9 +229,7 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
       <MessageInput
         onSendMessage={onSendMessage}
         placeholder={
-          isAr
-            ? `أرسل رسالة خاصة إلى ${recipient.nameAr || recipient.name}...`
-            : `Send a direct message to ${recipient.name}...`
+          t('ui.campus_components_chat_DirectMessageChatArea.send_a_direct_message_to', { v0: recipient.name, v1: recipient.nameAr || recipient.name })
         }
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}

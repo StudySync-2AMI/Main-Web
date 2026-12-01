@@ -1,7 +1,7 @@
 import React from 'react';
 import { User } from '../../types/chat';
 import { allUsersList, currentUser } from '../../data/mockData';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { 
   Users, 
   X, 
@@ -28,7 +28,7 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
   onSelectUser,
   onStartDirectMessage,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const [search, setSearch] = React.useState('');
 
@@ -48,7 +48,7 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
   return (
     <div
       role="region"
-      aria-label={isAr ? 'قائمة أعضاء القناة' : 'Channel Members List'}
+      aria-label={t('ui.campus_components_chat_ChannelMembersDrawer.channel_members_list')}
       className="fixed inset-y-0 right-0 rtl:right-auto rtl:left-0 z-30 md:static w-72 max-w-[85vw] bg-white border-l rtl:border-l-0 rtl:border-r border-slate-200 flex flex-col h-full shrink-0 shadow-lg"
     >
       {/* Header */}
@@ -56,12 +56,12 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
         <div className="flex items-center gap-2">
           <Users className="w-4 h-4 text-teal-600" />
           <h4 className="font-bold text-sm text-slate-900">
-            {isAr ? 'أعضاء القناة' : 'Channel Members'} ({allUsersList.length})
+            {t('ui.campus_components_chat_ChannelMembersDrawer.channel_members')} ({allUsersList.length})
           </h4>
         </div>
         <button
           onClick={onClose}
-          aria-label={isAr ? 'إغلاق القائمة' : 'Close members panel'}
+          aria-label={t('ui.campus_components_chat_ChannelMembersDrawer.close_members_panel')}
           className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -76,7 +76,7 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={isAr ? 'بحث عن عضو...' : 'Filter members...'}
+            placeholder={t('ui.campus_components_chat_ChannelMembersDrawer.filter_members')}
             className="w-full pl-8 rtl:pr-8 rtl:pl-2.5 pr-2.5 py-1.5 text-xs bg-slate-50 text-slate-800 rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500"
           />
         </div>
@@ -89,9 +89,9 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
           <div className="space-y-1.5">
             <span className="text-[10px] font-black text-purple-700 uppercase tracking-wider flex items-center gap-1 px-1">
               <GraduationCap className="w-3 h-3" />
-              <span>{isAr ? 'أساتذة المقرر (Doctors)' : 'Professors & Doctors'} — {doctors.length}</span>
+              <span>{t('ui.campus_components_chat_ChannelMembersDrawer.professors_doctors')} — {doctors.length}</span>
             </span>
-            {doctors.map((u) => renderMemberCard(u, isAr, onSelectUser, onStartDirectMessage))}
+            {doctors.map((u) => renderMemberCard(u, isAr, t, onSelectUser, onStartDirectMessage))}
           </div>
         )}
 
@@ -100,9 +100,9 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
           <div className="space-y-1.5">
             <span className="text-[10px] font-black text-blue-700 uppercase tracking-wider flex items-center gap-1 px-1">
               <ShieldCheck className="w-3 h-3" />
-              <span>{isAr ? 'الهيئة المعاونة (TAs)' : 'Teaching Assistants'} — {tas.length}</span>
+              <span>{t('ui.campus_components_chat_ChannelMembersDrawer.teaching_assistants')} — {tas.length}</span>
             </span>
-            {tas.map((u) => renderMemberCard(u, isAr, onSelectUser, onStartDirectMessage))}
+            {tas.map((u) => renderMemberCard(u, isAr, t, onSelectUser, onStartDirectMessage))}
           </div>
         )}
 
@@ -111,9 +111,9 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
           <div className="space-y-1.5">
             <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1 px-1">
               <Users className="w-3 h-3" />
-              <span>{isAr ? 'الطلاب والزملاء' : 'Classmates'} — {students.length}</span>
+              <span>{t('ui.campus_components_chat_ChannelMembersDrawer.classmates')} — {students.length}</span>
             </span>
-            {students.map((u) => renderMemberCard(u, isAr, onSelectUser, onStartDirectMessage))}
+            {students.map((u) => renderMemberCard(u, isAr, t, onSelectUser, onStartDirectMessage))}
           </div>
         )}
       </div>
@@ -124,6 +124,7 @@ export const ChannelMembersDrawer: React.FC<ChannelMembersDrawerProps> = ({
 function renderMemberCard(
   u: User,
   isAr: boolean,
+  t: (path: string, fallbackOrVars?: string | Record<string, string | number>) => string,
   onSelectUser: (user: User) => void,
   onStartDirectMessage: (user: User) => void
 ) {
@@ -138,7 +139,7 @@ function renderMemberCard(
         type="button"
         onClick={() => onSelectUser(u)}
         className="flex items-center gap-2.5 min-w-0 text-left rtl:text-right cursor-pointer flex-1"
-        title={isAr ? `عرض الملف الشخصي لـ ${u.name}` : `View ${u.name}'s profile`}
+        title={t('ui.campus_components_chat_ChannelMembersDrawer.view_s_profile', { v0: u.name })}
       >
         <div className="relative shrink-0">
           <img
@@ -164,7 +165,7 @@ function renderMemberCard(
             </p>
             {isSelf && (
               <span className="text-[9px] bg-slate-200 text-slate-600 font-bold px-1 rounded">
-                {isAr ? 'أنت' : 'You'}
+                {t('ui.campus_components_chat_ChannelMembersDrawer.you')}
               </span>
             )}
           </div>
@@ -178,9 +179,9 @@ function renderMemberCard(
         <button
           type="button"
           onClick={() => onStartDirectMessage(u)}
-          aria-label={isAr ? `محادثة خاصة مع ${u.name}` : `Direct message ${u.name}`}
+          aria-label={t('ui.campus_components_chat_ChannelMembersDrawer.direct_message_2', { v0: u.name })}
           className="opacity-0 group-hover:opacity-100 p-1.5 hover:bg-teal-50 text-slate-400 hover:text-teal-600 rounded-lg transition-all cursor-pointer"
-          title={isAr ? 'بدء محادثة خاصة' : 'Direct Message'}
+          title={t('ui.campus_components_chat_ChannelMembersDrawer.direct_message')}
         >
           <MessageSquare className="w-3.5 h-3.5" />
         </button>

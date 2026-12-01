@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { mockDepartmentChoices } from '../data/academicExtendedData';
 import { DepartmentChoice } from '../types/academicDetails';
 import { mockStudentProfile } from '../data/sisData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Building2, 
   CheckCircle2, 
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 export const DepartmentAllocationPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('sis');
   const isAr = language === 'ar';
   const [departments, setDepartments] = useState<DepartmentChoice[]>(mockDepartmentChoices);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -43,9 +43,7 @@ export const DepartmentAllocationPage: React.FC = () => {
     e.preventDefault();
     setIsSubmitted(true);
     alert(
-      isAr
-        ? 'تم حفظ وتسجيل رغبات التنسيق الداخلي للأقسام رسمياً في شؤون الطلاب!'
-        : 'Department allocation preferences submitted successfully!'
+      t('ui.sis_pages_DepartmentAllocationPage.department_allocation_preference')
     );
   };
 
@@ -55,23 +53,21 @@ export const DepartmentAllocationPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {isAr ? 'التنسيق الداخلي وتحديد التخصص' : 'Department & Major Allocation'}
+            {t('ui.sis_pages_DepartmentAllocationPage.department_major_allocation')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'تسجيل وترتيب رغبات الأقسام العلمية' : 'Department Preferences Ranking'}
+            {t('ui.sis_pages_DepartmentAllocationPage.department_preferences_ranking')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'ترتيب رغبات التخصص للأقسام الأكاديمية (علوم الحاسب، الذكاء الاصطناعي، نظم المعلومات، هندسة البرمجيات).'
-              : 'Rank your department choices according to your career interest and GPA eligibility.'}
+            {t('ui.sis_pages_DepartmentAllocationPage.rank_your_department_choices_acc')}
           </p>
         </div>
 
         <div className="text-right px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl">
-          <span className="text-slate-500 block text-[10px] uppercase font-bold">{isAr ? 'معدلك الحالي المؤهل' : 'Your GPA'}</span>
+          <span className="text-slate-500 block text-[10px] uppercase font-bold">{t('ui.sis_pages_DepartmentAllocationPage.your_gpa')}</span>
           <span className="text-xl font-black font-mono text-blue-800">{mockStudentProfile.cumulativeGpa.toFixed(2)}</span>
           <span className="text-[10px] text-emerald-700 font-bold block">
-            {isAr ? 'مؤهل لجميع الأقسام ✓' : 'Eligible for all departments ✓'}
+            {t('ui.sis_pages_DepartmentAllocationPage.eligible_for_all_departments')}
           </span>
         </div>
       </div>
@@ -81,16 +77,14 @@ export const DepartmentAllocationPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <span className="font-bold">
-              {isAr
-                ? 'تم اعتماد استمارة رغبات التنسيق الداخلي بنجاح. سيتم إعلان نتيجة التوزيع مع بداية الفصل القادم.'
-                : 'Department allocation preferences officially locked and submitted.'}
+              {t('ui.sis_pages_DepartmentAllocationPage.department_allocation_preference_2')}
             </span>
           </div>
           <button
             onClick={() => setIsSubmitted(false)}
             className="font-bold underline text-emerald-800 cursor-pointer"
           >
-            {isAr ? 'تعديل الترتيب' : 'Edit Order'}
+            {t('ui.sis_pages_DepartmentAllocationPage.edit_order')}
           </button>
         </div>
       )}
@@ -99,10 +93,10 @@ export const DepartmentAllocationPage: React.FC = () => {
       <form onSubmit={handleSavePreferences} className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-            {isAr ? 'رتب رغباتك من الأولوية الأولى إلى الأخيرة:' : 'Rank Preferences in Order of Priority:'}
+            {t('ui.sis_pages_DepartmentAllocationPage.rank_preferences_in_order_of_pri')}
           </h3>
           <span className="text-xs text-slate-400">
-            {isAr ? 'استخدم أزرار الأسهم لتغيير الترتيب' : 'Use arrow buttons to adjust priority'}
+            {t('ui.sis_pages_DepartmentAllocationPage.use_arrow_buttons_to_adjust_prio')}
           </span>
         </div>
 
@@ -126,11 +120,11 @@ export const DepartmentAllocationPage: React.FC = () => {
                         {isAr ? dept.nameAr : dept.name}
                       </h4>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        {isAr ? `الحد الأدنى: ${dept.minGpa.toFixed(1)}` : `Min GPA: ${dept.minGpa.toFixed(1)}`}
+                        {t('ui.sis_pages_DepartmentAllocationPage.min_gpa', { v0: dept.minGpa.toFixed(1) })}
                       </span>
                       {isEligible && (
                         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          {isAr ? 'مستوفٍ للشروط ✓' : 'Eligible ✓'}
+                          {t('ui.sis_pages_DepartmentAllocationPage.eligible')}
                         </span>
                       )}
                     </div>
@@ -138,7 +132,7 @@ export const DepartmentAllocationPage: React.FC = () => {
                       {isAr ? dept.descriptionAr : dept.description}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      {isAr ? `السعة المقررة: ${dept.seatsCapacity} مقعد` : `Capacity: ${dept.seatsCapacity} seats`}
+                      {t('ui.sis_pages_DepartmentAllocationPage.capacity_seats', { v0: dept.seatsCapacity })}
                     </p>
                   </div>
                 </div>
@@ -175,7 +169,7 @@ export const DepartmentAllocationPage: React.FC = () => {
             className="flex items-center gap-2 px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            <span>{isAr ? 'حفظ وتأكيد ترتيب الرغبات' : 'Save & Submit Ranking'}</span>
+            <span>{t('ui.sis_pages_DepartmentAllocationPage.save_submit_ranking')}</span>
           </button>
         </div>
       </form>

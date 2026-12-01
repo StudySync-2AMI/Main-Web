@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, BarChart3, Send, CheckCircle2 } from 'lucide-react';
 import { mockStudentRoster } from '../data/facultyData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
 const GRADE_DISTRIBUTION = [
   { grade: 'A / A-', count: 68, pct: 26, color: 'bg-emerald-500' },
@@ -11,7 +11,7 @@ const GRADE_DISTRIBUTION = [
 ];
 
 export const AnalyticsPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
   const [nudgedIds, setNudgedIds] = useState<string[]>([]);
 
@@ -24,12 +24,10 @@ export const AnalyticsPage: React.FC = () => {
       <div className="max-w-6xl mx-auto space-y-5">
         <div>
           <h1 className="text-xl font-extrabold text-slate-900">
-            {isAr ? 'تحليلات الدفعة والإنذار المبكر' : 'Cohort Analytics & Early Risk Engine'}
+            {t('ui.faculty_pages_AnalyticsPage.cohort_analytics_early_risk_engi')}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            {isAr
-              ? 'رصد الطلاب المعرضين للخطر الأكاديمي مبكراً من خلال دمج نسب الغياب ودرجات أعمال السنة'
-              : 'Identify at-risk students early by combining absence rates, quiz/midterm scores, and GPA'}
+            {t('ui.faculty_pages_AnalyticsPage.identify_at_risk_students_early_')}
           </p>
         </div>
 
@@ -39,19 +37,19 @@ export const AnalyticsPage: React.FC = () => {
             <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <h2 className="text-sm font-bold text-slate-900">
-                {isAr ? 'مؤشر الخطر الأكاديمي للطلاب' : 'Student Risk Matrix'}
+                {t('ui.faculty_pages_AnalyticsPage.student_risk_matrix')}
               </h2>
             </div>
 
             <table className="w-full text-left rtl:text-right border-collapse text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>
-                  <th className="px-4 py-2.5">{isAr ? 'الطالب' : 'Student'}</th>
-                  <th className="px-4 py-2.5">{isAr ? 'المقرر' : 'Course'}</th>
-                  <th className="px-4 py-2.5">{isAr ? 'الغياب' : 'Absence'}</th>
-                  <th className="px-4 py-2.5">{isAr ? 'أعمال السنة' : 'Year-Work'}</th>
-                  <th className="px-4 py-2.5">{isAr ? 'التقييم' : 'Risk'}</th>
-                  <th className="px-4 py-2.5 text-right rtl:text-left">{isAr ? 'إجراء' : 'Action'}</th>
+                  <th className="px-4 py-2.5">{t('ui.faculty_pages_AnalyticsPage.student')}</th>
+                  <th className="px-4 py-2.5">{t('ui.faculty_pages_AnalyticsPage.course')}</th>
+                  <th className="px-4 py-2.5">{t('ui.faculty_pages_AnalyticsPage.absence')}</th>
+                  <th className="px-4 py-2.5">{t('ui.faculty_pages_AnalyticsPage.year_work')}</th>
+                  <th className="px-4 py-2.5">{t('ui.faculty_pages_AnalyticsPage.risk')}</th>
+                  <th className="px-4 py-2.5 text-right rtl:text-left">{t('ui.faculty_pages_AnalyticsPage.action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -94,7 +92,7 @@ export const AnalyticsPage: React.FC = () => {
                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-lg font-semibold cursor-pointer"
                           >
                             <Send className="w-3 h-3" />
-                            <span>{isAr ? 'تنبيه' : 'Nudge'}</span>
+                            <span>{t('ui.faculty_pages_AnalyticsPage.nudge')}</span>
                           </button>
                         )}
                       </td>
@@ -110,7 +108,7 @@ export const AnalyticsPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-blue-600" />
               <h2 className="text-sm font-bold text-slate-900">
-                {isAr ? 'توزيع التقديرات المتوقع (CS301)' : 'CS301 Projected Distribution'}
+                {t('ui.faculty_pages_AnalyticsPage.cs301_projected_distribution')}
               </h2>
             </div>
 

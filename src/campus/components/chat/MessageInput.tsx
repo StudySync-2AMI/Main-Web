@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Paperclip, Smile, Mic, X, FileText, Check, MicOff } from 'lucide-react';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 
 export interface ReplyingTo {
   id: string;
@@ -23,7 +23,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   onCancelReply,
   prefillText = '',
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -101,14 +101,14 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <div className="px-4 py-2 bg-teal-50/80 border-b border-teal-100 flex items-center justify-between text-xs text-teal-900 animate-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
             <span className="font-bold text-teal-700">
-              {isAr ? 'الرد على:' : 'Replying to:'} {replyingTo.senderName}
+              {t('ui.campus_components_chat_MessageInput.replying_to')} {replyingTo.senderName}
             </span>
             <span className="text-teal-800/80 truncate max-w-md italic">"{replyingTo.content}"</span>
           </div>
           <button
             type="button"
             onClick={onCancelReply}
-            aria-label={isAr ? 'إلغاء الرد' : 'Cancel reply'}
+            aria-label={t('ui.campus_components_chat_MessageInput.cancel_reply')}
             className="p-1 text-teal-700 hover:text-rose-600 rounded-md cursor-pointer font-bold"
           >
             <X className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             <button
               type="button"
               onClick={() => setAttachedFile(null)}
-              aria-label={isAr ? 'حذف المرفق' : 'Remove attachment'}
+              aria-label={t('ui.campus_components_chat_MessageInput.remove_attachment')}
               className="ml-2 text-teal-600 hover:text-rose-600 font-bold cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -139,7 +139,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <div className="absolute bottom-16 left-4 rtl:left-auto rtl:right-4 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 w-80 z-30 animate-in fade-in zoom-in-95">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-800">
-              {isAr ? 'إرفاق ملف أو ملخص دراسي' : 'Attach Study Material'}
+              {t('ui.campus_components_chat_MessageInput.attach_study_material')}
             </span>
             <button
               type="button"
@@ -179,7 +179,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping" />
               <span className="font-bold">
-                {isAr ? 'جاري تسجيل رسالة صوتية...' : 'Recording voice note...'}
+                {t('ui.campus_components_chat_MessageInput.recording_voice_note')}
               </span>
               <span className="font-mono font-bold text-rose-900">
                 00:{recordSeconds < 10 ? '0' + recordSeconds : recordSeconds}
@@ -191,14 +191,14 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 onClick={() => setIsRecording(false)}
                 className="px-3 py-1 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-lg border border-slate-200 cursor-pointer"
               >
-                {isAr ? 'إلغاء' : 'Cancel'}
+                {t('ui.campus_components_chat_MessageInput.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleSendVoiceNote}
                 className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg cursor-pointer"
               >
-                {isAr ? 'إرسال التسجيل' : 'Send Audio'}
+                {t('ui.campus_components_chat_MessageInput.send_audio')}
               </button>
             </div>
           </div>
@@ -207,9 +207,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             <button
               type="button"
               onClick={() => setShowFilePicker(!showFilePicker)}
-              aria-label={isAr ? 'إرفاق ملف' : 'Attach file'}
+              aria-label={t('ui.campus_components_chat_MessageInput.attach_file')}
               className="p-2 text-slate-500 hover:text-teal-600 hover:bg-slate-200/80 rounded-xl transition-colors cursor-pointer shrink-0"
-              title={isAr ? 'إرفاق ملف دراسي' : 'Attach file / code'}
+              title={t('ui.campus_components_chat_MessageInput.attach_file_code')}
             >
               <Paperclip className="w-4 h-4" />
             </button>
@@ -217,9 +217,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             <button
               type="button"
               onClick={() => setIsRecording(true)}
-              aria-label={isAr ? 'تسجيل رسالة صوتية' : 'Record voice note'}
+              aria-label={t('ui.campus_components_chat_MessageInput.record_voice_note')}
               className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer shrink-0"
-              title={isAr ? 'تسجيل ملاحظة صوتية' : 'Record voice note'}
+              title={t('ui.campus_components_chat_MessageInput.record_voice_note')}
             >
               <Mic className="w-4 h-4" />
             </button>
@@ -230,7 +230,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder || (isAr ? 'اكتب رسالتك هنا... (اضغط Enter للإرسال، Shift+Enter لسطر جديد)' : 'Type a message... (Enter to send, Shift+Enter for new line)')}
+              placeholder={placeholder || (t('ui.campus_components_chat_MessageInput.type_a_message_enter_to_send_shi'))}
               className="flex-1 bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none resize-none py-1.5 px-1 max-h-32 min-h-[28px] leading-relaxed"
             />
 
@@ -238,9 +238,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
               type="button"
               onClick={() => handleSubmit()}
               disabled={!text.trim() && !attachedFile}
-              aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
+              aria-label={t('ui.campus_components_chat_MessageInput.send_message')}
               className="p-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl transition-all shadow-sm flex items-center justify-center cursor-pointer shrink-0"
-              title={isAr ? 'إرسال' : 'Send'}
+              title={t('ui.campus_components_chat_MessageInput.send')}
             >
               <Send className="w-4 h-4 rtl:rotate-180" />
             </button>

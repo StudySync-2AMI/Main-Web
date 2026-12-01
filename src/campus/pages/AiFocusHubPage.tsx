@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { initialAiTutorChat } from '../data/campusExtendedData';
 import { AiTutorMessage } from '../types/campusLife';
 import { currentUser } from '../data/mockData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Bot, 
   Send, 
@@ -60,7 +60,7 @@ interface CompletedSprintLog {
 }
 
 export const AiFocusHubPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   // Left Sidebar State
@@ -209,9 +209,7 @@ export const AiFocusHubPage: React.FC = () => {
         const cheerMsg: AiTutorMessage = {
           id: 'cheer-' + Date.now(),
           sender: 'ai_tutor',
-          text: isAr
-            ? `🎉 عمل بطولي يا كريم! أنهيت سبرنت تركيز (${Math.round(initialSeconds / 60)} دقيقة) لهدف: "${sprintGoal}".\n\nخذ استراحة قصيرة ☕. هل تود أن أختبرك بـ 3 أسئلة سريعة من نمط الامتحانات لتثبيت ما درسته؟`
-            : `🎉 Outstanding sprint, Kareem! You completed a ${Math.round(initialSeconds / 60)}-minute focus session on: "${sprintGoal}".\n\nTake a 5-minute breather ☕. Would you like a 2-minute high-yield practice quiz on what you just studied?`,
+          text: t('ui.campus_pages_AiFocusHubPage.outstanding_sprint_kareem_you_co', { v0: Math.round(initialSeconds / 60), v1: sprintGoal }),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
@@ -225,7 +223,7 @@ export const AiFocusHubPage: React.FC = () => {
       }
     }
     return () => clearInterval(interval);
-  }, [isTimerRunning, timerSeconds, isBreakTime, sprintGoal, selectedCourse, initialSeconds, activeChat.id, isAr]);
+  }, [isTimerRunning, timerSeconds, isBreakTime, sprintGoal, selectedCourse, initialSeconds, activeChat.id, t]);
 
   useEffect(() => {
     chatScrollRef.current?.scrollTo({ top: chatScrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -250,7 +248,7 @@ export const AiFocusHubPage: React.FC = () => {
   const handleCreateNewChat = () => {
     const newChat: SavedChatSession = {
       id: 'chat-' + Date.now(),
-      title: isAr ? `جلسة مراجعة ${selectedCourse}` : `${selectedCourse} Consultation`,
+      title: t('ui.campus_pages_AiFocusHubPage.consultation', { v0: selectedCourse }),
       courseCode: selectedCourse,
       preview: 'New curriculum-aware study thread',
       updatedAt: 'Just now',
@@ -258,9 +256,7 @@ export const AiFocusHubPage: React.FC = () => {
         {
           id: 'welcome-' + Date.now(),
           sender: 'ai_tutor',
-          text: isAr
-            ? `مرحباً بك يا كريم في جلسة دراسية جديدة لمقرر **${selectedCourse}**! أنا جاهز لمساعدتك في شرح النظريات، تتبع الخوارزميات، تشخيص الأخطاء البرمجية، أو اختبارك بأسئلة الامتحانات.`
-            : `Welcome Kareem to your new study session for **${selectedCourse}**! I'm equipped with your syllabus, slide notes, and exam patterns. What concept or problem shall we conquer?`,
+          text: t('ui.campus_pages_AiFocusHubPage.welcome_kareem_to_your_new_study', { v0: selectedCourse }),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ],
@@ -314,98 +310,13 @@ export const AiFocusHubPage: React.FC = () => {
       const lower = text.toLowerCase();
 
       if (academicMode === 'debugger' || lower.includes('error') || lower.includes('segfault') || lower.includes('trap')) {
-        reply = isAr
-          ? `🔍 **طبيب الأخطاء البرمجية (Compiler & Memory Diagnostic):**
-السبب الجذري للمشكلة هو محاولة القراءة من مؤشر غير مهيأ (\`nullptr dereference\`) داخل دالة الـ Linked List قبل فحص الشرط الحدي (Guard Clause).
-
-**الكود المصحح:**
-\`\`\`cpp
-// التحقق الوقائي لمنع حدوث Segmentation Fault
-if (head == nullptr) {
-    return 0; // Base case safe return
-}
-
-// تخصيص وتحرير الذاكرة بأمان
-Node* temp = head;
-head = head->next;
-delete temp;
-temp = nullptr; // حماية ضد Dangling Pointer
-\`\`\`
-💡 **تنبيه خاص بالامتحانات:** في لابات الدكتور أحمد، يتم خصم درجات على أي مؤشر يتم حذفه بـ \`delete\` دون مساواته بـ \`nullptr\`!`
-          : `🔍 **Compiler & Memory Diagnostic:**
-The root cause is a Segmentation Fault triggered by dereferencing a dangling or null pointer before the guard clause check.
-
-**Corrected Implementation:**
-\`\`\`cpp
-// Guard clause against null pointer dereference
-if (head == nullptr) {
-    return 0;
-}
-
-// Safe deletion preventing dangling references
-Node* temp = head;
-head = head->next;
-delete temp;
-temp = nullptr; // Nullify to prevent Use-After-Free
-\`\`\`
-💡 **Exam Invariant:** Always clear pointers to \`nullptr\` after calling \`delete\`!`;
-      } else if (academicMode === 'quizzer' || lower.includes('quiz') || lower.includes('اختبار') || lower.includes('سؤال')) {
-        reply = isAr
-          ? `📝 **سؤال تدريبي من نمط امتحانات مقرر ${selectedCourse}:**
-
-**السؤال:**
-في مسألة حقيبة الظهر (0/1 Knapsack) ذات السعة $W$ وعدد العناصر $N$:
-لماذا يجب علينا التكرار في المصفوفة الأحادية (1D Space Optimization) من السعة $W$ تنازلياً إلى $weight[i]$ وليس تصاعدياً؟
-
-1. لتجنب استخدام عناصر متكررة من نفس النوع (Unbounded Knapsack)
-2. لتسريع عملية الـ Cache Memory
-3. لأن لغة C++ تمنع التكرار التصاعدي في المصفوفات الديناميكية
-
-*(اكتب رقم إجابتك أو تحليلك وسأقوم بالتصحيح الفوري مع شرح السبب!)*`
-          : `📝 **Practice Quiz Question for ${selectedCourse}:**
-
-**Question:**
-In the 1D Array space-optimized 0/1 Knapsack algorithm, why must capacity $j$ iterate **backwards** from $W$ down to $weight[i]$ instead of forward?
-
-1. To avoid overwriting values from previous items, which would simulate an Unbounded Knapsack (reusing an item multiple times).
-2. Because C++ vector iterators run faster in reverse order.
-3. To prevent compiler recursion overflow.
-
-*(Type your answer choice and I will provide instant score grading!)*`;
-      } else if (academicMode === 'tracer' || lower.includes('trace') || lower.includes('مصفوفة')) {
-        reply = isAr
-          ? `🧮 **تتبع مصفوفة البرمجة الديناميكية (DP Table Trace):**
-لحساب أطول سلسلة جزئية مشتركة (LCS) بين السلسلتين \`S1 = "ABC"\` و \`S2 = "AC"\`:
-
-| i \\ j | '' (0) | 'A' (1) | 'C' (2) |
-|:---:|:---:|:---:|:---:|
-| **'' (0)** | 0 | 0 | 0 |
-| **'A' (1)** | 0 | **1** *(Match)* | 1 |
-| **'B' (2)** | 0 | 1 | 1 |
-| **'C' (3)** | 0 | 1 | **2** *(Match)* |
-
-النتيجة النهائية: طول الـ LCS = **2** ("AC"). التعقيد المكاني مضغوط إلى $O(\\min(N, M))$.`
-          : `🧮 **Step-by-Step DP Table Trace (LCS):**
-Tracking \`S1 = "ABC"\` against \`S2 = "AC"\`:
-
-| i \\ j | '' (0) | 'A' (1) | 'C' (2) |
-|:---:|:---:|:---:|:---:|
-| **'' (0)** | 0 | 0 | 0 |
-| **'A' (1)** | 0 | **1** *(Match)* | 1 |
-| **'B' (2)** | 0 | 1 | 1 |
-| **'C' (3)** | 0 | 1 | **2** *(Match)* |
-
-Optimal Substructure: Longest Common Subsequence length = **2** (\`"AC"\`).`;
+        reply = t('ui.campus_pages_AiFocusHubPage.debugger_reply');
+      } else if (academicMode === 'quizzer' || lower.includes('quiz') || lower.includes(t('ui.campus_pages_AiFocusHubPage.kw_quiz'))) {
+        reply = t('ui.campus_pages_AiFocusHubPage.practice_quiz_question_for_quest', { v0: selectedCourse });
+      } else if (academicMode === 'tracer' || lower.includes('trace') || lower.includes(t('ui.campus_pages_AiFocusHubPage.kw_trace'))) {
+        reply = t('ui.campus_pages_AiFocusHubPage.tracer_reply');
       } else {
-        reply = isAr
-          ? `بناءً على منهج مقرر **${selectedCourse}**:
-البرمجة الديناميكية تعتمد على ركنين رياضيين:
-1. **Optimal Substructure:** الحل الأمثل للمسألة الكبيرة مبني من الحلول المثلى لمسائلها الفرعية.
-2. **Overlapping Subproblems:** المسائل الفرعية تتكرر أكثر من مرة، لذا نقوم بتخزينها (Memoization أو Tabulation) لتخفيض التعقيد من أسي $O(2^n)$ إلى متعدد الحدود $O(n \\times W)$.`
-          : `According to your official **${selectedCourse}** syllabus:
-Dynamic Programming enforces two core criteria:
-1. **Optimal Substructure:** The global optimum is recursively constructed from sub-optima.
-2. **Overlapping Subproblems:** Identical subproblems recur in the execution graph; caching them prevents exponential re-computation.`;
+        reply = t('ui.campus_pages_AiFocusHubPage.according_to_your_official_sylla', { v0: selectedCourse });
       }
 
       const aiMsg: AiTutorMessage = {
@@ -441,7 +352,7 @@ Dynamic Programming enforces two core criteria:
             className="w-full py-2.5 px-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? 'جلسة استشارة جديدة' : 'New Study Session'}</span>
+            <span>{t('ui.campus_pages_AiFocusHubPage.new_study_session')}</span>
           </button>
 
           {/* Segmented Switcher: Saved Chats vs Sprint History */}
@@ -456,7 +367,7 @@ Dynamic Programming enforces two core criteria:
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span>{isAr ? 'المحادثات' : 'Chats'}</span>
+              <span>{t('ui.campus_pages_AiFocusHubPage.chats')}</span>
               <span className="text-[10px] bg-slate-900 px-1.5 py-0.2 rounded-full font-mono text-slate-400">
                 {savedChats.length}
               </span>
@@ -472,7 +383,7 @@ Dynamic Programming enforces two core criteria:
               }`}
             >
               <Timer className="w-3.5 h-3.5" />
-              <span>{isAr ? 'سجل السبرنت' : 'Sprints'}</span>
+              <span>{t('ui.campus_pages_AiFocusHubPage.sprints')}</span>
               <span className="text-[10px] bg-slate-900 px-1.5 py-0.2 rounded-full font-mono text-slate-400">
                 {sprintLogs.length}
               </span>
@@ -484,7 +395,7 @@ Dynamic Programming enforces two core criteria:
         {historyTab === 'chats' ? (
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              {isAr ? 'جلسات المذاكرة السابقة' : 'Saved Study Consultations'}
+              {t('ui.campus_pages_AiFocusHubPage.saved_study_consultations')}
             </div>
 
             {filteredChats.map((chat) => {
@@ -520,7 +431,7 @@ Dynamic Programming enforces two core criteria:
                       type="button"
                       onClick={(e) => handleDeleteChat(e, chat.id)}
                       className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 rounded transition-all cursor-pointer"
-                      title={isAr ? 'حذف الجلسة' : 'Delete chat'}
+                      title={t('ui.campus_pages_AiFocusHubPage.delete_chat')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -533,7 +444,7 @@ Dynamic Programming enforces two core criteria:
           /* Tab 2: Past Sprints History Log */
           <div className="flex-1 overflow-y-auto p-2 space-y-2">
             <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              {isAr ? 'سجل سبرنتات التركيز المكتملة' : 'Completed Sprints Log'}
+              {t('ui.campus_pages_AiFocusHubPage.completed_sprints_log')}
             </div>
 
             {sprintLogs.map((log) => (
@@ -567,12 +478,12 @@ Dynamic Programming enforces two core criteria:
             <div className="flex items-center justify-between text-xs font-bold">
               <span className="text-slate-400 flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span>{isAr ? 'سلسلة التركيز اليومي' : 'Daily Sprint Streak'}</span>
+                <span>{t('ui.campus_pages_AiFocusHubPage.daily_sprint_streak')}</span>
               </span>
               <span className="text-amber-400 font-mono font-black">5 Days 🔥</span>
             </div>
             <div className="flex justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
-              <span>{isAr ? 'إجمالي وقت التركيز:' : 'Total Deep Study:'}</span>
+              <span>{t('ui.campus_pages_AiFocusHubPage.total_deep_study')}</span>
               <span className="text-slate-200 font-bold font-mono">3h 45m</span>
             </div>
           </div>
@@ -600,7 +511,7 @@ Dynamic Programming enforces two core criteria:
             <div className="min-w-0 flex-1 truncate">
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 <Target className="w-3 h-3 text-teal-600 shrink-0" />
-                <span>{isBreakTime ? (isAr ? 'استراحة سريعة' : 'Breather') : (isAr ? 'هدف السبرنت:' : 'Sprint Goal:')}</span>
+                <span>{isBreakTime ? (t('ui.campus_pages_AiFocusHubPage.breather')) : (t('ui.campus_pages_AiFocusHubPage.sprint_goal'))}</span>
               </div>
               <input
                 type="text"
@@ -623,13 +534,13 @@ Dynamic Programming enforces two core criteria:
               }`}
             >
               {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-white" />}
-              <span>{isTimerRunning ? (isAr ? 'إيقاف' : 'Pause') : (isAr ? 'ابدأ' : 'Start')}</span>
+              <span>{isTimerRunning ? (t('ui.campus_pages_AiFocusHubPage.pause')) : (t('ui.campus_pages_AiFocusHubPage.start'))}</span>
             </button>
 
             <button
               type="button"
               onClick={() => resetTimer(25)}
-              aria-label={isAr ? 'إعادة ضبط 25 دقيقة' : 'Reset timer'}
+              aria-label={t('ui.campus_pages_AiFocusHubPage.reset_timer')}
               className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-colors cursor-pointer"
               title="Reset 25m"
             >
@@ -664,7 +575,7 @@ Dynamic Programming enforces two core criteria:
         <div className="px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-500">
-              {isAr ? 'المقرر الأكاديمي:' : 'Subject:'}
+              {t('ui.campus_pages_AiFocusHubPage.subject')}
             </span>
             <select
               value={selectedCourse}
@@ -747,7 +658,7 @@ Dynamic Programming enforces two core criteria:
           {isTyping && (
             <div className="flex items-center gap-2 text-xs text-slate-400 p-2">
               <Bot className="w-4 h-4 text-teal-600 animate-bounce" />
-              <span>{isAr ? 'المرشد الأكاديمي يقوم بصياغة الحل المنهجي...' : 'Academic Co-Pilot is analyzing your problem...'}</span>
+              <span>{t('ui.campus_pages_AiFocusHubPage.academic_co_pilot_is_analyzing_y')}</span>
             </div>
           )}
         </div>
@@ -755,10 +666,10 @@ Dynamic Programming enforces two core criteria:
         {/* Quick Curriculum Prompt Pills */}
         <div className="px-6 py-2 bg-white border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {[
-            isAr ? 'اشرح لي جدول الـ DP لمسألة LCS' : 'Trace LCS DP Matrix recurrence',
-            isAr ? 'أعطني 3 أسئلة متوقعة للميدتيرم' : 'Generate 3 high-yield midterm questions',
-            isAr ? 'كيف يتم تبديل السياق في xv6؟' : 'Explain xv6 swtch.S context switch',
-            isAr ? 'لخص أهم قوانين المحاضرة السابعة' : 'Summarize Lecture 7 key formulas',
+            t('ui.campus_pages_AiFocusHubPage.trace_lcs_dp_matrix_recurrence'),
+            t('ui.campus_pages_AiFocusHubPage.generate_3_high_yield_midterm_qu'),
+            t('ui.campus_pages_AiFocusHubPage.explain_xv6_swtch_s_context_swit'),
+            t('ui.campus_pages_AiFocusHubPage.summarize_lecture_7_key_formulas'),
           ].map((prompt, idx) => (
             <button
               key={idx}
@@ -786,10 +697,10 @@ Dynamic Programming enforces two core criteria:
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
                 academicMode === 'debugger'
-                  ? (isAr ? 'الصق كود الـ Segfault أو الخطأ البرمجي هنا...' : 'Paste compiler error, traceback, or code bug here...')
+                  ? (t('ui.campus_pages_AiFocusHubPage.paste_compiler_error_traceback_o'))
                   : academicMode === 'quizzer'
-                  ? (isAr ? 'اطلب سؤالاً أو اكتب إجابتك للتقييم الفوري...' : 'Ask for an exam question or type your answer...')
-                  : (isAr ? `اسأل المرشد الأكاديمي عن أي مفهوم في مقرر ${selectedCourse}...` : `Ask Academic Co-Pilot anything about ${selectedCourse}...`)
+                  ? (t('ui.campus_pages_AiFocusHubPage.ask_for_an_exam_question_or_type'))
+                  : (t('ui.campus_pages_AiFocusHubPage.ask_academic_co_pilot_anything_a', { v0: selectedCourse }))
               }
               className="flex-1 bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none px-2"
             />

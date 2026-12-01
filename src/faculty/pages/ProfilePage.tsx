@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { MapPin, Clock, Mail, Save } from 'lucide-react';
 import { mockFacultyProfile } from '../data/facultyData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
 export const ProfilePage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
 
   const [officeHours, setOfficeHours] = useState(mockFacultyProfile.officeHours);
@@ -45,14 +45,14 @@ export const ProfilePage: React.FC = () => {
 
         <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
           <h2 className="text-sm font-bold text-slate-900">
-            {isAr ? 'الساعات المكتبية ومقر المكتب (متزامن مع الطلاب)' : 'Office Hours & Location (Synced to Student Profiles)'}
+            {t('ui.faculty_pages_ProfilePage.office_hours_location_synced_to_')}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <label className="font-bold text-slate-700 mb-1 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
-                <span>{isAr ? 'الساعات المكتبية:' : 'Office Hours:'}</span>
+                <span>{t('ui.faculty_pages_ProfilePage.office_hours')}</span>
               </label>
               <input
                 type="text"
@@ -65,7 +65,7 @@ export const ProfilePage: React.FC = () => {
             <div>
               <label className="font-bold text-slate-700 mb-1 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                <span>{isAr ? 'موقع المكتب:' : 'Office Location:'}</span>
+                <span>{t('ui.faculty_pages_ProfilePage.office_location')}</span>
               </label>
               <input
                 type="text"
@@ -79,7 +79,7 @@ export const ProfilePage: React.FC = () => {
           <div className="flex items-center justify-between pt-2">
             {saved ? (
               <span className="text-xs font-semibold text-emerald-700">
-                {isAr ? 'تم التحديث بنجاح!' : 'Updated successfully!'}
+                {t('ui.faculty_pages_ProfilePage.updated_successfully')}
               </span>
             ) : (
               <span />
@@ -89,14 +89,14 @@ export const ProfilePage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>{isAr ? 'حفظ التغييرات' : 'Save Changes'}</span>
+              <span>{t('ui.faculty_pages_ProfilePage.save_changes')}</span>
             </button>
           </div>
         </form>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-3">
           <h2 className="text-sm font-bold text-slate-900">
-            {isAr ? 'الهيئة المعاونة (المعيدون)' : 'Assigned Teaching Assistants (TAs)'}
+            {t('ui.faculty_pages_ProfilePage.assigned_teaching_assistants_tas')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {mockFacultyProfile.teachingAssistants.map((ta) => (

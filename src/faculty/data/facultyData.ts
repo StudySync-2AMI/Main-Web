@@ -377,3 +377,94 @@ export const mockFacultyForumItems: FacultyForumItem[] = [
   },
 ];
 
+
+// --- Extracted Component & Page Mock Data ---
+
+export interface FacultyNotificationItem {
+  id: string;
+  titleKey: string;
+  time: string;
+  unread: boolean;
+  to: string;
+}
+
+export const INITIAL_FACULTY_NOTIFS: FacultyNotificationItem[] = [
+  {
+    id: 'pn1',
+    titleKey: 'ui.faculty_components_common_NotificationBell.notif_pn1',
+    time: '20m ago',
+    unread: true,
+    to: '/faculty/grading',
+  },
+  {
+    id: 'pn2',
+    titleKey: 'ui.faculty_components_common_NotificationBell.notif_pn2',
+    time: '1h ago',
+    unread: true,
+    to: '/faculty/attendance',
+  },
+  {
+    id: 'pn3',
+    titleKey: 'ui.faculty_components_common_NotificationBell.notif_pn3',
+    time: '3h ago',
+    unread: false,
+    to: '/faculty/office-hours',
+  },
+];
+
+export type FacultyInquiryCategory = 'paperwork' | 'registration' | 'tuition' | 'exams';
+
+export interface FacultyOfficialInquiry {
+  id: string;
+  category: FacultyInquiryCategory;
+  studentName: string;
+  studentId: string;
+  title: string;
+  question: string;
+  askedAt: string;
+  status: 'pending' | 'answered';
+  officialReply?: string;
+  officialRole?: string;
+}
+
+export const INITIAL_FACULTY_OFFICIAL_INQUIRIES: FacultyOfficialInquiry[] = [
+  {
+    id: 'inq-4',
+    category: 'registration',
+    studentName: 'Kareem Tarek El-Masry',
+    studentId: '202401842',
+    title: 'Overload Petition (21 Credit Hours) for Graduation Semester',
+    question:
+      'My GPA is 3.68 and I need 21 credits in Spring 2027 to graduate on time. Who signs the overload form?',
+    askedAt: '30 mins ago',
+    status: 'pending',
+  },
+  {
+    id: 'inq-1',
+    category: 'paperwork',
+    studentName: 'Kareem Tarek El-Masry',
+    studentId: '202401842',
+    title: 'Stamping Enrollment Certificate for Passport / Embassy',
+    question:
+      'After requesting an Arabic/English Enrollment Certificate from Document Requests, do I need to bring a physical stamp or is the QR code stamped at Student Affairs Room 102?',
+    askedAt: '2 hours ago',
+    status: 'answered',
+    officialReply:
+      'For embassies and external government entities, collect the printed copy from Student Affairs Window 3 (Ground Floor, Bldg A) within 24 hours of payment to receive the official university seal.',
+    officialRole: 'Student Affairs Office',
+  },
+  {
+    id: 'inq-2',
+    category: 'exams',
+    studentName: 'Salma Mahmoud Ali',
+    studentId: '202401788',
+    title: 'Medical Excuse Submission Window for Missed Midterm',
+    question:
+      'If a student is hospitalized on the day of a midterm, what is the maximum deadline to submit the stamped hospital report?',
+    askedAt: 'Yesterday',
+    status: 'answered',
+    officialReply:
+      'Per Faculty Bylaws Art. 14, stamped medical reports from a university or government hospital must be uploaded to SIS Requests AND handed to Student Affairs within 72 hours of the exam date.',
+    officialRole: 'Vice Dean / Academic Office',
+  },
+];

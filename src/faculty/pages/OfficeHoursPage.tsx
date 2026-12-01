@@ -14,114 +14,11 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext';
-
-type Modality = 'in_person' | 'online';
-
-interface OfficeHourBlock {
-  id: string;
-  day: string;
-  timeRange: string;
-  modality: Modality;
-  bookingType: 'appointments' | 'drop_in';
-  locationOrLink: string;
-  active: boolean;
-}
-
-interface BookingRequest {
-  id: string;
-  student: string;
-  studentId: string;
-  courseCode: string;
-  slot: string;
-  modality: Modality;
-  topic: string;
-  status: 'Pending' | 'Confirmed' | 'Declined';
-  declineReason?: string;
-}
-
-interface FacultyRoom {
-  id: string;
-  name: string;
-  building: string;
-  capacity: number;
-  facilities: string[];
-  freeNow: boolean;
-  scheduleToday: { time: string; label: string; free: boolean }[];
-}
-
-const INITIAL_BLOCKS: OfficeHourBlock[] = [
-  {
-    id: 'oh-1',
-    day: 'Sunday',
-    timeRange: '12:00 PM – 1:30 PM',
-    modality: 'in_person',
-    bookingType: 'appointments',
-    locationOrLink: 'Bldg B • Rm 304',
-    active: true,
-  },
-  {
-    id: 'oh-2',
-    day: 'Tuesday',
-    timeRange: '1:00 PM – 2:00 PM',
-    modality: 'online',
-    bookingType: 'appointments',
-    locationOrLink: 'meet.studysync.edu/oh-slot',
-    active: true,
-  },
-  {
-    id: 'oh-3',
-    day: 'Thursday',
-    timeRange: '11:00 AM – 12:00 PM',
-    modality: 'in_person',
-    bookingType: 'drop_in',
-    locationOrLink: 'Bldg B • Rm 304',
-    active: true,
-  },
-];
-
-const INITIAL_ROOMS: FacultyRoom[] = [
-  {
-    id: 'fr-1',
-    name: 'Seminar Room B-402',
-    building: 'Building B • 4th Floor',
-    capacity: 28,
-    facilities: ['Projector', 'Whiteboard', 'AC'],
-    freeNow: true,
-    scheduleToday: [
-      { time: '11:00 – 02:30', label: 'Available', free: true },
-      { time: '02:30 – 04:30', label: 'ENG204 Seminar', free: false },
-    ],
-  },
-  {
-    id: 'fr-2',
-    name: 'Auditorium 2 (مدرج ٢)',
-    building: 'Building A • Ground Floor',
-    capacity: 180,
-    facilities: ['Dual Screens', 'Audio System'],
-    freeNow: false,
-    scheduleToday: [
-      { time: '09:00 – 01:00', label: 'Lectures', free: false },
-      { time: '01:00 – 03:00', label: 'Available', free: true },
-    ],
-  },
-  {
-    id: 'fr-3',
-    name: 'Design & Research Studio C-103',
-    building: 'Building C • 1st Floor',
-    capacity: 24,
-    facilities: ['Smart Board', 'Group Tables'],
-    freeNow: false,
-    scheduleToday: [
-      { time: '09:30 – 01:30', label: 'SE301 Session', free: false },
-      { time: '01:30 – 04:30', label: 'Available', free: true },
-    ],
-  },
-];
+import { useTranslation } from '../../shared/LanguageContext';
+import { Modality, OfficeHourBlock, BookingRequest, FacultyRoom, INITIAL_BLOCKS, INITIAL_ROOMS } from '../components/officeHours/facultyOfficeHoursData';
 
 export const OfficeHoursPage: React.FC = () => {
-  const { language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation('faculty');
 
   const [tab, setTab] = useState<'bookings' | 'rooms' | 'gp'>('bookings');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -202,7 +99,7 @@ export const OfficeHoursPage: React.FC = () => {
       },
     ]);
     setShowAddBlock(false);
-    showToast(isAr ? 'تمت إضافة فترة ساعات مكتبية' : 'Office hour block published');
+    showToast(t('ui.faculty_pages_OfficeHoursPage.office_hour_block_published'));
   };
 
   const toggleBlockActive = (id: string) => {
@@ -213,12 +110,8 @@ export const OfficeHoursPage: React.FC = () => {
     setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
     showToast(
       status === 'Confirmed'
-        ? isAr
-          ? 'تم تأكيد الموعد للطالب'
-          : 'Appointment confirmed'
-        : isAr
-          ? 'تم الاعتذار عن الموعد'
-          : 'Appointment declined'
+        ? t('ui.faculty_pages_OfficeHoursPage.appointment_confirmed')
+        : t('ui.faculty_pages_OfficeHoursPage.appointment_declined')
     );
   };
 
@@ -237,7 +130,7 @@ export const OfficeHoursPage: React.FC = () => {
       ...prev,
     ]);
     showToast(
-      isAr ? `تم حجز ${reserveRoom.name} (${reserveTime})` : `Reserved ${reserveRoom.name} (${reserveTime})`
+      t('ui.faculty_pages_OfficeHoursPage.reserved', { v0: reserveRoom.name, v1: reserveTime })
     );
     setReserveRoom(null);
   };
@@ -246,12 +139,8 @@ export const OfficeHoursPage: React.FC = () => {
     setGpTeams((prev) => prev.map((g) => (g.id === id ? { ...g, status } : g)));
     showToast(
       status === 'Approved'
-        ? isAr
-          ? 'تم اعتماد المرحلة'
-          : 'Milestone approved'
-        : isAr
-          ? 'تم طلب تعديلات من الفريق'
-          : 'Revision requested from team'
+        ? t('ui.faculty_pages_OfficeHoursPage.milestone_approved')
+        : t('ui.faculty_pages_OfficeHoursPage.revision_requested_from_team')
     );
   };
 
@@ -277,12 +166,10 @@ export const OfficeHoursPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? 'الساعات المكتبية والقاعات والإشراف' : 'Office Hours, Rooms & Supervision'}
+              {t('ui.faculty_pages_OfficeHoursPage.office_hours_rooms_supervision')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? 'إدارة جدول الساعات المكتبية (حجز أو مفتوح)، تأكيد مواعيد الطلاب، وحجز القاعات.'
-                : 'Configure appointment or drop-in office hours, manage student requests, and reserve rooms.'}
+              {t('ui.faculty_pages_OfficeHoursPage.configure_appointment_or_drop_in')}
             </p>
           </div>
 
@@ -294,7 +181,7 @@ export const OfficeHoursPage: React.FC = () => {
                 tab === 'bookings' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600'
               }`}
             >
-              {isAr ? 'الساعات المكتبية' : 'Office Hours'}
+              {t('ui.faculty_pages_OfficeHoursPage.office_hours')}
             </button>
             <button
               type="button"
@@ -303,7 +190,7 @@ export const OfficeHoursPage: React.FC = () => {
                 tab === 'rooms' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600'
               }`}
             >
-              {isAr ? 'حجز القاعات' : 'Campus Rooms'}
+              {t('ui.faculty_pages_OfficeHoursPage.campus_rooms')}
             </button>
             <button
               type="button"
@@ -312,7 +199,7 @@ export const OfficeHoursPage: React.FC = () => {
                 tab === 'gp' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600'
               }`}
             >
-              {isAr ? 'مشاريع التخرج' : 'Project Teams'}
+              {t('ui.faculty_pages_OfficeHoursPage.project_teams')}
             </button>
           </div>
         </div>
@@ -323,7 +210,7 @@ export const OfficeHoursPage: React.FC = () => {
             <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'جدول الساعات المكتبية الخاص بي' : 'My Office Hour Blocks'}
+                  {t('ui.faculty_pages_OfficeHoursPage.my_office_hour_blocks')}
                 </h2>
                 <button
                   type="button"
@@ -331,7 +218,7 @@ export const OfficeHoursPage: React.FC = () => {
                   className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{isAr ? 'إضافة فترة' : 'Add Block'}</span>
+                  <span>{t('ui.faculty_pages_OfficeHoursPage.add_block')}</span>
                 </button>
               </div>
 
@@ -363,8 +250,8 @@ export const OfficeHoursPage: React.FC = () => {
                       }}
                       className="h-9 px-2.5 bg-white border border-slate-200 rounded-lg font-semibold"
                     >
-                      <option value="in_person">{isAr ? 'حضوري' : 'In-Person'}</option>
-                      <option value="online">{isAr ? 'أونلاين' : 'Online'}</option>
+                      <option value="in_person">{t('ui.faculty_pages_OfficeHoursPage.in_person')}</option>
+                      <option value="online">{t('ui.faculty_pages_OfficeHoursPage.online')}</option>
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -397,7 +284,7 @@ export const OfficeHoursPage: React.FC = () => {
                     type="submit"
                     className="w-full h-9 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold cursor-pointer"
                   >
-                    {isAr ? 'حفظ الفترة' : 'Save Availability'}
+                    {t('ui.faculty_pages_OfficeHoursPage.save_availability')}
                   </button>
                 </form>
               )}
@@ -418,12 +305,8 @@ export const OfficeHoursPage: React.FC = () => {
                         <span className="text-slate-600">{block.timeRange}</span>
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
                           {block.bookingType === 'drop_in'
-                            ? isAr
-                              ? 'مفتوح'
-                              : 'Drop-in'
-                            : isAr
-                              ? 'حجز ١٥ د'
-                              : '15-min Slots'}
+                            ? t('ui.faculty_pages_OfficeHoursPage.drop_in')
+                            : t('ui.faculty_pages_OfficeHoursPage.15_min_slots')}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
@@ -445,7 +328,7 @@ export const OfficeHoursPage: React.FC = () => {
                           : 'bg-white text-slate-500 border-slate-200'
                       }`}
                     >
-                      {block.active ? (isAr ? 'مفعّل' : 'Active') : isAr ? 'متوقف' : 'Paused'}
+                      {block.active ? (t('ui.faculty_pages_OfficeHoursPage.active')) : t('ui.faculty_pages_OfficeHoursPage.paused')}
                     </button>
                   </div>
                 ))}
@@ -456,11 +339,11 @@ export const OfficeHoursPage: React.FC = () => {
             <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
               <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
-                  {isAr ? 'طلبات ومواعيد الطلاب' : 'Student Appointment Requests'}
+                  {t('ui.faculty_pages_OfficeHoursPage.student_appointment_requests')}
                 </h2>
                 <span className="text-xs font-semibold text-slate-500">
                   {bookings.filter((b) => b.status === 'Pending').length}{' '}
-                  {isAr ? 'بانتظار التأكيد' : 'pending'}
+                  {t('ui.faculty_pages_OfficeHoursPage.pending')}
                 </span>
               </div>
 
@@ -493,12 +376,12 @@ export const OfficeHoursPage: React.FC = () => {
                       {b.status === 'Confirmed' ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          {isAr ? 'مؤكد' : 'Confirmed'}
+                          {t('ui.faculty_pages_OfficeHoursPage.confirmed')}
                         </span>
                       ) : b.status === 'Declined' ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 font-semibold">
                           <XCircle className="w-3.5 h-3.5" />
-                          {isAr ? 'معتذر' : 'Declined'}
+                          {t('ui.faculty_pages_OfficeHoursPage.declined')}
                         </span>
                       ) : (
                         <>
@@ -507,14 +390,14 @@ export const OfficeHoursPage: React.FC = () => {
                             onClick={() => updateBookingStatus(b.id, 'Declined')}
                             className="h-8 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer"
                           >
-                            {isAr ? 'اعتذار' : 'Decline'}
+                            {t('ui.faculty_pages_OfficeHoursPage.decline')}
                           </button>
                           <button
                             type="button"
                             onClick={() => updateBookingStatus(b.id, 'Confirmed')}
                             className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold cursor-pointer"
                           >
-                            {isAr ? 'تأكيد الموعد' : 'Confirm'}
+                            {t('ui.faculty_pages_OfficeHoursPage.confirm')}
                           </button>
                         </>
                       )}
@@ -536,22 +419,20 @@ export const OfficeHoursPage: React.FC = () => {
                   value={roomSearch}
                   onChange={(e) => setRoomSearch(e.target.value)}
                   placeholder={
-                    isAr
-                      ? 'ابحث عن قاعة لحجز محاضرة تعويضية أو سيمينار...'
-                      : 'Search room for makeup session, review, or defense...'
+                    t('ui.faculty_pages_OfficeHoursPage.search_room_for_makeup_session_r')
                   }
                   className="w-full h-9 pl-9 pr-3 rtl:pr-9 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500"
                 />
               </div>
               <span className="text-xs text-slate-500">
-                {isAr ? 'اختر الفترة المتاحة لحجز القاعة' : 'Pick an available window to reserve'}
+                {t('ui.faculty_pages_OfficeHoursPage.pick_an_available_window_to_rese')}
               </span>
             </div>
 
             {reservedList.length > 0 && (
               <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center gap-3 text-xs">
                 <span className="font-bold text-blue-900">
-                  {isAr ? 'حجوزاتك:' : 'Your Reserved Sessions:'}
+                  {t('ui.faculty_pages_OfficeHoursPage.your_reserved_sessions')}
                 </span>
                 {reservedList.map((r, i) => (
                   <span key={i} className="bg-white border border-blue-200 px-2.5 py-1 rounded-lg font-semibold text-blue-800">
@@ -583,7 +464,7 @@ export const OfficeHoursPage: React.FC = () => {
                             : 'bg-rose-50 text-rose-700 border-rose-200'
                         }`}
                       >
-                        {room.freeNow ? (isAr ? 'متاح الآن' : 'Free Now') : isAr ? 'مشغول' : 'Occupied'}
+                        {room.freeNow ? (t('ui.faculty_pages_OfficeHoursPage.free_now')) : t('ui.faculty_pages_OfficeHoursPage.occupied')}
                       </span>
                     </div>
 
@@ -619,7 +500,7 @@ export const OfficeHoursPage: React.FC = () => {
                     onClick={() => openRoomReserve(room)}
                     className="w-full h-9 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                   >
-                    {isAr ? 'حجز فترة زمنية' : 'Reserve Time Slot'}
+                    {t('ui.faculty_pages_OfficeHoursPage.reserve_time_slot')}
                   </button>
                 </div>
               ))}
@@ -641,10 +522,10 @@ export const OfficeHoursPage: React.FC = () => {
                   <div>
                     <p className="font-bold text-sm text-slate-900">{g.title}</p>
                     <p className="text-slate-500 mt-0.5">
-                      {isAr ? 'الفريق:' : 'Team:'} {g.members}
+                      {t('ui.faculty_pages_OfficeHoursPage.team')} {g.members}
                     </p>
                     <p className="text-slate-700 font-medium mt-0.5">
-                      {isAr ? 'المرحلة الحالية:' : 'Milestone:'} {g.milestone}
+                      {t('ui.faculty_pages_OfficeHoursPage.milestone')} {g.milestone}
                     </p>
                   </div>
                 </div>
@@ -653,12 +534,12 @@ export const OfficeHoursPage: React.FC = () => {
                   {g.status === 'Approved' ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {isAr ? 'معتمد' : 'Approved'}
+                      {t('ui.faculty_pages_OfficeHoursPage.approved')}
                     </span>
                   ) : g.status === 'Revision Requested' ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">
                       <Clock className="w-3.5 h-3.5" />
-                      {isAr ? 'مطلوب تعديل' : 'Revision Requested'}
+                      {t('ui.faculty_pages_OfficeHoursPage.revision_requested')}
                     </span>
                   ) : (
                     <>
@@ -667,14 +548,14 @@ export const OfficeHoursPage: React.FC = () => {
                         onClick={() => updateGpStatus(g.id, 'Revision Requested')}
                         className="h-8 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer"
                       >
-                        {isAr ? 'طلب تعديل' : 'Request Revision'}
+                        {t('ui.faculty_pages_OfficeHoursPage.request_revision')}
                       </button>
                       <button
                         type="button"
                         onClick={() => updateGpStatus(g.id, 'Approved')}
                         className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold cursor-pointer"
                       >
-                        {isAr ? 'اعتماد المرحلة' : 'Approve Milestone'}
+                        {t('ui.faculty_pages_OfficeHoursPage.approve_milestone')}
                       </button>
                     </>
                   )}
@@ -699,7 +580,7 @@ export const OfficeHoursPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900">
-                  {isAr ? `حجز ${reserveRoom.name}` : `Reserve ${reserveRoom.name}`}
+                  {t('ui.faculty_pages_OfficeHoursPage.reserve', { v0: reserveRoom.name })}
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   {reserveRoom.building} • {reserveRoom.capacity} seats
@@ -716,7 +597,7 @@ export const OfficeHoursPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'الفترة المتاحة اليوم:' : 'Available Window Today:'}
+                {t('ui.faculty_pages_OfficeHoursPage.available_window_today')}
               </label>
               <select
                 value={reserveTime}
@@ -735,7 +616,7 @@ export const OfficeHoursPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'المقرر / الغرض من الحجز:' : 'Course & Session Purpose:'}
+                {t('ui.faculty_pages_OfficeHoursPage.course_session_purpose')}
               </label>
               <input
                 type="text"
@@ -743,9 +624,7 @@ export const OfficeHoursPage: React.FC = () => {
                 value={reservePurpose}
                 onChange={(e) => setReservePurpose(e.target.value)}
                 placeholder={
-                  isAr
-                    ? 'مثال: محاضرة تعويضية HUM201 أو مناقشة مشروع'
-                    : 'e.g. HUM201 Makeup Seminar or GP Defense'
+                  t('ui.faculty_pages_OfficeHoursPage.e_g_hum201_makeup_seminar_or_gp_')
                 }
                 className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
               />
@@ -755,7 +634,7 @@ export const OfficeHoursPage: React.FC = () => {
               type="submit"
               className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
             >
-              {isAr ? 'تأكيد الحجز' : 'Confirm Reservation'}
+              {t('ui.faculty_pages_OfficeHoursPage.confirm_reservation')}
             </button>
           </form>
         </div>

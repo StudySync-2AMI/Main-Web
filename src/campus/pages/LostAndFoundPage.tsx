@@ -14,22 +14,16 @@ import {
 import { mockLostAndFound } from '../data/campusExtendedData';
 import { LostAndFoundItem } from '../types/campusLife';
 import { currentUser } from '../data/mockData';
-import { useTranslation } from '../context/LanguageContext';
+import { LOST_AND_FOUND_SAMPLE_PHOTOS as SAMPLE_PHOTOS } from '../data/campusExtendedData';
+import { useTranslation } from '../../shared/LanguageContext';
 
 interface EnhancedItem extends LostAndFoundItem {
   custody?: string;
   imageUrl?: string;
 }
 
-const SAMPLE_PHOTOS: Record<string, string> = {
-  'lf-1':
-    'https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=600&q=80',
-  'lf-3':
-    'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
-};
-
 export const LostAndFoundPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const [items, setItems] = useState<EnhancedItem[]>(() =>
@@ -98,16 +92,14 @@ export const LostAndFoundPage: React.FC = () => {
     setLocation('');
     setDescription('');
     setPhotoPreview(undefined);
-    showToast(isAr ? 'تم نشر البلاغ بنجاح' : 'Item posted to Lost & Found');
+    showToast(t('ui.campus_pages_LostAndFoundPage.item_posted_to_lost_found'));
   };
 
   const handleSendClaim = (e: React.FormEvent) => {
     e.preventDefault();
     if (!claimItem || !claimMessage.trim()) return;
     showToast(
-      isAr
-        ? `تم إرسال رسالتك إلى ${claimItem.contactUser.name}`
-        : `Verification message sent to ${claimItem.contactUser.name}`
+      t('ui.campus_pages_LostAndFoundPage.verification_message_sent_to', { v0: claimItem.contactUser.name })
     );
     setClaimMessage('');
     setClaimItem(null);
@@ -115,7 +107,7 @@ export const LostAndFoundPage: React.FC = () => {
 
   const markResolved = (id: string) => {
     setItems((prev) => prev.map((it) => (it.id === id ? { ...it, status: 'resolved' } : it)));
-    showToast(isAr ? 'تم تحديث الحالة إلى: تم الاستلام' : 'Marked as returned / resolved');
+    showToast(t('ui.campus_pages_LostAndFoundPage.marked_as_returned_resolved'));
   };
 
   const filtered = useMemo(() => {
@@ -155,12 +147,10 @@ export const LostAndFoundPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? 'المفقودات والأمانات الجامعية' : 'Campus Lost & Found'}
+              {t('ui.campus_pages_LostAndFoundPage.campus_lost_found')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? `${counts.found} معثور عليه • ${counts.lost} مفقود • ${counts.resolved} تم تسليمه`
-                : `${counts.found} found • ${counts.lost} lost • ${counts.resolved} returned`}
+              {t('ui.campus_pages_LostAndFoundPage.found_lost_returned', { v0: counts.found, v1: counts.lost, v2: counts.resolved })}
             </p>
           </div>
 
@@ -170,7 +160,7 @@ export const LostAndFoundPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? 'إبلاغ عن غرض' : 'Report Lost / Found'}</span>
+            <span>{t('ui.campus_pages_LostAndFoundPage.report_lost_found')}</span>
           </button>
         </div>
 
@@ -183,9 +173,7 @@ export const LostAndFoundPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
-                isAr
-                  ? 'ابحث عن كارنيه، آلة حاسبة، شاحن، قاعة...'
-                  : 'Search ID card, calculator, charger, hall...'
+                t('ui.campus_pages_LostAndFoundPage.search_id_card_calculator_charge')
               }
               className="w-full h-9 pl-9 pr-3 rtl:pr-9 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500"
             />
@@ -194,10 +182,10 @@ export const LostAndFoundPage: React.FC = () => {
           <div className="flex items-center gap-1.5 flex-wrap text-xs">
             {(
               [
-                { id: 'ALL', label: isAr ? 'الكل' : 'All' },
-                { id: 'found', label: isAr ? 'معثور عليه' : 'Found' },
-                { id: 'lost', label: isAr ? 'مفقود' : 'Lost' },
-                { id: 'resolved', label: isAr ? 'تم التسليم' : 'Returned' },
+                { id: 'ALL', label: t('ui.campus_pages_LostAndFoundPage.all') },
+                { id: 'found', label: t('ui.campus_pages_LostAndFoundPage.found') },
+                { id: 'lost', label: t('ui.campus_pages_LostAndFoundPage.lost') },
+                { id: 'resolved', label: t('ui.campus_pages_LostAndFoundPage.returned') },
               ] as const
             ).map((pill) => (
               <button
@@ -219,7 +207,7 @@ export const LostAndFoundPage: React.FC = () => {
         {/* Items Grid */}
         {filtered.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-xs text-slate-500">
-            {isAr ? 'لا توجد عناصر مطابقة للبحث.' : 'No matching items found.'}
+            {t('ui.campus_pages_LostAndFoundPage.no_matching_items_found')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -246,16 +234,10 @@ export const LostAndFoundPage: React.FC = () => {
                         }`}
                       >
                         {isResolved
-                          ? isAr
-                            ? 'تم التسليم'
-                            : 'Returned'
+                          ? t('ui.campus_pages_LostAndFoundPage.returned')
                           : isFound
-                            ? isAr
-                              ? 'معثور عليه'
-                              : 'Found'
-                            : isAr
-                              ? 'مفقود'
-                              : 'Lost'}
+                            ? t('ui.campus_pages_LostAndFoundPage.found')
+                            : t('ui.campus_pages_LostAndFoundPage.lost')}
                       </span>
 
                       <span className="text-[11px] text-slate-400 font-mono">{item.date}</span>
@@ -277,7 +259,7 @@ export const LostAndFoundPage: React.FC = () => {
                       <div className="w-full h-40 rounded-xl border border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center gap-1.5 text-slate-400">
                         <ImageOff className="w-5 h-5" />
                         <span className="text-[11px] font-medium">
-                          {isAr ? 'لا توجد صورة مرفقة' : 'No picture provided'}
+                          {t('ui.campus_pages_LostAndFoundPage.no_picture_provided')}
                         </span>
                       </div>
                     )}
@@ -322,7 +304,7 @@ export const LostAndFoundPage: React.FC = () => {
                             onClick={() => markResolved(item.id)}
                             className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] cursor-pointer"
                           >
-                            {isAr ? 'تم الاستلام' : 'Mark Returned'}
+                            {t('ui.campus_pages_LostAndFoundPage.mark_returned')}
                           </button>
                         )}
                         <button
@@ -333,12 +315,8 @@ export const LostAndFoundPage: React.FC = () => {
                           <MessageSquare className="w-3 h-3" />
                           <span>
                             {isFound
-                              ? isAr
-                                ? 'استلام / تواصل'
-                                : 'Claim'
-                              : isAr
-                                ? 'تواصل'
-                                : 'I Found It'}
+                              ? t('ui.campus_pages_LostAndFoundPage.claim')
+                              : t('ui.campus_pages_LostAndFoundPage.i_found_it')}
                           </span>
                         </button>
                       </div>
@@ -366,12 +344,8 @@ export const LostAndFoundPage: React.FC = () => {
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900">
                   {claimItem.type === 'found'
-                    ? isAr
-                      ? 'طلب استلام غرض'
-                      : 'Verify & Claim Item'
-                    : isAr
-                      ? 'إبلاغ صاحب الغرض'
-                      : 'Message Owner'}
+                    ? t('ui.campus_pages_LostAndFoundPage.verify_claim_item')
+                    : t('ui.campus_pages_LostAndFoundPage.message_owner')}
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">{claimItem.title}</p>
               </div>
@@ -394,12 +368,8 @@ export const LostAndFoundPage: React.FC = () => {
             <div>
               <label className="block font-bold text-slate-700 mb-1">
                 {claimItem.type === 'found'
-                  ? isAr
-                    ? 'اكتب علامة مميزة لإثبات الملكية:'
-                    : 'Describe a distinguishing detail to verify ownership:'
-                  : isAr
-                    ? 'أين يمكنهم استلام الغرض منك؟'
-                    : 'Let them know where/when they can pick it up:'}
+                  ? t('ui.campus_pages_LostAndFoundPage.describe_a_distinguishing_detail')
+                  : t('ui.campus_pages_LostAndFoundPage.let_them_know_where_when_they_ca')}
               </label>
               <textarea
                 rows={3}
@@ -419,7 +389,7 @@ export const LostAndFoundPage: React.FC = () => {
               type="submit"
               className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
             >
-              {isAr ? `إرسال إلى ${claimItem.contactUser.name}` : `Send to ${claimItem.contactUser.name}`}
+              {t('ui.campus_pages_LostAndFoundPage.send_to', { v0: claimItem.contactUser.name })}
             </button>
           </form>
         </div>
@@ -438,7 +408,7 @@ export const LostAndFoundPage: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-extrabold text-slate-900">
-                {isAr ? 'إبلاغ عن مفقود / معثور عليه' : 'Report Lost or Found Item'}
+                {t('ui.campus_pages_LostAndFoundPage.report_lost_or_found_item')}
               </h3>
               <button
                 type="button"
@@ -459,7 +429,7 @@ export const LostAndFoundPage: React.FC = () => {
                     : 'bg-slate-50 text-slate-600 border-slate-200'
                 }`}
               >
-                {isAr ? 'عثرت على غرض' : 'Found an Item'}
+                {t('ui.campus_pages_LostAndFoundPage.found_an_item')}
               </button>
               <button
                 type="button"
@@ -470,14 +440,14 @@ export const LostAndFoundPage: React.FC = () => {
                     : 'bg-slate-50 text-slate-600 border-slate-200'
                 }`}
               >
-                {isAr ? 'فقدت غرضاً' : 'Lost an Item'}
+                {t('ui.campus_pages_LostAndFoundPage.lost_an_item')}
               </button>
             </div>
 
             {type === 'found' && (
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'مكان الأمانة' : 'Item Custody'}
+                  {t('ui.campus_pages_LostAndFoundPage.item_custody')}
                 </label>
                 <select
                   value={custody}
@@ -493,7 +463,7 @@ export const LostAndFoundPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'اسم الغرض' : 'Item Name'}
+                {t('ui.campus_pages_LostAndFoundPage.item_name')}
               </label>
               <input
                 type="text"
@@ -507,7 +477,7 @@ export const LostAndFoundPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'المكان المحدد' : 'Location Found / Lost'}
+                {t('ui.campus_pages_LostAndFoundPage.location_found_lost')}
               </label>
               <input
                 type="text"
@@ -521,7 +491,7 @@ export const LostAndFoundPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'الوصف' : 'Description'}
+                {t('ui.campus_pages_LostAndFoundPage.description')}
               </label>
               <textarea
                 rows={2}
@@ -549,7 +519,7 @@ export const LostAndFoundPage: React.FC = () => {
                 <input type="file" accept="image/*" onChange={handlePhotoChange} className="sr-only" />
                 <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
                   <Upload className="w-3.5 h-3.5 text-blue-600" />
-                  {isAr ? 'إرفاق صورة (اختياري)' : 'Attach photo (optional)'}
+                  {t('ui.campus_pages_LostAndFoundPage.attach_photo_optional')}
                 </span>
               </label>
             )}
@@ -558,7 +528,7 @@ export const LostAndFoundPage: React.FC = () => {
               type="submit"
               className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
             >
-              {isAr ? 'نشر البلاغ' : 'Publish Report'}
+              {t('ui.campus_pages_LostAndFoundPage.publish_report')}
             </button>
           </form>
         </div>

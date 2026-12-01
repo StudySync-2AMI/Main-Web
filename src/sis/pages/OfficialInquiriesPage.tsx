@@ -12,110 +12,15 @@ import {
   X,
   Lock,
 } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext';
-
-type InquiryCategory = 'paperwork' | 'registration' | 'tuition' | 'exams';
-
-interface OfficialInquiry {
-  id: string;
-  category: InquiryCategory;
-  title: string;
-  titleAr: string;
-  question: string;
-  questionAr: string;
-  askedBy: string;
-  askedAt: string;
-  status: 'answered' | 'pending';
-  officialReply?: string;
-  officialReplyAr?: string;
-  repliedBy?: string;
-  repliedByAr?: string;
-  officialRole?: string;
-  repliedAt?: string;
-}
-
-const INITIAL_INQUIRIES: OfficialInquiry[] = [
-  {
-    id: 'inq-1',
-    category: 'paperwork',
-    title: 'Stamping Enrollment Certificate for Passport / Embassy',
-    titleAr: 'ختم قيد الطالب الموجه للسفارة أو الجوازات',
-    question:
-      'After requesting an Arabic/English Enrollment Certificate from Document Requests, do I need to bring a physical stamp or is the QR code stamped at Student Affairs Room 102?',
-    questionAr:
-      'بعد طلب شهادة القيد من البوابة، هل أحتاج لختم النسر ورقياً أم يكفي رمز التحقق أم أتوجه لغرفة شؤون الطلاب ١٠٢؟',
-    askedBy: 'Kareem Tarek (Level 3)',
-    askedAt: '2 hours ago',
-    status: 'answered',
-    officialReply:
-      'For embassies and external government entities, collect the printed copy from Student Affairs Window 3 (Ground Floor, Bldg A) within 24 hours of payment to receive the official university seal.',
-    officialReplyAr:
-      'للسفارات والجهات الخارجية، يرجى استلام النسخة الورقية من شباك ٣ بشؤون الطلاب (الدور الأرضي، مبنى أ) خلال ٢٤ ساعة من السداد للحصول على ختم شعار الجمهورية.',
-    repliedBy: 'Mr. Hossam El-Din',
-    repliedByAr: 'أ. حسام الدين — مدير شؤون الطلاب',
-    officialRole: 'Student Affairs Office',
-    repliedAt: '1 hour ago',
-  },
-  {
-    id: 'inq-2',
-    category: 'exams',
-    title: 'Medical Excuse Submission Window for Missed Midterm',
-    titleAr: 'مهلة تقديم العذر الطبي للامتحان النصفي',
-    question:
-      'If a student is hospitalized on the day of a midterm, what is the maximum deadline to submit the stamped hospital report?',
-    questionAr:
-      'في حال دخول المستشفى يوم امتحان الميدتيرم، ما هي أقصى مهلة لتقديم التقرير الطبي المعتمد؟',
-    askedBy: 'Salma Mahmoud (Level 2)',
-    askedAt: 'Yesterday',
-    status: 'answered',
-    officialReply:
-      'Per Faculty Bylaws Art. 14, stamped medical reports from a university or government hospital must be uploaded to SIS Requests AND handed to Student Affairs within 72 hours of the exam date.',
-    officialReplyAr:
-      'طبقاً للائحة الكلية مادة ١٤، يجب رفع التقرير الطبي المعتمد من مستشفى جامعي أو حكومي على البوابة وتسليمه لشؤون الطلاب خلال ٧٢ ساعة من موعد الامتحان.',
-    repliedBy: 'Prof. Dr. Ahmed Mansour',
-    repliedByAr: 'أ.د. أحمد منصور — وكيل الكلية لشؤون التعليم',
-    officialRole: 'Vice Dean / Academic Office',
-    repliedAt: 'Yesterday',
-  },
-  {
-    id: 'inq-3',
-    category: 'tuition',
-    title: 'Fawry Reference Expired Before Tuition Payment',
-    titleAr: 'انتهاء صلاحية كود فوري قبل سداد المصروفات',
-    question:
-      'My Fawry reference number expired after 48 hours. Will generating a new code apply late fees automatically?',
-    questionAr:
-      'انتهت صلاحية كود الدفع عبر فوري بعد ٤٨ ساعة. هل إصدار كود جديد يضيف غرامة تأخير تلقائياً؟',
-    askedBy: 'Omar Sherif (Level 3)',
-    askedAt: '2 days ago',
-    status: 'answered',
-    officialReply:
-      'No late fee is applied as long as payment is completed before the semester registration close date (Dec 10). Simply click "Generate New Fawry Code" under Tuition & Billing.',
-    officialReplyAr:
-      'لا تُحتسب أي غرامة طالما تم السداد قبل إغلاق فترة التسجيل (١٠ ديسمبر). يمكنك إعادة إصدار كود فوري جديد من صفحة المصروفات.',
-    repliedBy: 'Mrs. Maha Ibrahim',
-    repliedByAr: 'أ. مها إبراهيم — الإدارة المالية',
-    officialRole: 'Finance & Billing Office',
-    repliedAt: '2 days ago',
-  },
-  {
-    id: 'inq-4',
-    category: 'registration',
-    title: 'Overload Petition (21 Credit Hours) for Graduation Semester',
-    titleAr: 'التماس زيادة العبء الدراسي إلى ٢١ ساعة لخريجي الفصل القادم',
-    question:
-      'My GPA is 3.68 and I need 21 credits in Spring 2027 to graduate on time. Who signs the overload form?',
-    questionAr:
-      'معدلي التراكمي ٣.٦٨ وأحتاج تسجيل ٢١ ساعة في فصل الربيع للتخرج في الموعد. ما هي خطوات اعتماد الالتماس؟',
-    askedBy: 'Kareem Tarek (Level 3)',
-    askedAt: '30 mins ago',
-    status: 'pending',
-  },
-];
+import { useTranslation } from '../../shared/LanguageContext';
+import {
+  SisInquiryCategory as InquiryCategory,
+  SisOfficialInquiry as OfficialInquiry,
+  INITIAL_SIS_OFFICIAL_INQUIRIES as INITIAL_INQUIRIES,
+} from '../data/academicExtendedData';
 
 export const OfficialInquiriesPage: React.FC = () => {
-  const { language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation('sis');
 
   const [inquiries, setInquiries] = useState<OfficialInquiry[]>(INITIAL_INQUIRIES);
   const [categoryFilter, setCategoryFilter] = useState<'all' | InquiryCategory>('all');
@@ -128,29 +33,25 @@ export const OfficialInquiriesPage: React.FC = () => {
 
   const categoryMeta: Record<
     InquiryCategory,
-    { label: string; labelAr: string; icon: React.ComponentType<{ className?: string }>; badge: string }
+    { label: string; icon: React.ComponentType<{ className?: string }>; badge: string }
   > = {
     paperwork: {
-      label: 'Paperwork & Certificates',
-      labelAr: 'الأوراق والشهادات',
+      label: t('ui.sis_pages_OfficialInquiriesPage.cat_paperwork'),
       icon: FileText,
       badge: 'bg-blue-50 text-blue-700 border-blue-200',
     },
     registration: {
-      label: 'Registration & Bylaws',
-      labelAr: 'التسجيل واللوائح',
+      label: t('ui.sis_pages_OfficialInquiriesPage.cat_registration'),
       icon: BookOpen,
       badge: 'bg-violet-50 text-violet-700 border-violet-200',
     },
     tuition: {
-      label: 'Tuition & Fawry',
-      labelAr: 'المصروفات وفوري',
+      label: t('ui.sis_pages_OfficialInquiriesPage.cat_tuition'),
       icon: CreditCard,
       badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
     exams: {
-      label: 'Exams & Excuses',
-      labelAr: 'الامتحانات والأعذار',
+      label: t('ui.sis_pages_OfficialInquiriesPage.cat_exams'),
       icon: GraduationCap,
       badge: 'bg-amber-50 text-amber-800 border-amber-200',
     },
@@ -161,13 +62,15 @@ export const OfficialInquiriesPage: React.FC = () => {
       if (categoryFilter !== 'all' && inq.category !== categoryFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const hay =
-          `${inq.title} ${inq.titleAr} ${inq.question} ${inq.officialReply || ''}`.toLowerCase();
+        const titleText = inq.titleKey ? t(inq.titleKey) : inq.title;
+        const questionText = inq.questionKey ? t(inq.questionKey) : inq.question;
+        const replyText = inq.officialReplyKey ? t(inq.officialReplyKey) : inq.officialReply || '';
+        const hay = `${titleText} ${questionText} ${replyText}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [inquiries, categoryFilter, searchQuery]);
+  }, [inquiries, categoryFilter, searchQuery, t]);
 
   const handleSubmitInquiry = (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,9 +80,7 @@ export const OfficialInquiriesPage: React.FC = () => {
         id: 'inq-' + Date.now(),
         category: newCategory,
         title: newTitle.trim(),
-        titleAr: newTitle.trim(),
         question: newQuestion.trim(),
-        questionAr: newQuestion.trim(),
         askedBy: 'Kareem Tarek (Level 3)',
         askedAt: 'Just now',
         status: 'pending',
@@ -199,17 +100,15 @@ export const OfficialInquiriesPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                {isAr ? 'الاستفسارات الرسمية وشؤون الطلاب' : 'Official Inquiries & Paperwork Q&A'}
+                {t('ui.sis_pages_OfficialInquiriesPage.official_inquiries_paperwork_q_a')}
               </h1>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                {isAr ? 'ردود رسمية فقط' : 'Officials-Only Replies'}
+                {t('ui.sis_pages_OfficialInquiriesPage.officials_only_replies')}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? 'اسأل عن الأوراق الرسمية، التسجيل، المصروفات، أو الأعذار — ويجيبك موظفو شؤون الطلاب واللوائح فقط.'
-                : 'Ask about paperwork, registration bylaws, tuition, or excuses. Only verified university officials can reply.'}
+              {t('ui.sis_pages_OfficialInquiriesPage.ask_about_paperwork_registration')}
             </p>
           </div>
 
@@ -219,7 +118,7 @@ export const OfficialInquiriesPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? 'إرسال استفسار رسمي' : 'Ask Official Question'}</span>
+            <span>{t('ui.sis_pages_OfficialInquiriesPage.ask_official_question')}</span>
           </button>
         </div>
 
@@ -232,9 +131,7 @@ export const OfficialInquiriesPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
-                isAr
-                  ? 'ابحث في الأسئلة المجابة (شهادة قيد، فوري، عذر طبي، ساعات معتمدة)...'
-                  : 'Search answered official questions (certificates, Fawry, medical excuse, overload)...'
+                t('ui.sis_pages_OfficialInquiriesPage.search_answered_official_questio')
               }
               className="w-full h-9 pl-9 pr-3 rtl:pr-9 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500"
             />
@@ -250,7 +147,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {isAr ? 'الكل' : 'All Topics'}
+              {t('ui.sis_pages_OfficialInquiriesPage.all_topics')}
             </button>
             {(Object.keys(categoryMeta) as InquiryCategory[]).map((cat) => {
               const meta = categoryMeta[cat];
@@ -265,7 +162,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {isAr ? meta.labelAr : meta.label}
+                  {meta.label}
                 </button>
               );
             })}
@@ -288,7 +185,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                       className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${meta.badge}`}
                     >
                       <Icon className="w-3 h-3" />
-                      {isAr ? meta.labelAr : meta.label}
+                      {meta.label}
                     </span>
                     <span className="text-xs text-slate-400">
                       {inq.askedBy} • {inq.askedAt}
@@ -298,22 +195,22 @@ export const OfficialInquiriesPage: React.FC = () => {
                   {inq.status === 'answered' ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {isAr ? 'رد رسمي معتمد' : 'Official Answer'}
+                      {t('ui.sis_pages_OfficialInquiriesPage.official_answer')}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                       <Clock className="w-3.5 h-3.5" />
-                      {isAr ? 'بانتظار رد الموظف المختص' : 'Awaiting Official Reply'}
+                      {t('ui.sis_pages_OfficialInquiriesPage.awaiting_official_reply')}
                     </span>
                   )}
                 </div>
 
                 <div>
                   <h3 className="text-sm sm:text-[15px] font-bold text-slate-900">
-                    {isAr ? inq.titleAr : inq.title}
+                    {inq.titleKey ? t(inq.titleKey) : inq.title}
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    {isAr ? inq.questionAr : inq.question}
+                    {inq.questionKey ? t(inq.questionKey) : inq.question}
                   </p>
                 </div>
 
@@ -322,7 +219,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                       <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
                         <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        <span>{isAr ? inq.repliedByAr : inq.repliedBy}</span>
+                        <span>{inq.repliedByKey ? t(inq.repliedByKey) : inq.repliedBy}</span>
                         <span className="text-[10px] font-semibold bg-white border border-emerald-200 px-2 py-0.5 rounded-full text-emerald-700">
                           {inq.officialRole}
                         </span>
@@ -330,16 +227,14 @@ export const OfficialInquiriesPage: React.FC = () => {
                       <span className="text-[11px] text-emerald-700/80">{inq.repliedAt}</span>
                     </div>
                     <p className="text-xs text-slate-800 leading-relaxed">
-                      {isAr ? inq.officialReplyAr : inq.officialReply}
+                      {inq.officialReplyKey ? t(inq.officialReplyKey) : inq.officialReply}
                     </p>
                   </div>
                 ) : (
                   <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 inline-flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-slate-400" />
                     <span>
-                      {isAr
-                        ? 'الردود متاحة فقط لموظفي شؤون الطلاب وأعضاء هيئة التدريس.'
-                        : 'Replies are restricted to verified Student Affairs & Faculty officials.'}
+                      {t('ui.sis_pages_OfficialInquiriesPage.replies_are_restricted_to_verifi')}
                     </span>
                   </div>
                 )}
@@ -362,7 +257,7 @@ export const OfficialInquiriesPage: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-extrabold text-slate-900">
-                {isAr ? 'استفسار رسمي جديد' : 'Submit Official Inquiry'}
+                {t('ui.sis_pages_OfficialInquiriesPage.submit_official_inquiry')}
               </h3>
               <button
                 type="button"
@@ -375,7 +270,7 @@ export const OfficialInquiriesPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'الجهة / التصنيف:' : 'Department / Category:'}
+                {t('ui.sis_pages_OfficialInquiriesPage.department_category')}
               </label>
               <select
                 value={newCategory}
@@ -383,19 +278,19 @@ export const OfficialInquiriesPage: React.FC = () => {
                 className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
               >
                 <option value="paperwork">
-                  {isAr ? 'الأوراق والشهادات (شؤون الطلاب)' : 'Paperwork & Certificates'}
+                  {t('ui.sis_pages_OfficialInquiriesPage.paperwork_certificates')}
                 </option>
                 <option value="registration">
-                  {isAr ? 'التسجيل واللوائح' : 'Registration & Bylaws'}
+                  {t('ui.sis_pages_OfficialInquiriesPage.registration_bylaws')}
                 </option>
-                <option value="tuition">{isAr ? 'المصروفات وفوري' : 'Tuition & Fawry'}</option>
-                <option value="exams">{isAr ? 'الامتحانات والأعذار' : 'Exams & Excuses'}</option>
+                <option value="tuition">{t('ui.sis_pages_OfficialInquiriesPage.tuition_fawry')}</option>
+                <option value="exams">{t('ui.sis_pages_OfficialInquiriesPage.exams_excuses')}</option>
               </select>
             </div>
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'عنوان الاستفسار:' : 'Subject:'}
+                {t('ui.sis_pages_OfficialInquiriesPage.subject')}
               </label>
               <input
                 type="text"
@@ -403,7 +298,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder={
-                  isAr ? 'مثال: خطوات استخراج بيان درجات موثق' : 'e.g. Steps for authenticated transcript'
+                  t('ui.sis_pages_OfficialInquiriesPage.e_g_steps_for_authenticated_tran')
                 }
                 className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
               />
@@ -411,7 +306,7 @@ export const OfficialInquiriesPage: React.FC = () => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">
-                {isAr ? 'تفاصيل السؤال:' : 'Details:'}
+                {t('ui.sis_pages_OfficialInquiriesPage.details')}
               </label>
               <textarea
                 rows={4}
@@ -419,9 +314,7 @@ export const OfficialInquiriesPage: React.FC = () => {
                 value={newQuestion}
                 onChange={(e) => setNewQuestion(e.target.value)}
                 placeholder={
-                  isAr
-                    ? 'اكتب استفسارك بوضوح ليقوم الموظف المختص بالرد...'
-                    : 'Describe your paperwork or regulation question clearly...'
+                  t('ui.sis_pages_OfficialInquiriesPage.describe_your_paperwork_or_regul')
                 }
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 resize-none"
               />
@@ -431,7 +324,7 @@ export const OfficialInquiriesPage: React.FC = () => {
               type="submit"
               className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
             >
-              {isAr ? 'إرسال لشؤون الطلاب' : 'Send to University Officials'}
+              {t('ui.sis_pages_OfficialInquiriesPage.send_to_university_officials')}
             </button>
           </form>
         </div>

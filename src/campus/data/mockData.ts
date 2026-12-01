@@ -273,6 +273,19 @@ export const initialChannels: Channel[] = [
     threadsEnabled: true,
     members: ['usr-student-01', 'usr-st-02', 'usr-st-03'],
   },
+  {
+    id: 'ch-team-se301-4',
+    name: 'SE301 Team #4',
+    nameAr: 'فريق SE301 #4',
+    category: 'teams',
+    type: 'team',
+    courseCode: 'SE301',
+    description: 'Private workspace for SE301 Sprint #2 deliverables and coordination.',
+    memberCount: 3,
+    isPrivate: true,
+    threadsEnabled: true,
+    members: ['usr-student-01', 'usr-st-02', 'usr-st-03'],
+  },
 ];
 
 export const initialMessages: Record<string, Message[]> = {
@@ -425,6 +438,92 @@ export const initialMessages: Record<string, Message[]> = {
       content: 'Draft schedule has been submitted to the Vice Dean. It should be published on the SIS portal by Thursday noon.',
       timestamp: 'Yesterday at 4:30 PM',
       reactions: [{ emoji: '🙌', count: 34, users: ['usr-student-01'] }],
+    },
+  ],
+  'ch-team-se301-4': [
+    {
+      id: 'tm-sys-1',
+      channelId: 'ch-team-se301-4',
+      sender: sampleUsers.student_omar,
+      content: '',
+      timestamp: 'Yesterday at 4:00 PM',
+      custom: {
+        type: 'system_event',
+        text: 'Omar Sherif joined SE301 Team #4',
+        textAr: 'انضم عمر شريف إلى فريق SE301 #4',
+      },
+    },
+    {
+      id: 'tm1',
+      channelId: 'ch-team-se301-4',
+      sender: sampleUsers.student_omar,
+      content: 'I pushed the stakeholder workflow diagrams to Figma. Here is the deliverable card so we stay on track:',
+      timestamp: 'Today at 01:15 PM',
+      custom: {
+        type: 'assignment_ref',
+        courseCode: 'SE301',
+        title: 'Sprint #2: Stakeholder Workflows & Architecture',
+        dueDate: 'Tomorrow, 11:59 PM',
+        statusLabel: 'In Progress',
+      },
+    },
+    {
+      id: 'tm2',
+      channelId: 'ch-team-se301-4',
+      sender: currentUser,
+      content: 'Let’s do a quick review call tonight before submitting.',
+      timestamp: 'Today at 01:28 PM',
+      custom: {
+        type: 'session_rsvp',
+        title: 'Sprint #2 Final Review Call',
+        dateTime: 'Today · 8:00 PM',
+        location: 'Discord Voice / Room B-12',
+        goingNames: ['Omar Sherif', 'Salma Hassan'],
+      },
+    },
+    {
+      id: 'tm-vote-1',
+      channelId: 'ch-team-se301-4',
+      sender: sampleUsers.student_omar,
+      content: 'We need everyone to lock in who presents what on Sunday:',
+      timestamp: 'Today at 02:10 PM',
+      custom: {
+        type: 'binding_vote',
+        question: 'Who is presenting the Live Demo vs Slide Deck on Sunday?',
+        deadline: '10:00 PM',
+        requiredVoters: [
+          { id: 'usr-student-01', name: 'Kareem' },
+          { id: 'usr-st-02', name: 'Omar' },
+          { id: 'usr-st-03', name: 'Salma' },
+        ],
+        options: [
+          {
+            id: 'bv1',
+            text: 'Kareem: Live Demo · Omar & Salma: Slides',
+            voterIds: ['usr-st-02', 'usr-st-03'],
+          },
+          {
+            id: 'bv2',
+            text: 'Omar: Live Demo · Kareem & Salma: Slides',
+            voterIds: [],
+          },
+        ],
+      },
+    },
+    {
+      id: 'tm-poll-1',
+      channelId: 'ch-team-se301-4',
+      sender: sampleUsers.student_nour,
+      content: 'Also quick friendly poll after our Sunday demo:',
+      timestamp: 'Today at 02:20 PM',
+      poll: {
+        id: 'poll-team-1',
+        question: 'Where should we grab coffee after the demo?',
+        options: [
+          { id: 'pt1', text: 'Campus Courtyard', votes: ['usr-st-02'] },
+          { id: 'pt2', text: 'Cilantro across the street', votes: ['usr-st-03'] },
+        ],
+      },
     },
   ],
 };

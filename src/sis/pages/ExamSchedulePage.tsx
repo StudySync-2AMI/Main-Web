@@ -1,7 +1,7 @@
 import React from 'react';
 import { mockFinalExamSchedule } from '../data/academicExtendedData';
 import { mockStudentProfile } from '../data/sisData';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Calendar, 
   MapPin, 
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const ExamSchedulePage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('sis');
   const isAr = language === 'ar';
   const exams = mockFinalExamSchedule;
 
@@ -24,15 +24,13 @@ export const ExamSchedulePage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {isAr ? 'الجدول الرسمي للامتحانات النهائية' : 'Official Examination Schedule'}
+            {t('ui.sis_pages_ExamSchedulePage.official_examination_schedule')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'جدول الامتحانات وأماكن اللجان وأرقام الجلوس' : 'Exam Schedule & Seating Allocation'}
+            {t('ui.sis_pages_ExamSchedulePage.exam_schedule_seating_allocation')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'امتحانات الفصل الدراسي الأول - دور يناير 2027 المعتمدة من مجلس الكلية وشؤون التعليم والطلاب.'
-              : 'Fall Semester Final Examinations - January 2027 officially approved by Faculty Board.'}
+            {t('ui.sis_pages_ExamSchedulePage.fall_semester_final_examinations')}
           </p>
         </div>
 
@@ -40,7 +38,7 @@ export const ExamSchedulePage: React.FC = () => {
           <div className="text-center px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl">
             <span className="block text-xl font-black font-mono text-blue-800">{mockStudentProfile.seatNumber}</span>
             <span className="text-[10px] text-blue-800 font-bold uppercase tracking-wider">
-              {isAr ? 'رقم جلوسك' : 'Your Seat No.'}
+              {t('ui.sis_pages_ExamSchedulePage.your_seat_no')}
             </span>
           </div>
 
@@ -49,7 +47,7 @@ export const ExamSchedulePage: React.FC = () => {
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            <span>{isAr ? 'طباعة استمارة الجلوس' : 'Print Exam Slip'}</span>
+            <span>{t('ui.sis_pages_ExamSchedulePage.print_exam_slip')}</span>
           </button>
         </div>
       </div>
@@ -59,12 +57,10 @@ export const ExamSchedulePage: React.FC = () => {
         <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <span className="font-bold block">
-            {isAr ? 'تعليمات وقواعد الامتحانات الرسمية (مشددة):' : 'Official Examination Code of Conduct:'}
+            {t('ui.sis_pages_ExamSchedulePage.official_examination_code_of_con')}
           </span>
           <p className="text-[11px] text-rose-800 leading-relaxed">
-            {isAr
-              ? '• يُمنع منعاً باتاً اصطحاب الهواتف المحمولة أو الساعات الذكية داخل قاعة الامتحان حتى لو كانت مغلقة (يُعتبر شروعاً في الغش). • لن يُسمح بدخول الامتحان بدون إبراز كارنيه الكلية الرقمي المعتمد أو بطاقة الرقم القومي. • الحضور قبل الموعد بـ 15 دقيقة على الأقل.'
-              : '• Mobile phones and smart watches are strictly prohibited inside exam halls. • No entry without official University ID Card or National ID. • Arrive at least 15 minutes before exam start.'}
+            {t('ui.sis_pages_ExamSchedulePage.mobile_phones_and_smart_watches_')}
           </p>
         </div>
       </div>
@@ -82,7 +78,7 @@ export const ExamSchedulePage: React.FC = () => {
                   {exam.courseCode}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">
-                  {isAr ? 'أستاذ المقرر:' : 'Instructor:'} {exam.invigilatorDoctor}
+                  {t('ui.sis_pages_ExamSchedulePage.instructor')} {exam.invigilatorDoctor}
                 </span>
               </div>
 
@@ -108,7 +104,7 @@ export const ExamSchedulePage: React.FC = () => {
               </div>
               <p className="text-[11px] text-slate-500">{exam.floor}</p>
               <div className="pt-1 border-t border-slate-200 flex items-center justify-between text-[11px]">
-                <span className="text-slate-500">{isAr ? 'مكان الجلوس:' : 'Row / Seat:'}</span>
+                <span className="text-slate-500">{t('ui.sis_pages_ExamSchedulePage.row_seat')}</span>
                 <span className="font-bold text-blue-800">{exam.row}</span>
               </div>
             </div>

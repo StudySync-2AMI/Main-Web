@@ -1,19 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { initialChannels, initialMessages, allUsersList, currentUser } from '../data/mockData';
 import { mockDirectMessages } from '../data/campusExtendedData';
-import { Channel, Message, User, Poll, ThreadReply } from '../types/chat';
+import { Channel, Message, User, Poll, ThreadReply, CustomMessagePayload } from '../types/chat';
 import { DirectMessage } from '../types/campusLife';
 import { ChannelList } from '../components/chat/ChannelList';
 import { ChatArea } from '../components/chat/ChatArea';
 import { DirectMessageChatArea } from '../components/chat/DirectMessageChatArea';
+import { CustomMessageAction } from '../components/chat/CustomMessageCard';
 import { CreateChannelModal } from '../components/chat/CreateChannelModal';
 import { ReplyingTo } from '../components/chat/MessageInput';
 import { Menu } from 'lucide-react';
 
 export const ChatPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const otherUsers = allUsersList.filter((u) => u.id !== currentUser.id);
+  const otherUsers = useMemo(
+    () => allUsersList.filter((u) => u.id !== currentUser.id),
+    []
+  );
 
   const [channels, setChannels] = useState<Channel[]>(initialChannels);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(initialChannels[2].id); // CS301 default
@@ -265,18 +269,81 @@ export const ChatPage: React.FC = () => {
     if (prefillText) setPrefillText('');
   };
 
+  const applyCustomAction = (
+    custom: CustomMessagePayload,
+    action: CustomMessageAction
+  ): CustomMessagePayload => {
+    if (custom.type === 'team_invite' && action.type === 'respond_invite') {
+      return {
+        ...custom,
+        status: action.status,
+        currentSize: action.status === 'accepted' ? custom.currentSize + 1 : custom.currentSize,
+      };
+    }
+    if (custom.type === 'team_join_request' && action.type === 'respond_join_request') {
+      return { ...custom, status: action.status };
+    }
+    if (custom.type === 'session_rsvp' && action.type === 'rsvp_session') {
+      const cleanNames = custom.goingNames.filter((n) => n !== currentUser.name);
+      return {
+        ...custom,
+        myRsvp: action.rsvp,
+        goingNames: action.rsvp === 'going' ? [...cleanNames, currentUser.name] : cleanNames,
+      };
+    }
+    if (custom.type === 'binding_vote' && action.type === 'cast_binding_vote') {
+      return {
+        ...custom,
+        options: custom.options.map((o) => {
+          const withoutMe = o.voterIds.filter((id) => id !== currentUser.id);
+          return o.id === action.optionId
+            ? { ...o, voterIds: [...withoutMe, currentUser.id] }
+            : { ...o, voterIds: withoutMe };
+        }),
+      };
+    }
+    if (custom.type === 'office_hours_booked' && action.type === 'cancel_office_hours') {
+      return { ...custom, status: 'cancelled' };
+    }
+    return custom;
+  };
+
+  const handleChannelCustomAction = (messageId: string, action: CustomMessageAction) => {
+    if (!activeChannelId) return;
+    setAllMessages((prev) => ({
+      ...prev,
+      [activeChannelId]: (prev[activeChannelId] || []).map((m) =>
+        m.id === messageId && m.custom
+          ? { ...m, custom: applyCustomAction(m.custom, action) }
+          : m
+      ),
+    }));
+  };
+
+  const handleDmCustomAction = (messageId: string, action: CustomMessageAction) => {
+    if (!activeUser) return;
+    setDms((prev) => ({
+      ...prev,
+      [activeUser.id]: (prev[activeUser.id] || []).map((m) =>
+        m.id === messageId && m.custom
+          ? { ...m, custom: applyCustomAction(m.custom, action) }
+          : m
+      ),
+    }));
+  };
+
   const handleSelectChannel = (id: string) => {
     setActiveChannelId(id);
     setActiveUserId(null);
     setIsMobileListOpen(false);
-    setSearchParams({ channel: id });
+    setSearchParams({ channel: id }, { replace: true });
   };
 
   const handleSelectUser = (user: User) => {
     setActiveUserId(user.id);
     setActiveChannelId(null);
     setIsMobileListOpen(false);
-    setSearchParams({ dm: user.id });
+    setSearchParams({ dm: user.id }, { replace: true });
   };
 
   const handleCreateChannel = (newChanData: Omit<Channel, 'id' | 'memberCount'>) => {
@@ -361,6 +428,7 @@ export const ChatPage: React.FC = () => {
             onCreatePoll={handleCreatePoll}
             onAddMembers={handleAddMembers}
             onStartDirectMessage={handleSelectUser}
+            onCustomAction={handleChannelCustomAction}
             prefillText={prefillText}
           />
         ) : activeUser ? (
@@ -368,6 +436,7 @@ export const ChatPage: React.FC = () => {
             recipient={activeUser}
             messages={activeUserDms}
             onSendMessage={handleSendDirectMessage}
+            onCustomAction={handleDmCustomAction}
             prefillText={prefillText}
           />
         ) : (

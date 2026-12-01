@@ -234,3 +234,129 @@ export const initialAiAdvisorMessages: AiAdvisorMessage[] = [
   },
 ];
 
+
+// --- Extracted Component & Page Mock Data ---
+
+export interface SisNotificationItem {
+  id: string;
+  titleKey: string;
+  time: string;
+  unread: boolean;
+  to: string;
+}
+
+export const INITIAL_SIS_NOTIFS: SisNotificationItem[] = [
+  {
+    id: 'sn1',
+    titleKey: 'ui.sis_components_common_NotificationBell.notif_sn1',
+    time: '30m ago',
+    unread: true,
+    to: '/student/sis/requests',
+  },
+  {
+    id: 'sn2',
+    titleKey: 'ui.sis_components_common_NotificationBell.notif_sn2',
+    time: '2h ago',
+    unread: true,
+    to: '/student/sis/attendance',
+  },
+  {
+    id: 'sn3',
+    titleKey: 'ui.sis_components_common_NotificationBell.notif_sn3',
+    time: 'Yesterday',
+    unread: false,
+    to: '/student/sis/exam-schedule',
+  },
+];
+
+export type SisInquiryCategory = 'paperwork' | 'registration' | 'tuition' | 'exams';
+
+export interface SisOfficialInquiry {
+  id: string;
+  category: SisInquiryCategory;
+  title: string;
+  titleKey?: string;
+  question: string;
+  questionKey?: string;
+  askedBy: string;
+  askedAt: string;
+  status: 'answered' | 'pending';
+  officialReply?: string;
+  officialReplyKey?: string;
+  repliedBy?: string;
+  repliedByKey?: string;
+  officialRole?: string;
+  repliedAt?: string;
+}
+
+export const INITIAL_SIS_OFFICIAL_INQUIRIES: SisOfficialInquiry[] = [
+  {
+    id: 'inq-1',
+    category: 'paperwork',
+    title: 'Stamping Enrollment Certificate for Passport / Embassy',
+    titleKey: 'ui.sis_pages_OfficialInquiriesPage.inq_1_title',
+    question:
+      'After requesting an Arabic/English Enrollment Certificate from Document Requests, do I need to bring a physical stamp or is the QR code stamped at Student Affairs Room 102?',
+    questionKey: 'ui.sis_pages_OfficialInquiriesPage.inq_1_question',
+    askedBy: 'Kareem Tarek (Level 3)',
+    askedAt: '2 hours ago',
+    status: 'answered',
+    officialReply:
+      'For embassies and external government entities, collect the printed copy from Student Affairs Window 3 (Ground Floor, Bldg A) within 24 hours of payment to receive the official university seal.',
+    officialReplyKey: 'ui.sis_pages_OfficialInquiriesPage.inq_1_reply',
+    repliedBy: 'Mr. Hossam El-Din',
+    repliedByKey: 'ui.sis_pages_OfficialInquiriesPage.inq_1_replied_by',
+    officialRole: 'Student Affairs Office',
+    repliedAt: '1 hour ago',
+  },
+  {
+    id: 'inq-2',
+    category: 'exams',
+    title: 'Medical Excuse Submission Window for Missed Midterm',
+    titleKey: 'ui.sis_pages_OfficialInquiriesPage.inq_2_title',
+    question:
+      'If a student is hospitalized on the day of a midterm, what is the maximum deadline to submit the stamped hospital report?',
+    questionKey: 'ui.sis_pages_OfficialInquiriesPage.inq_2_question',
+    askedBy: 'Salma Mahmoud (Level 2)',
+    askedAt: 'Yesterday',
+    status: 'answered',
+    officialReply:
+      'Per Faculty Bylaws Art. 14, stamped medical reports from a university or government hospital must be uploaded to SIS Requests AND handed to Student Affairs within 72 hours of the exam date.',
+    officialReplyKey: 'ui.sis_pages_OfficialInquiriesPage.inq_2_reply',
+    repliedBy: 'Prof. Dr. Ahmed Mansour',
+    repliedByKey: 'ui.sis_pages_OfficialInquiriesPage.inq_2_replied_by',
+    officialRole: 'Vice Dean / Academic Office',
+    repliedAt: 'Yesterday',
+  },
+  {
+    id: 'inq-3',
+    category: 'tuition',
+    title: 'Fawry Reference Expired Before Tuition Payment',
+    titleKey: 'ui.sis_pages_OfficialInquiriesPage.inq_3_title',
+    question:
+      'My Fawry reference number expired after 48 hours. Will generating a new code apply late fees automatically?',
+    questionKey: 'ui.sis_pages_OfficialInquiriesPage.inq_3_question',
+    askedBy: 'Omar Sherif (Level 3)',
+    askedAt: '2 days ago',
+    status: 'answered',
+    officialReply:
+      'No late fee is applied as long as payment is completed before the semester registration close date (Dec 10). Simply click "Generate New Fawry Code" under Tuition & Billing.',
+    officialReplyKey: 'ui.sis_pages_OfficialInquiriesPage.inq_3_reply',
+    repliedBy: 'Mrs. Maha Ibrahim',
+    repliedByKey: 'ui.sis_pages_OfficialInquiriesPage.inq_3_replied_by',
+    officialRole: 'Finance & Billing Office',
+    repliedAt: '2 days ago',
+  },
+  {
+    id: 'inq-4',
+    category: 'registration',
+    title: 'Overload Petition (21 Credit Hours) for Graduation Semester',
+    titleKey: 'ui.sis_pages_OfficialInquiriesPage.inq_4_title',
+    question:
+      'My GPA is 3.68 and I need 21 credits in Spring 2027 to graduate on time. Who signs the overload form?',
+    questionKey: 'ui.sis_pages_OfficialInquiriesPage.inq_4_question',
+    askedBy: 'Kareem Tarek (Level 3)',
+    askedAt: '30 mins ago',
+    status: 'pending',
+  },
+];

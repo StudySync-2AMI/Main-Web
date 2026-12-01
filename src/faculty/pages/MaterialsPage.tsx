@@ -11,10 +11,10 @@ import {
 } from 'lucide-react';
 import { mockFacultyCourses, mockFacultyMaterials } from '../data/facultyData';
 import { FacultyMaterial } from '../types/faculty';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
 export const MaterialsPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
 
   const [materials, setMaterials] = useState<FacultyMaterial[]>(mockFacultyMaterials);
@@ -91,12 +91,10 @@ export const MaterialsPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {isAr ? 'مجلدات المقررات والمحاضرات' : 'Course Materials & Folders'}
+              {t('ui.faculty_pages_MaterialsPage.course_materials_folders')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {isAr
-                ? 'ارفع المحاضرات، الملخصات، والامتحانات السابقة مرتبة داخل مجلد كل مقرر.'
-                : 'Organize official slides, practical sheets, summaries, and past exams by course folder.'}
+              {t('ui.faculty_pages_MaterialsPage.organize_official_slides_practic')}
             </p>
           </div>
 
@@ -106,7 +104,7 @@ export const MaterialsPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? 'رفع ملف جديد' : 'Publish Material'}</span>
+            <span>{t('ui.faculty_pages_MaterialsPage.publish_material')}</span>
           </button>
         </div>
 
@@ -122,7 +120,7 @@ export const MaterialsPage: React.FC = () => {
             }`}
           >
             <FolderOpen className="w-3.5 h-3.5" />
-            <span>{isAr ? 'كل المقررات' : 'All Folders'}</span>
+            <span>{t('ui.faculty_pages_MaterialsPage.all_folders')}</span>
           </button>
           {mockFacultyCourses.map((c) => (
             <button
@@ -147,7 +145,7 @@ export const MaterialsPage: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <span className="font-extrabold text-slate-900">
-                {isAr ? 'نشر ملف رسمي في مجلد المقرر' : 'Publish Official Course Material'}
+                {t('ui.faculty_pages_MaterialsPage.publish_official_course_material')}
               </span>
               <button
                 type="button"
@@ -172,7 +170,7 @@ export const MaterialsPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder={isAr ? 'عنوان الملف...' : 'e.g. Week 6 Lecture Slides & Study Guide'}
+                placeholder={t('ui.faculty_pages_MaterialsPage.e_g_week_6_lecture_slides_study_')}
                 className="sm:col-span-2 h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
               />
               <div className="flex gap-2">
@@ -204,7 +202,7 @@ export const MaterialsPage: React.FC = () => {
                 type="submit"
                 className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer"
               >
-                {isAr ? 'نشر للطلاب' : 'Publish to Course Folder'}
+                {t('ui.faculty_pages_MaterialsPage.publish_to_course_folder')}
               </button>
             </div>
           </form>
@@ -218,7 +216,7 @@ export const MaterialsPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isAr ? 'ابحث في الملفات...' : 'Search course files...'}
+              placeholder={t('ui.faculty_pages_MaterialsPage.search_course_files')}
               className="w-full h-9 pl-9 pr-3 rtl:pr-9 rtl:pl-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500"
             />
           </div>
@@ -260,7 +258,7 @@ export const MaterialsPage: React.FC = () => {
                     {code}
                   </span>
                   <span className="text-xs font-bold text-slate-700">
-                    {items.length} {isAr ? 'ملفات' : 'files'}
+                    {items.length} {t('ui.faculty_pages_MaterialsPage.files')}
                   </span>
                 </div>
               </div>
@@ -287,7 +285,7 @@ export const MaterialsPage: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{isAr ? 'منشور للطلاب' : 'Published'}</span>
+                        <span>{t('ui.faculty_pages_MaterialsPage.published')}</span>
                       </span>
                       <button
                         type="button"

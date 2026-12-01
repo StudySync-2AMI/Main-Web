@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { mockYearWorkGrades } from '../data/academicExtendedData';
 import { YearWorkCourseGrade } from '../types/academicDetails';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Award, 
   HelpCircle, 
@@ -14,11 +14,13 @@ import {
 } from 'lucide-react';
 
 export const YearWorkGradesPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('sis');
   const [grades, setGrades] = useState<YearWorkCourseGrade[]>(mockYearWorkGrades);
   const [showGrievanceModal, setShowGrievanceModal] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState('IS305');
-  const [grievanceNotes, setGrievanceNotes] = useState('أرغب في إعادة رصد درجات الميدترم والكويز العملي');
+  const [grievanceNotes, setGrievanceNotes] = useState(() =>
+    t('ui.sis_pages_YearWorkGradesPage.default_grievance_notes')
+  );
 
   const isAr = language === 'ar';
 
@@ -32,9 +34,7 @@ export const YearWorkGradesPage: React.FC = () => {
       )
     );
     alert(
-      isAr
-        ? 'تم تقديم طلب التظلم الرسمي وسداد رسوم إعادة الرصد (100 ج.م). سيتم إخطارك بنتيجة مراجعة الكنترول خلال 3 أيام.'
-        : 'Official grievance submitted and 100 EGP fee logged. The exam control committee will review your paper.'
+      t('ui.sis_pages_YearWorkGradesPage.official_grievance_submitted_and')
     );
     setShowGrievanceModal(false);
   };
@@ -49,15 +49,13 @@ export const YearWorkGradesPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {isAr ? 'نتائج أعمال السنة والتقييم المستمر' : 'Continuous Assessment & Year-Work'}
+            {t('ui.sis_pages_YearWorkGradesPage.continuous_assessment_year_work')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'كشف درجات الميدترم وأعمال السنة والتظلمات' : 'Midterm & Year-Work Grades'}
+            {t('ui.sis_pages_YearWorkGradesPage.midterm_year_work_grades')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'مجموع درجات أعمال السنة لكل مقرر من 50 درجة (ميدترم 20 + عملي 10 + كويزات 10 + حضور ومشاركة 10).'
-              : 'Detailed assessment marks out of 50 (Midterm 20, Practical 10, Quizzes 10, Attendance 10).'}
+            {t('ui.sis_pages_YearWorkGradesPage.detailed_assessment_marks_out_of')}
           </p>
         </div>
 
@@ -65,7 +63,7 @@ export const YearWorkGradesPage: React.FC = () => {
           <div className="text-center px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl">
             <span className="block text-xl font-black text-blue-700">{overallPercent}%</span>
             <span className="text-[10px] text-blue-800 font-bold uppercase tracking-wider">
-              {isAr ? 'متوسط أعمال السنة' : 'Average Marks'}
+              {t('ui.sis_pages_YearWorkGradesPage.average_marks')}
             </span>
           </div>
 
@@ -74,7 +72,7 @@ export const YearWorkGradesPage: React.FC = () => {
             className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             <HelpCircle className="w-4 h-4" />
-            <span>{isAr ? 'تقديم طلب تظلم (100 ج.م)' : 'File Grade Grievance'}</span>
+            <span>{t('ui.sis_pages_YearWorkGradesPage.file_grade_grievance')}</span>
           </button>
 
           <button
@@ -90,10 +88,10 @@ export const YearWorkGradesPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs">
         <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-            {isAr ? 'فصل خريف 2026 - كشف الدرجات المعتمد من الكنترول' : 'Fall 2026 - Control Committee Certified Marks'}
+            {t('ui.sis_pages_YearWorkGradesPage.fall_2026_control_committee_cert')}
           </h3>
           <span className="text-xs font-semibold text-slate-500">
-            {isAr ? '5 مقررات مسجلة' : '5 Enrolled Courses'}
+            {t('ui.sis_pages_YearWorkGradesPage.5_enrolled_courses')}
           </span>
         </div>
 
@@ -101,13 +99,13 @@ export const YearWorkGradesPage: React.FC = () => {
           <table className="w-full text-left rtl:text-right text-xs">
             <thead className="bg-slate-100/70 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="px-5 py-3">{isAr ? 'المقرر' : 'Course'}</th>
-                <th className="px-4 py-3">{isAr ? 'الميدترم (20)' : 'Midterm (20)'}</th>
-                <th className="px-4 py-3">{isAr ? 'العملي (10)' : 'Lab (10)'}</th>
-                <th className="px-4 py-3">{isAr ? 'كويزات (10)' : 'Quizzes (10)'}</th>
-                <th className="px-4 py-3">{isAr ? 'حضور (10)' : 'Attend (10)'}</th>
-                <th className="px-5 py-3">{isAr ? 'المجموع (/50)' : 'Total (/50)'}</th>
-                <th className="px-4 py-3">{isAr ? 'الحالة والتظلم' : 'Status / Appeal'}</th>
+                <th className="px-5 py-3">{t('ui.sis_pages_YearWorkGradesPage.course')}</th>
+                <th className="px-4 py-3">{t('ui.sis_pages_YearWorkGradesPage.midterm_20')}</th>
+                <th className="px-4 py-3">{t('ui.sis_pages_YearWorkGradesPage.lab_10')}</th>
+                <th className="px-4 py-3">{t('ui.sis_pages_YearWorkGradesPage.quizzes_10')}</th>
+                <th className="px-4 py-3">{t('ui.sis_pages_YearWorkGradesPage.attend_10')}</th>
+                <th className="px-5 py-3">{t('ui.sis_pages_YearWorkGradesPage.total_50')}</th>
+                <th className="px-4 py-3">{t('ui.sis_pages_YearWorkGradesPage.status_appeal')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-800">
@@ -132,11 +130,11 @@ export const YearWorkGradesPage: React.FC = () => {
                   <td className="px-4 py-3.5">
                     {g.hasActiveGrievance ? (
                       <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-amber-300">
-                        {isAr ? 'قيد إعادة الرصد بالكنترول' : 'Grievance Under Review'}
+                        {t('ui.sis_pages_YearWorkGradesPage.grievance_under_review')}
                       </span>
                     ) : (
                       <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-                        {isAr ? 'معتمد رسمياً' : 'Published'}
+                        {t('ui.sis_pages_YearWorkGradesPage.published')}
                       </span>
                     )}
                   </td>
@@ -153,7 +151,7 @@ export const YearWorkGradesPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
-                {isAr ? 'تقديم طلب تظلم أكاديمي رسمي' : 'File Official Grade Grievance'}
+                {t('ui.sis_pages_YearWorkGradesPage.file_official_grade_grievance')}
               </h3>
               <button
                 onClick={() => setShowGrievanceModal(false)}
@@ -166,7 +164,7 @@ export const YearWorkGradesPage: React.FC = () => {
             <form onSubmit={handleGrievanceSubmit} className="mt-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'المقرر المراد التظلم بشأنه:' : 'Select Course to Appeal:'}
+                  {t('ui.sis_pages_YearWorkGradesPage.select_course_to_appeal')}
                 </label>
                 <select
                   value={selectedCourse}
@@ -175,7 +173,7 @@ export const YearWorkGradesPage: React.FC = () => {
                 >
                   {grades.map((g) => (
                     <option key={g.courseCode} value={g.courseCode}>
-                      {g.courseCode} - {g.courseName} (رصد: {g.totalYearWork}/50)
+                      {g.courseCode} - {g.courseName} ({t('ui.sis_pages_YearWorkGradesPage.recorded_score', { score: g.totalYearWork })})
                     </option>
                   ))}
                 </select>
@@ -183,7 +181,7 @@ export const YearWorkGradesPage: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'أسباب وملاحظات التظلم:' : 'Reason for Appeal:'}
+                  {t('ui.sis_pages_YearWorkGradesPage.reason_for_appeal')}
                 </label>
                 <textarea
                   rows={3}
@@ -194,9 +192,7 @@ export const YearWorkGradesPage: React.FC = () => {
               </div>
 
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
-                {isAr
-                  ? 'وفقاً لقرارات مجلس الكلية: رسم التظلم المقرر 100 ج.م للمادة الواحدة، وتُسترد الرسوم كاملة في حال ثبوت وجود خطأ في رصد الدرجات أو جمعها.'
-                  : 'Grievance fee is 100 EGP per course, fully refunded if an arithmetic or recording error is confirmed.'}
+                {t('ui.sis_pages_YearWorkGradesPage.grievance_fee_is_100_egp_per_cou')}
               </div>
 
               <div className="pt-3 flex justify-end gap-2">
@@ -211,7 +207,7 @@ export const YearWorkGradesPage: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-sm cursor-pointer"
                 >
-                  {isAr ? 'سداد وتأكيد التظلم (100 ج.م)' : 'Confirm Appeal (100 EGP)'}
+                  {t('ui.sis_pages_YearWorkGradesPage.confirm_appeal_100_egp')}
                 </button>
               </div>
             </form>

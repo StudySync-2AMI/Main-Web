@@ -4,7 +4,7 @@ import { mockForumQuestions } from '../data/campusExtendedData';
 import { ForumQuestion } from '../types/campusLife';
 import { currentUser } from '../data/mockData';
 import { User } from '../types/chat';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { UserProfileModal } from '../components/profile/UserProfileModal';
 import { 
   HelpCircle, 
@@ -20,7 +20,7 @@ import {
 
 export const ForumPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const [questions, setQuestions] = useState<ForumQuestion[]>(mockForumQuestions);
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,15 +75,13 @@ export const ForumPage: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-            {isAr ? 'منصة الأسئلة والنقاشات البرمجية' : 'Faculty Q&A Knowledge Forum'}
+            {t('ui.campus_pages_ForumPage.faculty_q_a_knowledge_forum')}
           </span>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {isAr ? 'مجتمع الأسئلة البرمجية وحلول اللابات' : 'Peer Q&A & Code Forum'}
+            {t('ui.campus_pages_ForumPage.peer_q_a_code_forum')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isAr
-              ? 'اطرح استفساراتك البرمجية، وشارك حلول الأخطاء المعقدة، واحصل على إجابات معتمدة من المعيدين والزملاء المتفوقين.'
-              : 'Ask coding questions, resolve lab compilation bugs, and get TA-verified solutions.'}
+            {t('ui.campus_pages_ForumPage.ask_coding_questions_resolve_lab')}
           </p>
         </div>
 
@@ -92,7 +90,7 @@ export const ForumPage: React.FC = () => {
           className="flex items-center gap-1.5 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>{isAr ? 'طرح سؤال جديد' : 'Ask Question'}</span>
+          <span>{t('ui.campus_pages_ForumPage.ask_question')}</span>
         </button>
       </div>
 
@@ -103,7 +101,7 @@ export const ForumPage: React.FC = () => {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={isAr ? 'ابحث في الأسئلة والحلول السابقة...' : 'Search questions, topics, errors...'}
+          placeholder={t('ui.campus_pages_ForumPage.search_questions_topics_errors')}
           className="w-full pl-9 rtl:pr-9 rtl:pl-3 pr-3 py-2.5 text-xs bg-white text-slate-800 rounded-2xl border border-slate-200 focus:outline-none focus:border-teal-500 shadow-2xs"
         />
       </div>
@@ -122,7 +120,7 @@ export const ForumPage: React.FC = () => {
                     type="button"
                     onClick={() => navigate(`/student/campus/chat?channel=ch-${q.courseCode.toLowerCase()}`)}
                     className="flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-0.5 rounded-lg border border-teal-200 font-mono transition-colors cursor-pointer"
-                    title={isAr ? `الانتقال لقناة مقرر ${q.courseCode}` : `Open #${q.courseCode} channel`}
+                    title={t('ui.campus_pages_ForumPage.open_channel', { v0: q.courseCode })}
                   >
                     <Hash className="w-3 h-3 text-teal-600" />
                     <span>{q.courseCode}</span>
@@ -130,7 +128,7 @@ export const ForumPage: React.FC = () => {
                   {q.isResolved && (
                     <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
-                      <span>{isAr ? 'محلول' : 'Resolved'}</span>
+                      <span>{t('ui.campus_pages_ForumPage.resolved')}</span>
                     </span>
                   )}
                 </div>
@@ -169,7 +167,7 @@ export const ForumPage: React.FC = () => {
                     type="button"
                     onClick={() => setInspectedUser(q.bestAnswer!.author)}
                     className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
-                    title={isAr ? `عرض الملف الشخصي لـ ${q.bestAnswer.author.name}` : `View ${q.bestAnswer.author.name}'s profile`}
+                    title={t('ui.campus_pages_ForumPage.view_s_profile', { v0: q.bestAnswer.author.name })}
                   >
                     <img
                       src={q.bestAnswer.author.avatar}
@@ -185,22 +183,20 @@ export const ForumPage: React.FC = () => {
                     {q.bestAnswer.isVerifiedByTA && (
                       <span className="flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>{isAr ? 'إجابة معتمدة رسمياً' : 'TA Verified'}</span>
+                        <span>{t('ui.campus_pages_ForumPage.ta_verified')}</span>
                       </span>
                     )}
 
                     <button
                       type="button"
                       onClick={() => {
-                        const prefill = isAr
-                          ? `مرحباً أستاذ/معيد ${q.bestAnswer!.author.nameAr || q.bestAnswer!.author.name}، لدي استفسار بخصوص إجابتك على سؤال "${q.title}" في المنتدى.`
-                          : `Hi ${q.bestAnswer!.author.name}, I had a quick follow-up question regarding your answer on "${q.title}" in the Forum.`;
+                        const prefill = t('ui.campus_pages_ForumPage.hi_i_had_a_quick_follow_up_quest', { v0: q.bestAnswer!.author.name, v1: q.title, v2: q.bestAnswer!.author.nameAr || q.bestAnswer!.author.name });
                         navigate(`/student/campus/chat?dm=${q.bestAnswer!.author.id}&prefill=${encodeURIComponent(prefill)}`);
                       }}
                       className="flex items-center gap-1 text-[10px] font-bold text-teal-800 bg-teal-100/70 hover:bg-teal-200 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                     >
                       <MessageSquare className="w-3 h-3 text-teal-700" />
-                      <span>{isAr ? 'محادثة خاصة' : 'Ask in DM'}</span>
+                      <span>{t('ui.campus_pages_ForumPage.ask_in_dm')}</span>
                     </button>
                   </div>
                 </div>
@@ -220,7 +216,7 @@ export const ForumPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
-                {isAr ? 'طرح سؤال برمجى / أكاديمي' : 'Ask Question'}
+                {t('ui.campus_pages_ForumPage.ask_question')}
               </h3>
               <button
                 onClick={() => setShowModal(false)}
@@ -233,7 +229,7 @@ export const ForumPage: React.FC = () => {
             <form onSubmit={handlePost} className="mt-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'المقرر ذو الصلة:' : 'Course:'}
+                  {t('ui.campus_pages_ForumPage.course')}
                 </label>
                 <select
                   value={courseCode}
@@ -250,7 +246,7 @@ export const ForumPage: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'عنوان المشكلة أو السؤال:' : 'Question Title:'}
+                  {t('ui.campus_pages_ForumPage.question_title')}
                 </label>
                 <input
                   type="text"
@@ -264,7 +260,7 @@ export const ForumPage: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'تفاصيل السؤال والكود:' : 'Details & Code:'}
+                  {t('ui.campus_pages_ForumPage.details_code')}
                 </label>
                 <textarea
                   rows={3}
@@ -276,7 +272,7 @@ export const ForumPage: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'الوسوم (tags):' : 'Tags (comma separated):'}
+                  {t('ui.campus_pages_ForumPage.tags_comma_separated')}
                 </label>
                 <input
                   type="text"
@@ -299,7 +295,7 @@ export const ForumPage: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm cursor-pointer"
                 >
-                  {isAr ? 'نشر السؤال' : 'Post'}
+                  {t('ui.campus_pages_ForumPage.post')}
                 </button>
               </div>
             </form>

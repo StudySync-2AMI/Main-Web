@@ -3,7 +3,7 @@ import { allUsersList, currentUser } from '../data/mockData';
 import { mockDirectMessages } from '../data/campusExtendedData';
 import { DirectMessage } from '../types/campusLife';
 import { User } from '../types/chat';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Send, 
   Search, 
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 export const DirectMessagesPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
   const otherUsers = allUsersList.filter((u) => u.id !== currentUser.id);
@@ -61,7 +61,7 @@ export const DirectMessagesPage: React.FC = () => {
         <div className="p-4 border-b border-slate-100 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-black text-sm text-slate-900">
-              {isAr ? 'الرسائل الخاصة المباشرة (DMs)' : 'Direct Messages'}
+              {t('ui.campus_pages_DirectMessagesPage.direct_messages')}
             </h3>
             <span className="text-xs bg-teal-50 text-teal-700 font-bold px-2 py-0.5 rounded-full border border-teal-200">
               {otherUsers.length}
@@ -74,7 +74,7 @@ export const DirectMessagesPage: React.FC = () => {
               type="text"
               value={searchUser}
               onChange={(e) => setSearchUser(e.target.value)}
-              placeholder={isAr ? 'بحث عن زميل أو معيد...' : 'Search classmates or TAs...'}
+              placeholder={t('ui.campus_pages_DirectMessagesPage.search_classmates_or_tas')}
               className="w-full pl-9 rtl:pr-9 rtl:pl-3 pr-3 py-1.5 text-xs bg-slate-50 text-slate-800 rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500"
             />
           </div>
@@ -186,9 +186,7 @@ export const DirectMessagesPage: React.FC = () => {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
-                isAr
-                  ? `أرسل رسالة خاصة إلى ${activeUser.name}...`
-                  : `Send a direct message to ${activeUser.name}...`
+                t('ui.campus_pages_DirectMessagesPage.send_a_direct_message_to', { v0: activeUser.name })
               }
               className="flex-1 bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none px-2"
             />

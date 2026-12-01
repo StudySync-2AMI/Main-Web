@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Message, User, ThreadReply } from '../../types/chat';
 import { currentUser } from '../../data/mockData';
-import { useTranslation } from '../../context/LanguageContext';
+import { useTranslation } from '../../../shared/LanguageContext';
 import { 
   X, 
   MessageSquare, 
@@ -30,7 +30,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
   channelName,
   isReadOnly = false,
 }) => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +67,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
   return (
     <div
       role="region"
-      aria-label={isAr ? 'سلسلة الردود' : 'Thread replies'}
+      aria-label={t('ui.campus_components_chat_ThreadDrawer.thread_replies')}
       className="fixed inset-y-0 right-0 rtl:right-auto rtl:left-0 z-30 md:static w-80 max-w-[90vw] md:w-96 bg-white border-l rtl:border-l-0 rtl:border-r border-slate-200 flex flex-col h-full shrink-0 shadow-xl"
     >
       {/* Header */}
@@ -76,7 +76,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
           <MessageSquare className="w-4 h-4 text-teal-600" />
           <div>
             <h4 className="font-bold text-sm text-slate-900">
-              {isAr ? 'سلسلة النقاش (Thread)' : 'Thread Discussion'}
+              {t('ui.campus_components_chat_ThreadDrawer.thread_discussion')}
             </h4>
             <p className="text-[11px] text-slate-500 font-medium">#{channelName}</p>
           </div>
@@ -85,7 +85,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label={isAr ? 'إغلاق السلسلة' : 'Close thread'}
+          aria-label={t('ui.campus_components_chat_ThreadDrawer.close_thread')}
           className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -142,7 +142,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
         <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 py-1">
           <span className="h-px bg-slate-200 flex-1" />
           <span>
-            {replies.length} {isAr ? (replies.length === 1 ? 'رد' : 'ردود') : (replies.length === 1 ? 'reply' : 'replies')}
+            {replies.length} {t(replies.length === 1 ? 'ui.campus_components_chat_ThreadDrawer.reply_singular' : 'ui.campus_components_chat_ThreadDrawer.reply_plural')}
           </span>
           <span className="h-px bg-slate-200 flex-1" />
         </div>
@@ -191,7 +191,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
         {parentMessage.threadLocked ? (
           <div className="p-2.5 bg-amber-50 text-amber-800 rounded-xl text-xs flex items-center gap-2 border border-amber-200 font-medium">
             <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span>{isAr ? 'تم إغلاق الردود على هذا الإشعار' : 'Replies are closed for this broadcast notice.'}</span>
+            <span>{t('ui.campus_components_chat_ThreadDrawer.replies_are_closed_for_this_broa')}</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
@@ -200,13 +200,13 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
               type="text"
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
-              placeholder={isAr ? 'اكتب رداً في السلسلة...' : 'Reply in thread...'}
+              placeholder={t('ui.campus_components_chat_ThreadDrawer.reply_in_thread')}
               className="flex-1 px-3 py-2 text-xs bg-slate-100 text-slate-800 placeholder-slate-400 rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500"
             />
             <button
               type="submit"
               disabled={!replyText.trim()}
-              aria-label={isAr ? 'إرسال الرد' : 'Send reply'}
+              aria-label={t('ui.campus_components_chat_ThreadDrawer.send_reply')}
               className="p-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-xl transition-all cursor-pointer shadow-xs"
             >
               <Send className="w-3.5 h-3.5 rtl:rotate-180" />

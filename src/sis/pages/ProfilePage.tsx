@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { mockStudentProfile, mockOfficialRequests } from '../data/sisData';
 import { StudentAffairsRequest } from '../types/student';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   ShieldCheck, 
   Printer, 
@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
-  const { t, language, dir } = useTranslation();
+  const { t, language, dir } = useTranslation('sis');
   const [activeTab, setActiveTab] = useState<'record' | 'idcard' | 'requests'>('record');
   const [requests, setRequests] = useState<StudentAffairsRequest[]>(mockOfficialRequests);
   const [showNewRequestModal, setShowNewRequestModal] = useState(false);
-  const [newReqType, setNewReqType] = useState('إثبات قيد رسمي موجه للجهات الحكومية');
-  const [newReqDest, setNewReqDest] = useState('السفارة الأمريكية بالقاهرة');
+  const [newReqType, setNewReqType] = useState(() =>
+    t('ui.sis_pages_ProfilePage.doc_opt_enrollment')
+  );
+  const [newReqDest, setNewReqDest] = useState(() =>
+    t('ui.sis_pages_ProfilePage.default_destination')
+  );
 
   const profile = mockStudentProfile;
   const isAr = language === 'ar';
@@ -33,7 +37,7 @@ export const ProfilePage: React.FC = () => {
       titleAr: newReqType,
       destination: newReqDest,
       requestDate: new Date().toISOString().split('T')[0],
-      status: 'قيد المراجعة بشؤون الطلاب',
+      status: t('ui.sis_pages_ProfilePage.status_under_review') as StudentAffairsRequest['status'],
       fees: 50,
       code: 'REQ-' + Date.now().toString().slice(-6),
     };
@@ -81,7 +85,7 @@ export const ProfilePage: React.FC = () => {
               className="w-28 h-36 rounded-lg object-cover border-2 border-slate-400 shadow-md bg-slate-200"
             />
             <div className="absolute -bottom-2 right-2 left-2 bg-slate-900/90 text-white text-[10px] font-bold text-center py-0.5 rounded shadow">
-              {isAr ? 'صورة قيد رسمية' : 'Official Photo'}
+              {t('ui.sis_pages_ProfilePage.official_photo')}
             </div>
           </div>
 
@@ -105,7 +109,7 @@ export const ProfilePage: React.FC = () => {
                 <span className="font-mono font-bold text-slate-800">{profile.nationalId}</span>
               </div>
               <div className="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                <span className="block text-[10px] text-slate-400 font-bold">{isAr ? 'القسم الأكاديمي:' : 'Department:'}</span>
+                <span className="block text-[10px] text-slate-400 font-bold">{t('ui.sis_pages_ProfilePage.department')}</span>
                 <span className="font-bold text-slate-800">{isAr ? profile.departmentAr : profile.department}</span>
               </div>
               <div className="bg-slate-50 p-2 rounded-lg border border-slate-200">
@@ -218,7 +222,7 @@ export const ProfilePage: React.FC = () => {
                 <span className="font-bold text-slate-800">{profile.admissionRoute} - {profile.nominationCardNumber}</span>
               </div>
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="block text-[11px] text-slate-500 font-bold mb-0.5">{isAr ? 'نظام ولائحة الدراسة:' : 'Curriculum System:'}</span>
+                <span className="block text-[11px] text-slate-500 font-bold mb-0.5">{t('ui.sis_pages_ProfilePage.curriculum_system')}</span>
                 <span className="font-bold text-slate-800">{profile.studySystem}</span>
               </div>
             </div>
@@ -277,12 +281,10 @@ export const ProfilePage: React.FC = () => {
         <div className="flex flex-col items-center space-y-6">
           <div className="text-center max-w-md">
             <h3 className="text-base font-black text-slate-900">
-              {isAr ? 'كارنيه الكلية الرقمي المعتمد للعام الجامعي 2026/2027' : 'Official Digital University ID Card 2026/2027'}
+              {t('ui.sis_pages_ProfilePage.official_digital_university_id_c')}
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              {isAr 
-                ? 'صالح للمرور من بوابات الحرم الجامعي والمكتبات المركزية وحضور لجان الامتحانات الرسمية.'
-                : 'Valid for campus turnstiles, university libraries, and official examination halls.'}
+              {t('ui.sis_pages_ProfilePage.valid_for_campus_turnstiles_univ')}
             </p>
           </div>
 
@@ -316,8 +318,8 @@ export const ProfilePage: React.FC = () => {
                 <p className="text-[10px] font-mono text-blue-200 truncate">{profile.fullNameEn}</p>
                 <div className="text-[11px] pt-1 space-y-0.5 text-blue-100">
                   <p>{t('common.academicId')}: <strong className="font-mono text-white text-xs">{profile.academicId}</strong></p>
-                  <p>{isAr ? 'القسم:' : 'Dept:'} <strong className="text-white">{isAr ? profile.departmentAr : profile.department}</strong></p>
-                  <p>{isAr ? 'الفرقة:' : 'Level:'} <strong className="text-white">Level {profile.level} (Credit Hours)</strong></p>
+                  <p>{t('ui.sis_pages_ProfilePage.dept')} <strong className="text-white">{isAr ? profile.departmentAr : profile.department}</strong></p>
+                  <p>{t('ui.sis_pages_ProfilePage.level')} <strong className="text-white">Level {profile.level} (Credit Hours)</strong></p>
                   <p>{t('common.nationalId')}: <strong className="font-mono text-white text-[10px]">{profile.nationalId}</strong></p>
                 </div>
               </div>
@@ -330,7 +332,7 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div className="text-center bg-white/10 px-3 py-1 rounded-lg border border-white/20">
-                <span className="block font-bold text-[9px] text-blue-200">{isAr ? 'ختم شؤون الطلاب' : 'Student Affairs'}</span>
+                <span className="block font-bold text-[9px] text-blue-200">{t('ui.sis_pages_ProfilePage.student_affairs')}</span>
                 <span className="text-[11px] text-emerald-300 font-bold">{t('profile.certifiedDigital')}</span>
               </div>
             </div>
@@ -374,14 +376,14 @@ export const ProfilePage: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-slate-600">
-                      {isAr ? 'الجهة الموجه إليها:' : 'Destination:'} <strong className="text-slate-800">{req.destination}</strong> • {isAr ? 'تاريخ التقديم:' : 'Date:'} {req.requestDate}
+                      {t('ui.sis_pages_ProfilePage.destination')} <strong className="text-slate-800">{req.destination}</strong> • {t('ui.sis_pages_ProfilePage.date')} {req.requestDate}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <span
                       className={`text-xs font-bold px-3 py-1 rounded-full border ${
-                        req.status === 'تم الاعتماد والطباعة'
+                        req.status === '\u062a\u0645 \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0648\u0627\u0644\u0637\u0628\u0627\u0639\u0629'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                           : 'bg-amber-50 text-amber-800 border-amber-300'
                       }`}
@@ -389,9 +391,15 @@ export const ProfilePage: React.FC = () => {
                       {req.status}
                     </span>
 
-                    {req.status === 'تم الاعتماد والطباعة' && (
+                    {req.status === '\u062a\u0645 \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0648\u0627\u0644\u0637\u0628\u0627\u0639\u0629' && (
                       <button
-                        onClick={() => alert(`جاري تنزيل وثيقة ${req.titleAr} بصيغة PDF`)}
+                        onClick={() =>
+                          alert(
+                            t('ui.sis_pages_ProfilePage.downloading_pdf', {
+                              title: isAr ? req.titleAr : req.title,
+                            })
+                          )
+                        }
                         className="flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition-colors cursor-pointer"
                         title="Download Certificate"
                       >
@@ -412,7 +420,7 @@ export const ProfilePage: React.FC = () => {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-300">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-              <h3 className="font-black text-sm text-slate-900">طلب استخراج مستند رسمي جديد</h3>
+              <h3 className="font-black text-sm text-slate-900">{t('ui.sis_pages_ProfilePage.new_official_request_title')}</h3>
               <button
                 onClick={() => setShowNewRequestModal(false)}
                 className="text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
@@ -423,34 +431,34 @@ export const ProfilePage: React.FC = () => {
 
             <form onSubmit={handleCreateRequest} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">نوع المستند المطلوب:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('ui.sis_pages_ProfilePage.document_type_label')}</label>
                 <select
                   value={newReqType}
                   onChange={(e) => setNewReqType(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold focus:outline-none focus:border-blue-600"
                 >
-                  <option value="شهادة إثبات قيد رسمية موجهة لجهة حكومية">شهادة إثبات قيد رسمية موجهة لجهة حكومية (50 ج.م)</option>
-                  <option value="نموذج 2 جند / 6 جند موجه لإدارة التجنيد">نموذج 2 جند / 6 جند موجه لمنطقة التجنيد (30 ج.م)</option>
-                  <option value="بيان درجات تراكمي رسمي معتمد باللغة العربية">بيان درجات تراكمي معتمد باللغة العربية (100 ج.م)</option>
-                  <option value="بيان درجات تراكمي معتمد باللغة الإنجليزية">بيان درجات تراكمي معتمد باللغة الإنجليزية (150 ج.م)</option>
-                  <option value="طلب تصريح سفر للخارج معتمد من عميد الكلية">طلب تصريح سفر للخارج معتمد من عميد الكلية (80 ج.م)</option>
+                  <option value={t('ui.sis_pages_ProfilePage.doc_opt_enrollment')}>{t('ui.sis_pages_ProfilePage.doc_opt_enrollment_label')}</option>
+                  <option value={t('ui.sis_pages_ProfilePage.doc_opt_military')}>{t('ui.sis_pages_ProfilePage.doc_opt_military_label')}</option>
+                  <option value={t('ui.sis_pages_ProfilePage.doc_opt_transcript_ar')}>{t('ui.sis_pages_ProfilePage.doc_opt_transcript_ar_label')}</option>
+                  <option value={t('ui.sis_pages_ProfilePage.doc_opt_transcript_en')}>{t('ui.sis_pages_ProfilePage.doc_opt_transcript_en_label')}</option>
+                  <option value={t('ui.sis_pages_ProfilePage.doc_opt_travel')}>{t('ui.sis_pages_ProfilePage.doc_opt_travel_label')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">الجهة الموجه إليها المستند:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('ui.sis_pages_ProfilePage.destination_label')}</label>
                 <input
                   type="text"
                   required
                   value={newReqDest}
                   onChange={(e) => setNewReqDest(e.target.value)}
-                  placeholder="مثال: مصلحة الجوازات والهجرة / سفارة ألمانيا"
+                  placeholder={t('ui.sis_pages_ProfilePage.destination_placeholder')}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600"
                 />
               </div>
 
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
-                يتم مراجعة الطلب واعتماده من مدير شؤون الطلاب والعميد خلال 24 ساعة عمل.
+                {t('ui.sis_pages_ProfilePage.review_sla_notice')}
               </div>
 
               <div className="pt-3 flex justify-end gap-2">
@@ -465,7 +473,7 @@ export const ProfilePage: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 font-bold bg-blue-800 hover:bg-blue-900 text-white rounded-xl shadow-sm cursor-pointer"
                 >
-                  تأكيد وإرسال الطلب
+                  {t('ui.sis_pages_ProfilePage.submit_request')}
                 </button>
               </div>
             </form>

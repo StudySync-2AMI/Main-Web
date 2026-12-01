@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileText, Stethoscope, Star, CheckCircle2, Plus } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 
 interface DocRequest {
   id: string;
@@ -19,16 +19,18 @@ interface ExcusePetition {
 }
 
 export const RequestsAndDocsPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation('sis');
   const isAr = language === 'ar';
 
   const [tab, setTab] = useState<'docs' | 'excuses' | 'evals'>('docs');
 
-  const [docs, setDocs] = useState<DocRequest[]>([
-    { id: 'DOC-402', type: 'Enrollment Proof (إثبات قيد للخارجية/التأمينات)', feeEgp: 50, status: 'Ready at Window 3', date: 'Nov 22, 2026' },
-    { id: 'DOC-389', type: 'Official Arabic/English Transcript (بيان درجات)', feeEgp: 100, status: 'Printing', date: 'Nov 24, 2026' },
+  const [docs, setDocs] = useState<DocRequest[]>(() => [
+    { id: 'DOC-402', type: t('ui.sis_pages_RequestsAndDocsPage.doc_402_type'), feeEgp: 50, status: 'Ready at Window 3', date: 'Nov 22, 2026' },
+    { id: 'DOC-389', type: t('ui.sis_pages_RequestsAndDocsPage.doc_389_type'), feeEgp: 100, status: 'Printing', date: 'Nov 24, 2026' },
   ]);
-  const [newDocType, setNewDocType] = useState('Enrollment Proof (إثبات قيد)');
+  const [newDocType, setNewDocType] = useState(() =>
+    t('ui.sis_pages_RequestsAndDocsPage.doc_opt_enrollment')
+  );
 
   const [excuses, setExcuses] = useState<ExcusePetition[]>([
     { id: 'exc-1', courseCode: 'CS302', dateMissed: '2026-11-18', reason: 'Medical clinic certificate (fever & flu) — Lab #3', status: 'Pending Faculty Review' },
@@ -83,12 +85,10 @@ export const RequestsAndDocsPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-extrabold text-slate-900">
-              {isAr ? 'الطلبات الرسمية والأعذار واستبيانات المقررات' : 'Document Requests, Excuses & Evaluations'}
+              {t('ui.sis_pages_RequestsAndDocsPage.document_requests_excuses_evalua')}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              {isAr
-                ? 'استخراج إثبات القيد، تقديم الأعذار الطبية للمواد، واستبيان تقييم المقررات'
-                : 'Request Student Affairs certificates, submit medical absence excuses, and complete course evaluations'}
+              {t('ui.sis_pages_RequestsAndDocsPage.request_student_affairs_certific')}
             </p>
           </div>
 
@@ -98,21 +98,21 @@ export const RequestsAndDocsPage: React.FC = () => {
               onClick={() => setTab('docs')}
               className={`px-3 py-1.5 rounded-lg cursor-pointer ${tab === 'docs' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}`}
             >
-              {isAr ? 'المستندات' : 'Documents'}
+              {t('ui.sis_pages_RequestsAndDocsPage.documents')}
             </button>
             <button
               type="button"
               onClick={() => setTab('excuses')}
               className={`px-3 py-1.5 rounded-lg cursor-pointer ${tab === 'excuses' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}`}
             >
-              {isAr ? 'أعذار الغياب' : 'Medical Excuses'}
+              {t('ui.sis_pages_RequestsAndDocsPage.medical_excuses')}
             </button>
             <button
               type="button"
               onClick={() => setTab('evals')}
               className={`px-3 py-1.5 rounded-lg cursor-pointer ${tab === 'evals' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}`}
             >
-              {isAr ? 'تقييم المقررات' : 'Course Evals'}
+              {t('ui.sis_pages_RequestsAndDocsPage.course_evals')}
             </button>
           </div>
         </div>
@@ -125,17 +125,17 @@ export const RequestsAndDocsPage: React.FC = () => {
                 onChange={(e) => setNewDocType(e.target.value)}
                 className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold"
               >
-                <option value="Enrollment Proof (إثبات قيد)">Enrollment Proof (إثبات قيد - 50 EGP)</option>
-                <option value="Official Transcript (بيان درجات معتمد)">Official Transcript (بيان درجات - 100 EGP)</option>
-                <option value="Military 2-Gond Certificate (نموذج 2 جند)">Military 2-Gond Certificate (نموذج 2 جند - 50 EGP)</option>
-                <option value="Student ID Card Replacement (بدل فاقد كارنيه)">Student ID Replacement (بدل فاقد كارنيه - 75 EGP)</option>
+                <option value={t('ui.sis_pages_RequestsAndDocsPage.doc_opt_enrollment')}>{t('ui.sis_pages_RequestsAndDocsPage.doc_opt_enrollment_label')}</option>
+                <option value={t('ui.sis_pages_RequestsAndDocsPage.doc_opt_transcript')}>{t('ui.sis_pages_RequestsAndDocsPage.doc_opt_transcript_label')}</option>
+                <option value={t('ui.sis_pages_RequestsAndDocsPage.doc_opt_military')}>{t('ui.sis_pages_RequestsAndDocsPage.doc_opt_military_label')}</option>
+                <option value={t('ui.sis_pages_RequestsAndDocsPage.doc_opt_id_card')}>{t('ui.sis_pages_RequestsAndDocsPage.doc_opt_id_card_label')}</option>
               </select>
               <button
                 type="submit"
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>{isAr ? 'تقديم طلب' : 'Request Document'}</span>
+                <span>{t('ui.sis_pages_RequestsAndDocsPage.request_document')}</span>
               </button>
             </form>
 
@@ -169,7 +169,7 @@ export const RequestsAndDocsPage: React.FC = () => {
             <form onSubmit={handleSubmitExcuse} className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-3 text-xs">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <Stethoscope className="w-4 h-4 text-blue-600" />
-                <span>{isAr ? 'تقديم عذر غياب مرضي' : 'Submit Absence Excuse Petition'}</span>
+                <span>{t('ui.sis_pages_RequestsAndDocsPage.submit_absence_excuse_petition')}</span>
               </h2>
               <div className="grid grid-cols-2 gap-2">
                 <select
@@ -193,19 +193,19 @@ export const RequestsAndDocsPage: React.FC = () => {
                 required
                 value={excReason}
                 onChange={(e) => setExcReason(e.target.value)}
-                placeholder={isAr ? 'تفاصيل العذر الطبي أو المستند المرفق...' : 'Describe medical/emergency reason & clinic report reference...'}
+                placeholder={t('ui.sis_pages_RequestsAndDocsPage.describe_medical_emergency_reaso')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
               />
               <button
                 type="submit"
                 className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold cursor-pointer"
               >
-                {isAr ? 'إرسال لأستاذ المادة' : 'Send to Course Instructor'}
+                {t('ui.sis_pages_RequestsAndDocsPage.send_to_course_instructor')}
               </button>
             </form>
 
             <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">{isAr ? 'سجل الأعذار المقدمة' : 'Submitted Excuses'}</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('ui.sis_pages_RequestsAndDocsPage.submitted_excuses')}</h2>
               <div className="divide-y divide-slate-100">
                 {excuses.map((ex) => (
                   <div key={ex.id} className="py-3 space-y-1 text-xs">

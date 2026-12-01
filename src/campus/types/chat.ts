@@ -35,8 +35,8 @@ export interface User {
   materialsSharedCount?: number;
 }
 
-export type ChannelCategory = 'announcements' | 'faculty' | 'courses' | 'cohort' | 'study-squads' | 'direct-messages';
-export type ChannelType = 'broadcast' | 'course' | 'squad' | 'social' | 'dm';
+export type ChannelCategory = 'announcements' | 'faculty' | 'courses' | 'cohort' | 'study-squads' | 'teams' | 'direct-messages';
+export type ChannelType = 'broadcast' | 'course' | 'squad' | 'team' | 'social' | 'dm';
 
 export interface Channel {
   id: string;
@@ -88,6 +88,62 @@ export interface ThreadReply {
   reactions?: { emoji: string; count: number; users: string[] }[];
 }
 
+export type CustomMessagePayload =
+  | {
+      type: 'team_invite';
+      courseCode: string;
+      teamName: string;
+      inviteCode: string;
+      currentSize: number;
+      maxSize: number;
+      status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+    }
+  | {
+      type: 'team_join_request';
+      courseCode: string;
+      postTitle: string;
+      requesterName: string;
+      status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+    }
+  | {
+      type: 'assignment_ref';
+      courseCode: string;
+      title: string;
+      dueDate: string;
+      statusLabel: string;
+      submittedBy?: string;
+    }
+  | {
+      type: 'session_rsvp';
+      title: string;
+      dateTime: string;
+      location: string;
+      goingNames: string[];
+      myRsvp?: 'going' | 'cant';
+    }
+  | {
+      type: 'binding_vote';
+      question: string;
+      deadline: string;
+      requiredVoters: { id: string; name: string }[];
+      options: { id: string; text: string; voterIds: string[] }[];
+      isClosed?: boolean;
+    }
+  | {
+      type: 'office_hours_booked';
+      staffName: string;
+      courseCode?: string;
+      dayTime: string;
+      location: string;
+      topic: string;
+      status: 'confirmed' | 'cancelled';
+    }
+  | {
+      type: 'system_event';
+      text: string;
+      textAr?: string;
+    };
+
 export interface Message {
   id: string;
   channelId: string;
@@ -98,6 +154,7 @@ export interface Message {
   attachments?: Attachment[];
   reactions?: { emoji: string; count: number; users: string[] }[];
   poll?: Poll;
+  custom?: CustomMessagePayload;
   threadCount?: number;
   threadReplies?: ThreadReply[];
   threadLocked?: boolean;

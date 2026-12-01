@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { initialAiTutorChat } from '../data/campusExtendedData';
 import { AiTutorMessage } from '../types/campusLife';
-import { useTranslation } from '../context/LanguageContext';
+import { useTranslation } from '../../shared/LanguageContext';
 import { 
   Bot, 
   Send, 
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const AiTutorPage: React.FC = () => {
-  const { t, language } = useTranslation();
+  const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const [messages, setMessages] = useState<AiTutorMessage[]>(initialAiTutorChat);
   const [inputText, setInputText] = useState('');
@@ -44,42 +44,12 @@ export const AiTutorPage: React.FC = () => {
       let reply = '';
       const lower = text.toLowerCase();
 
-      if (text.includes('dynamic programming') || text.includes('ديناميكية') || lower.includes('memoization')) {
-        reply = isAr
-          ? `الفرق الأساسي بين التذكر التنازلي (Memoization) والجدولة التصاعدية (Tabulation) في البرمجة الديناميكية:
-
-1. **Memoization (Top-Down)**:
-• تبدأ بحل المسألة الكبيرة كما هي بالدوال التراجعية (Recursion).
-• تخزن ناتج كل استدعاء في جدول أو مصفوفة فور حسابه، بحيث لا تعيد حسابه ثانية (Lookup).
-• ميزتها: تحسب فقط الحالات الفرعية المطلوبة فعلياً.
-
-2. **Tabulation (Bottom-Up)**:
-• تبدأ من الحالات القاعدية الصغرى (Base Cases) وتملأ جدولاً بالـ Loops خطوة بخطوة حتى تصل للمسألة الكبرى.
-• ميزتها: تتجنب استهلاك مساحة الـ Stack ولا تسبب Recursion Overflow، وتسمح بضغط الذاكرة إلى مساحة O(W).`
-          : `Dynamic Programming: Memoization vs Tabulation:
-
-1. **Top-Down (Memoization)**:
-• Recursive approach that caches subproblem results.
-• Solves only the necessary states reached by the call graph.
-
-2. **Bottom-Up (Tabulation)**:
-• Iterative table filling starting from base cases.
-• Avoids call stack overhead and enables O(W) 1D array space optimization.`;
-      } else if (text.includes('xv6') || lower.includes('context switch') || text.includes('سياق')) {
-        reply = isAr
-          ? `في نظام التشغيل xv6، يتم تبديل سياق العمليات (Process Context Switching) عبر دالة \`swtch.S\` المكتوبة بلغة التجميع (x86 Assembly):
-
-1. يتم حفظ سجلات المعالج الخاصة بالعملية القديمة (\`%ebp, %ebx, %esi, %edi\`) داخل هيكل \`struct context\` على الـ Kernel Stack.
-2. يتم تغيير مؤشر الـ Stack (\`%esp\`) ليشير إلى سياق العملية الجديدة أو سياق المجدول (\`scheduler\`).
-3. عند تنفيذ أمر \`ret\`، يقفز المعالج إلى عنوان العودة المسجل في سياق العملية الجديدة!`
-          : `In xv6, context switching is implemented in assembly by \`swtch.S\`:
-1. Callee-saved registers (\`%ebp, %ebx, %esi, %edi\`) are pushed onto the current process kernel stack.
-2. Stack pointer \`%esp\` is swapped to point to the target context.
-3. Returning (\`ret\`) pops the saved return address for the new process!`;
+      if (text.includes('dynamic programming') || text.includes(t('ui.campus_pages_AiTutorPage.kw_dp')) || lower.includes('memoization')) {
+        reply = t('ui.campus_pages_AiTutorPage.dynamic_programming_memoization_');
+      } else if (text.includes('xv6') || lower.includes('context switch') || text.includes(t('ui.campus_pages_AiTutorPage.kw_context'))) {
+        reply = t('ui.campus_pages_AiTutorPage.xv6_context_switch_reply');
       } else {
-        reply = isAr
-          ? `سؤال ممتاز! لقد قمت بتحليل المفاهيم المتعلقة بهذا الموضوع من مذكرات محاضراتك. يمكنك سؤالي عن شرح أي كود برمجي، أو إنشاء كويز تدريبي تجريبي لاختبار فهمك قبل امتحانات الميدترم.`
-          : `Great question! I have referenced your course syllabus and lecture slides. Ask me to break down any algorithm, trace a code snippet, or generate practice questions!`;
+        reply = t('ui.campus_pages_AiTutorPage.great_question_i_have_referenced');
       }
 
       const botMsg: AiTutorMessage = {
@@ -106,16 +76,14 @@ export const AiTutorPage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black text-slate-900">
-                  {isAr ? 'مساعد المذاكرة الذكي (AI Course Tutor)' : 'AI Course Tutor & Companion'}
+                  {t('ui.campus_pages_AiTutorPage.ai_course_tutor_companion')}
                 </h2>
                 <span className="text-[10px] bg-teal-50 text-teal-800 font-bold px-2 py-0.5 rounded-full border border-teal-200">
-                  {isAr ? 'مدرب على مقرراتك الرسمية' : 'Trained on Faculty Slides'}
+                  {t('ui.campus_pages_AiTutorPage.trained_on_faculty_slides')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                {isAr
-                  ? 'يشرح لك الخوارزميات ونظم التشغيل والتعلم العميق، ويحلل معك مسائل الامتحانات السابقة.'
-                  : 'Explains complex algorithms, OS internals, and generates custom quiz drills.'}
+                {t('ui.campus_pages_AiTutorPage.explains_complex_algorithms_os_i')}
               </p>
             </div>
           </div>
@@ -157,7 +125,7 @@ export const AiTutorPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-3 mb-1.5 opacity-70 text-[10px]">
                   <span className="font-bold">
-                    {isTutor ? (isAr ? 'مساعد المذاكرة الذكي' : 'AI Study Companion') : (isAr ? 'أنت' : 'You')}
+                    {isTutor ? (t('ui.campus_pages_AiTutorPage.ai_study_companion')) : (t('ui.campus_pages_AiTutorPage.you'))}
                   </span>
                   <span>{m.timestamp}</span>
                 </div>
@@ -193,7 +161,7 @@ export const AiTutorPage: React.FC = () => {
               <span className="w-1.5 h-1.5 bg-teal-600 rounded-full animate-bounce [animation-delay:0.2s]" />
               <span className="w-1.5 h-1.5 bg-teal-600 rounded-full animate-bounce [animation-delay:0.4s]" />
               <span className="text-[11px] font-medium text-slate-500 ml-1">
-                {isAr ? 'المساعد الذكي يبحث في سلايدات المقررات...' : 'Tutor searching lecture slides...'}
+                {t('ui.campus_pages_AiTutorPage.tutor_searching_lecture_slides')}
               </span>
             </div>
           </div>
@@ -214,9 +182,7 @@ export const AiTutorPage: React.FC = () => {
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder={
-              isAr
-                ? 'اسأل عن أي مفهوم أو كود في مقرراتك (مثال: اشرح لي خوارزمية ديكسترا بالتفصيل)...'
-                : 'Ask about any lecture concept or algorithm (e.g. Explain Dijkstra step by step)...'
+              t('ui.campus_pages_AiTutorPage.ask_about_any_lecture_concept_or')
             }
             className="flex-1 bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none px-2"
           />
