@@ -758,7 +758,11 @@
       "lab_10": "Lab (/10)",
       "total_40": "Total (/40)",
       "approve_adjust": "Approve & Adjust",
-      "reject": "Reject"
+      "reject": "Reject",
+      "save_ta_draft": "Save Lab & Quiz Draft",
+      "ta_grading_notice": "TA Mode: You can enter Quiz and Lab scores and save drafts. Midterm scores, SIS publishing, and appeal decisions require Professor authorization.",
+      "ta_draft_saved": "Lab & Quiz draft scores saved for Professor review.",
+      "professor_only_decision": "Professor Approval Required"
     },
     "faculty_pages_MaterialsPage": {
       "course_materials_folders": "Course Materials & Folders",

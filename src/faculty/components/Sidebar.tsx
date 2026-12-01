@@ -36,7 +36,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       icon: Award,
       badge: '2',
       badgeClassName: 'bg-amber-50 text-amber-700 border border-amber-200',
-      profOnly: true,
     },
     { to: '/faculty/assignments', label: t('nav.assignments'), icon: ClipboardList },
     { to: '/faculty/materials', label: t('nav.materials'), icon: FolderGit2 },

@@ -19,10 +19,13 @@ import {
   mockFacultyForumItems,
 } from '../data/facultyData';
 import { useTranslation } from '../../shared/LanguageContext';
+import { useRole } from '../../shared/RoleContext';
 
 export const DashboardPage: React.FC = () => {
   const { t, language } = useTranslation('faculty');
+  const { role } = useRole();
   const isAr = language === 'ar';
+  const isTA = role === 'ta';
 
   const pendingAppeals = mockGradeAppeals.filter((a) => a.status === 'pending');
   const atRiskStudents = mockStudentRoster.filter(
@@ -31,7 +34,14 @@ export const DashboardPage: React.FC = () => {
   const pendingAdvising = mockAdvisingRequests.filter((r) => r.status !== 'approved');
   const unverifiedQuestions = mockFacultyForumItems.filter((q) => !q.isVerified);
 
-  const displayName = isAr ? mockFacultyProfile.nameAr : mockFacultyProfile.name;
+  const taInfo = mockFacultyProfile.teachingAssistants[0];
+  const displayName = isTA
+    ? isAr
+      ? taInfo.nameAr
+      : taInfo.name
+    : isAr
+      ? mockFacultyProfile.nameAr
+      : mockFacultyProfile.name;
 
   return (
     <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50">
@@ -48,12 +58,14 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <Link
-              to="/faculty/advising"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
-            >
-              <span>{t('ui.faculty_pages_DashboardPage.post_opportunity')}</span>
-            </Link>
+            {!isTA && (
+              <Link
+                to="/faculty/advising"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+              >
+                <span>{t('ui.faculty_pages_DashboardPage.post_opportunity')}</span>
+              </Link>
+            )}
             <Link
               to="/faculty/attendance"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"

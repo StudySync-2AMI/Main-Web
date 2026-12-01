@@ -4,13 +4,18 @@ import { useRole, UserRole } from '../RoleContext';
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
+  fallbackTo?: string;
   children: React.ReactNode;
 }
 
-export const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, children }) => {
+export const RoleGuard: React.FC<RoleGuardProps> = ({
+  allowedRoles,
+  fallbackTo = '/',
+  children,
+}) => {
   const { role } = useRole();
   if (!allowedRoles.includes(role)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={fallbackTo} replace />;
   }
   return <>{children}</>;
 };

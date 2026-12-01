@@ -134,8 +134,22 @@ export const App: React.FC = () => {
                 <Route path="chat" element={<FacultyChat />} />
                 <Route path="forum" element={<FacultyForum />} />
                 <Route path="office-hours" element={<FacultyOfficeHours />} />
-                <Route path="analytics" element={<AnalyticsPage />} />
-                <Route path="advising" element={<AdvisingPage />} />
+                <Route
+                  path="analytics"
+                  element={
+                    <RoleGuard allowedRoles={['professor', 'it_admin']} fallbackTo="/faculty">
+                      <AnalyticsPage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="advising"
+                  element={
+                    <RoleGuard allowedRoles={['professor', 'it_admin']} fallbackTo="/faculty">
+                      <AdvisingPage />
+                    </RoleGuard>
+                  }
+                />
                 <Route path="profile" element={<FacultyProfile />} />
               </Route>
 

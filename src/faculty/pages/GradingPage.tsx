@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Save, FileWarning } from 'lucide-react';
+import { CheckCircle2, XCircle, Save, FileWarning, Lock } from 'lucide-react';
 import { mockFacultyCourses, mockStudentRoster, mockGradeAppeals } from '../data/facultyData';
 import { StudentRosterEntry, GradeAppealRequest } from '../types/faculty';
 import { useTranslation } from '../../shared/LanguageContext';
+import { useRole } from '../../shared/RoleContext';
 
 export const GradingPage: React.FC = () => {
   const { t, language } = useTranslation('faculty');
+  const { role } = useRole();
   const isAr = language === 'ar';
+  const isTA = role === 'ta';
 
   const [tab, setTab] = useState<'yearwork' | 'appeals'>('yearwork');
   const [selectedCourse, setSelectedCourse] = useState(mockFacultyCourses[0].code);
@@ -111,13 +114,26 @@ export const GradingPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{t('ui.faculty_pages_GradingPage.publish_to_student_sis')}</span>
+                <span>
+                  {isTA
+                    ? t('ui.faculty_pages_GradingPage.save_ta_draft')
+                    : t('ui.faculty_pages_GradingPage.publish_to_student_sis')}
+                </span>
               </button>
             </div>
 
+            {isTA && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs font-medium text-amber-900 flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span>{t('ui.faculty_pages_GradingPage.ta_grading_notice')}</span>
+              </div>
+            )}
+
             {publishedBanner && (
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-emerald-800">
-                {t('ui.faculty_pages_GradingPage.year_work_marks_published_to_stu')}
+                {isTA
+                  ? t('ui.faculty_pages_GradingPage.ta_draft_saved')
+                  : t('ui.faculty_pages_GradingPage.year_work_marks_published_to_stu')}
               </div>
             )}
 
@@ -157,9 +173,12 @@ export const GradingPage: React.FC = () => {
                             type="number"
                             min={0}
                             max={20}
+                            disabled={isTA}
                             value={s.midtermScore}
                             onChange={(e) => updateScore(s.studentId, 'midtermScore', Number(e.target.value), 20)}
-                            className="w-16 px-2 py-1 border border-slate-200 rounded-lg font-mono text-center focus:outline-none focus:border-blue-500"
+                            className={`w-16 px-2 py-1 border border-slate-200 rounded-lg font-mono text-center focus:outline-none ${
+                              isTA ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'focus:border-blue-500'
+                            }`}
                           />
                         </td>
                         <td className="px-4 py-3">
@@ -213,24 +232,31 @@ export const GradingPage: React.FC = () => {
 
                 <div className="flex items-center gap-2 shrink-0">
                   {appeal.status === 'pending' ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => resolveAppeal(appeal.id, 'approved')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{t('ui.faculty_pages_GradingPage.approve_adjust')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => resolveAppeal(appeal.id, 'rejected')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold cursor-pointer"
-                      >
-                        <XCircle className="w-3.5 h-3.5" />
-                        <span>{t('ui.faculty_pages_GradingPage.reject')}</span>
-                      </button>
-                    </>
+                    isTA ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+                        <Lock className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{t('ui.faculty_pages_GradingPage.professor_only_decision')}</span>
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => resolveAppeal(appeal.id, 'approved')}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{t('ui.faculty_pages_GradingPage.approve_adjust')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => resolveAppeal(appeal.id, 'rejected')}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold cursor-pointer"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>{t('ui.faculty_pages_GradingPage.reject')}</span>
+                        </button>
+                      </>
+                    )
                   ) : (
                     <span
                       className={`text-xs font-bold px-3 py-1 rounded-lg border ${
