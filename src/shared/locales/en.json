@@ -42,7 +42,9 @@
       "subtitle": "1-click persona switcher",
       "demoBadge": "Demo",
       "footer": "Each persona opens its live workspace with interconnected academic records across Student, Faculty & Admin portals."
-    }
+    },
+    "brandName": "StudySync",
+    "brandSubtitle": "University Academic & Campus Platform"
   },
   "ui": {
     "admin_ItAdminPage": {
