@@ -13,6 +13,7 @@ Read these rules before editing any file. Follow the task-specific playbooks in 
   2. **Allow a one-time exception for this task only**
   3. **Update `AGENTS.md` / `docs/agents/` permanently to change the rule**
 - dont use local language conditioning for ui strings, instead use t() function to get the localized string and then use it in the component.
+- NEVER add a `t(...)` placeholder tag/key in any component without immediately adding its real English and Arabic translations to **both** `src/shared/locales/en.json` and `src/shared/locales/ar.json` in the same task. Every `t(...)` key MUST resolve to a real translated string, never a raw key path.
 - If the user asks to do something, always use ask_question to ask the user what to do, don't just do it for them.
 - always make sure there are no dead ends for users in the website, they should be able to go back or forward to other pages from any page.
 - the mobile view should be responsive and should work on all screen sizes.
@@ -40,10 +41,11 @@ Whenever the user states a preference, convention, or correction that is **not y
    - `ONLY` valid uses of `isAr` / `language === 'ar'` in components: selecting `*Ar` fields on bilingual mock objects (`isAr ? item.titleAr : item.title`), toggling `setLanguage`, or setting `dir`.
    - Zero Arabic characters (`[\u0600-\u06FF]`) in `.tsx` files or `.ts` type files.
 
-2. **Single Global i18n Source of Truth**
+2. **Single Global i18n Source of Truth (Zero Untranslated `t()` Keys)**
    - Import `useTranslation` or `useSharedLanguage` ONLY from `src/shared/LanguageContext.tsx`.
    - `NEVER` create portal-level `locales/` folders or `LanguageContext.tsx` files.
-   - Always run `npm run i18n:check` after touching any locale JSON.
+   - `NEVER` add a `t(...)` placeholder key in `.tsx`/`.ts` without adding its actual English and Arabic values to **both** `src/shared/locales/en.json` and `src/shared/locales/ar.json` in the same change.
+   - Always run `npm run i18n:check` after touching any locale JSON and verify every newly added `t(...)` key exists in both files.
 
 3. **Keep Mock Data Out of Components**
    - `NEVER` define `INITIAL_*`, `DEFAULT_*`, `SAMPLE_*`, or `POSTS` arrays inside `.tsx` files.

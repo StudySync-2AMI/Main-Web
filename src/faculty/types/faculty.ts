@@ -45,6 +45,11 @@ export interface StudentRosterEntry {
   nameAr: string;
   avatar: string;
   courseCode: string;
+  sectionGroup: string;
+  lecturesTotal: number;
+  lecturesAttended: number;
+  sectionsTotal: number;
+  sectionsAttended: number;
   totalSessions: number;
   attendedSessions: number;
   absentSessions: number;
@@ -93,6 +98,11 @@ export interface FacultyChannelMessage {
   timestamp: string;
   pinned?: boolean;
   threadLocked?: boolean;
+  attachment?: {
+    fileName: string;
+    fileSize: string;
+    materialType: 'lecture' | 'lab' | 'summary' | 'assignment';
+  };
   replies: {
     id: string;
     senderName: string;

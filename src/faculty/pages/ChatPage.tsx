@@ -1,41 +1,101 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Volume2, Hash, Send, Lock, Unlock, MessageSquare } from 'lucide-react';
+import {
+  Volume2,
+  Hash,
+  Send,
+  Lock,
+  Unlock,
+  MessageSquare,
+  Paperclip,
+  FileText,
+  X,
+  CheckCircle2,
+} from 'lucide-react';
 import {
   mockFacultyChannels,
+  mockFacultyCourses,
   mockFacultyMessages,
   mockFacultyProfile,
 } from '../data/facultyData';
 import { FacultyChannel, FacultyChannelMessage } from '../types/faculty';
 import { useTranslation } from '../../shared/LanguageContext';
+import { useRole } from '../../shared/RoleContext';
+import { publishMaterialFromChat } from '../../shared/courseMaterialsStore';
 
-export const ChatPage: React.FC = () => {
+interface ChatPageProps {
+  embeddedChannelId?: string;
+}
+
+export const ChatPage: React.FC<ChatPageProps> = ({ embeddedChannelId }) => {
   const [searchParams] = useSearchParams();
   const { t, language } = useTranslation('faculty');
+  const { role } = useRole();
   const isAr = language === 'ar';
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [channels, setChannels] = useState<FacultyChannel[]>(mockFacultyChannels);
-  const [activeId, setActiveId] = useState(searchParams.get('channel') || channels[0].id);
+  const [activeId, setActiveId] = useState(
+    embeddedChannelId || searchParams.get('channel') || channels[0].id
+  );
   const [messagesMap, setMessagesMap] = useState<Record<string, FacultyChannelMessage[]>>(mockFacultyMessages);
   const [text, setText] = useState('');
+  const [pendingAttachment, setPendingAttachment] = useState<{
+    fileName: string;
+    fileSize: string;
+    materialType: 'lecture' | 'lab' | 'summary' | 'assignment';
+  } | null>(null);
   const [replyTargetId, setReplyTargetId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
 
-  const activeChannel = channels.find((c) => c.id === activeId) || channels[0];
+  const resolvedChannelId = embeddedChannelId || activeId;
+  const activeChannel =
+    channels.find((c) => c.id === resolvedChannelId) || channels[0];
   const msgs = messagesMap[activeChannel.id] || [];
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const sizeMb = Math.max(0.1, file.size / (1024 * 1024)).toFixed(1);
+    setPendingAttachment({
+      fileName: file.name,
+      fileSize: `${sizeMb} MB`,
+      materialType: 'lecture',
+    });
+    e.target.value = '';
+  };
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim() && !pendingAttachment) return;
+
+    const courseObj = mockFacultyCourses.find(
+      (c) => c.code === activeChannel.courseCode
+    );
+
+    if (pendingAttachment) {
+      publishMaterialFromChat({
+        courseCode: activeChannel.courseCode || 'GENERAL',
+        courseName: courseObj ? courseObj.title : activeChannel.name,
+        title: text.trim() || pendingAttachment.fileName.replace(/\.[^.]+$/, ''),
+        type: pendingAttachment.materialType,
+        uploadedBy: mockFacultyProfile.name,
+        uploaderRole: role === 'ta' ? 'ta' : 'doctor',
+        fileName: pendingAttachment.fileName,
+        fileSize: pendingAttachment.fileSize,
+      });
+    }
+
     const newMsg: FacultyChannelMessage = {
       id: 'fm-' + Date.now(),
       channelId: activeChannel.id,
       senderName: mockFacultyProfile.name,
-      senderRole: 'doctor',
+      senderRole: role === 'ta' ? 'ta' : 'doctor',
       avatar: mockFacultyProfile.avatar,
-      content: text.trim(),
+      content: text.trim() || pendingAttachment?.fileName || '',
       timestamp: 'Just now',
       pinned: activeChannel.isBroadcastOnly,
+      attachment: pendingAttachment || undefined,
       replies: [],
     };
     setMessagesMap((prev) => ({
@@ -43,6 +103,7 @@ export const ChatPage: React.FC = () => {
       [activeChannel.id]: [...(prev[activeChannel.id] || []), newMsg],
     }));
     setText('');
+    setPendingAttachment(null);
   };
 
   const handleToggleThreadsLock = () => {
@@ -80,39 +141,41 @@ export const ChatPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex min-w-0 h-full overflow-hidden bg-slate-50">
-      {/* Channels Sidebar */}
-      <aside className="hidden md:flex w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 flex-col h-full shrink-0">
-        <div className="p-3 border-b border-slate-200">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {t('ui.faculty_pages_ChatPage.channels_broadcasts')}
-          </h2>
-        </div>
+      {/* Channels Sidebar (hidden when embedded inside a specific course) */}
+      {!embeddedChannelId && (
+        <aside className="hidden md:flex w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 flex-col h-full shrink-0">
+          <div className="p-3 border-b border-slate-200">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              {t('ui.faculty_pages_ChatPage.channels_broadcasts')}
+            </h2>
+          </div>
 
-        <div className="p-2 space-y-1 flex-1 overflow-y-auto">
-          {channels.map((ch) => (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => setActiveId(ch.id)}
-              className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between text-left rtl:text-right cursor-pointer transition-colors ${
-                ch.id === activeChannel.id
-                  ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200'
-                  : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                {ch.isBroadcastOnly ? (
-                  <Volume2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                ) : (
-                  <Hash className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                )}
-                <span className="truncate">{isAr ? ch.nameAr : ch.name}</span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono shrink-0">{ch.memberCount}</span>
-            </button>
-          ))}
-        </div>
-      </aside>
+          <div className="p-2 space-y-1 flex-1 overflow-y-auto">
+            {channels.map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setActiveId(ch.id)}
+                className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between text-left rtl:text-right cursor-pointer transition-colors ${
+                  ch.id === activeChannel.id
+                    ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  {ch.isBroadcastOnly ? (
+                    <Volume2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  ) : (
+                    <Hash className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  )}
+                  <span className="truncate">{isAr ? ch.nameAr : ch.name}</span>
+                </div>
+                <span className="text-[10px] text-slate-400 font-mono shrink-0">{ch.memberCount}</span>
+              </button>
+            ))}
+          </div>
+        </aside>
+      )}
 
       {/* Main Channel Stage */}
       <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
@@ -192,6 +255,20 @@ export const ChatPage: React.FC = () => {
 
               <p className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{msg.content}</p>
 
+              {msg.attachment && (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-blue-50/70 border border-blue-200 rounded-xl px-3 py-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span className="font-bold text-slate-900 truncate">{msg.attachment.fileName}</span>
+                    <span className="text-[11px] text-slate-500">({msg.attachment.fileSize})</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <CheckCircle2 className="w-3 h-3" />
+                    {t('ui.faculty_pages_ChatPage.auto_synced_to_materials')}
+                  </span>
+                </div>
+              )}
+
               {msg.replies.length > 0 && (
                 <div className="pl-4 rtl:pl-0 rtl:pr-4 border-l-2 rtl:border-l-0 rtl:border-r-2 border-slate-200 space-y-2 pt-1">
                   {msg.replies.map((r) => (
@@ -227,8 +304,56 @@ export const ChatPage: React.FC = () => {
           ))}
         </div>
 
-        <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200">
+        <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200 space-y-2">
+          {pendingAttachment && (
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                <span className="font-bold text-slate-900 truncate">{pendingAttachment.fileName}</span>
+                <span className="text-[11px] text-slate-500">({pendingAttachment.fileSize})</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={pendingAttachment.materialType}
+                  onChange={(e) =>
+                    setPendingAttachment({
+                      ...pendingAttachment,
+                      materialType: e.target.value as 'lecture' | 'lab' | 'summary' | 'assignment',
+                    })
+                  }
+                  className="text-[11px] font-semibold bg-white border border-blue-200 rounded-lg px-2 py-1 text-slate-800"
+                >
+                  <option value="lecture">{t('ui.faculty_pages_ChatPage.material_type_lecture')}</option>
+                  <option value="lab">{t('ui.faculty_pages_ChatPage.material_type_lab')}</option>
+                  <option value="summary">{t('ui.faculty_pages_ChatPage.material_type_summary')}</option>
+                  <option value="assignment">{t('ui.faculty_pages_ChatPage.material_type_assignment')}</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setPendingAttachment(null)}
+                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl p-1.5 focus-within:border-blue-500">
+            <input
+              ref={fileInputRef}
+              type="file"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title={t('ui.faculty_pages_ChatPage.attach_material')}
+              className="p-2 text-slate-500 hover:text-blue-600 hover:bg-white rounded-lg cursor-pointer transition-colors"
+            >
+              <Paperclip className="w-4 h-4" />
+            </button>
             <input
               type="text"
               value={text}
@@ -242,7 +367,7 @@ export const ChatPage: React.FC = () => {
             />
             <button
               type="submit"
-              disabled={!text.trim()}
+              disabled={!text.trim() && !pendingAttachment}
               className="p-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-lg cursor-pointer"
             >
               <Send className="w-4 h-4 rtl:rotate-180" />

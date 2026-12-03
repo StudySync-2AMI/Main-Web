@@ -45,14 +45,10 @@ const SisProfile = lazyNamed(() => import('./sis/pages/ProfilePage'), 'ProfilePa
 
 // Faculty: Professor & TA (lazy)
 const FacultyDashboard = lazyNamed(() => import('./faculty/pages/DashboardPage'), 'DashboardPage');
-const FacultyAttendance = lazyNamed(() => import('./faculty/pages/AttendancePage'), 'AttendancePage');
-const GradingPage = lazyNamed(() => import('./faculty/pages/GradingPage'), 'GradingPage');
-const FacultyAssignments = lazyNamed(() => import('./faculty/pages/AssignmentsPage'), 'AssignmentsPage');
-const FacultyMaterials = lazyNamed(() => import('./faculty/pages/MaterialsPage'), 'MaterialsPage');
+const FacultyCourseWorkspace = lazyNamed(() => import('./faculty/pages/CourseWorkspacePage'), 'CourseWorkspacePage');
 const FacultyChat = lazyNamed(() => import('./faculty/pages/ChatPage'), 'ChatPage');
 const FacultyForum = lazyNamed(() => import('./faculty/pages/ForumPage'), 'ForumPage');
 const FacultyOfficeHours = lazyNamed(() => import('./faculty/pages/OfficeHoursPage'), 'OfficeHoursPage');
-const AnalyticsPage = lazyNamed(() => import('./faculty/pages/AnalyticsPage'), 'AnalyticsPage');
 const AdvisingPage = lazyNamed(() => import('./faculty/pages/AdvisingPage'), 'AdvisingPage');
 const FacultyProfile = lazyNamed(() => import('./faculty/pages/ProfilePage'), 'ProfilePage');
 
@@ -127,21 +123,14 @@ export const App: React.FC = () => {
                 }
               >
                 <Route index element={<FacultyDashboard />} />
-                <Route path="attendance" element={<FacultyAttendance />} />
-                <Route path="grading" element={<GradingPage />} />
-                <Route path="assignments" element={<FacultyAssignments />} />
-                <Route path="materials" element={<FacultyMaterials />} />
+                <Route path="courses" element={<FacultyCourseWorkspace />} />
+                <Route path="attendance" element={<Navigate to="/faculty/courses?tab=attendance" replace />} />
+                <Route path="grading" element={<Navigate to="/faculty/courses?tab=grading" replace />} />
+                <Route path="assignments" element={<Navigate to="/faculty/courses?tab=assignments" replace />} />
                 <Route path="chat" element={<FacultyChat />} />
                 <Route path="forum" element={<FacultyForum />} />
                 <Route path="office-hours" element={<FacultyOfficeHours />} />
-                <Route
-                  path="analytics"
-                  element={
-                    <RoleGuard allowedRoles={['professor', 'it_admin']} fallbackTo="/faculty">
-                      <AnalyticsPage />
-                    </RoleGuard>
-                  }
-                />
+                <Route path="analytics" element={<Navigate to="/faculty/courses?tab=analytics" replace />} />
                 <Route
                   path="advising"
                   element={

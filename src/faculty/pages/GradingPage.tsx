@@ -5,19 +5,26 @@ import { StudentRosterEntry, GradeAppealRequest } from '../types/faculty';
 import { useTranslation } from '../../shared/LanguageContext';
 import { useRole } from '../../shared/RoleContext';
 
-export const GradingPage: React.FC = () => {
+interface GradingPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const GradingPage: React.FC<GradingPageProps> = ({ embeddedCourseCode }) => {
   const { t, language } = useTranslation('faculty');
   const { role } = useRole();
   const isAr = language === 'ar';
   const isTA = role === 'ta';
 
   const [tab, setTab] = useState<'yearwork' | 'appeals'>('yearwork');
-  const [selectedCourse, setSelectedCourse] = useState(mockFacultyCourses[0].code);
+  const [selectedCourse, setSelectedCourse] = useState(
+    embeddedCourseCode || mockFacultyCourses[0].code
+  );
+  const activeCourse = embeddedCourseCode || selectedCourse;
   const [roster, setRoster] = useState<StudentRosterEntry[]>(mockStudentRoster);
   const [appeals, setAppeals] = useState<GradeAppealRequest[]>(mockGradeAppeals);
   const [publishedBanner, setPublishedBanner] = useState(false);
 
-  const courseStudents = roster.filter((s) => s.courseCode === selectedCourse);
+  const courseStudents = roster.filter((s) => s.courseCode === activeCourse);
 
   const updateScore = (
     studentId: string,
@@ -28,7 +35,7 @@ export const GradingPage: React.FC = () => {
     const clamped = Math.max(0, Math.min(max, isNaN(value) ? 0 : value));
     setRoster((prev) =>
       prev.map((s) =>
-        s.studentId === studentId && s.courseCode === selectedCourse
+        s.studentId === studentId && s.courseCode === activeCourse
           ? { ...s, [field]: clamped }
           : s
       )

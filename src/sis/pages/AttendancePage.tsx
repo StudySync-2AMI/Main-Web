@@ -1,16 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { mockAttendanceRecords } from '../data/academicExtendedData';
+import { mockStudentProfile } from '../data/sisData';
 import { CourseAttendance } from '../types/academicDetails';
 import { useTranslation } from '../../shared/LanguageContext';
-import { 
-  AlertTriangle, 
-  CheckCircle2, 
-  Clock, 
-  FilePlus, 
-  ShieldAlert, 
-  Printer, 
+import {
+  ATTENDANCE_UPDATED_EVENT,
+  AttendanceSession,
+  AttendanceSessionType,
+  checkInWithSessionCode,
+  getActiveAttendanceSessions,
+  getStudentCourseCheckInTypes,
+} from '../../shared/attendanceSessionStore';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  FilePlus,
+  ShieldAlert,
+  Printer,
   Info,
-  CalendarCheck
+  CalendarCheck,
+  QrCode,
+  Smartphone,
 } from 'lucide-react';
 
 export const AttendancePage: React.FC = () => {
@@ -22,7 +33,112 @@ export const AttendancePage: React.FC = () => {
     t('ui.sis_pages_AttendancePage.default_excuse_reason')
   );
 
+  const [showCheckInModal, setShowCheckInModal] = useState(false);
+  const [manualCode, setManualCode] = useState('');
+  const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>(() =>
+    getActiveAttendanceSessions()
+  );
+  const [checkedInCourses, setCheckedInCourses] = useState<string[]>([]);
+  const [checkInFeedback, setCheckInFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
   const isAr = language === 'ar';
+
+  useEffect(() => {
+    const syncSessions = () => {
+      const current = getActiveAttendanceSessions();
+      setActiveSessions(current);
+      const checked = current
+        .filter((s) =>
+          s.checkedInStudents.some(
+            (entry) => entry.studentId === mockStudentProfile.academicId
+          )
+        )
+        .map((s) => s.courseCode);
+      setCheckedInCourses((prev) => Array.from(new Set([...prev, ...checked])));
+    };
+
+    syncSessions();
+    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
+    window.addEventListener('storage', syncSessions);
+    return () => {
+      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
+      window.removeEventListener('storage', syncSessions);
+    };
+  }, []);
+
+  const sessionTypeLabel = (type: AttendanceSessionType) => {
+    if (type === 'lab') return t('ui.sis_pages_AttendancePage.session_type_lab');
+    if (type === 'section') return t('ui.sis_pages_AttendancePage.session_type_section');
+    return t('ui.sis_pages_AttendancePage.session_type_lecture');
+  };
+
+  const applyCourseCheckIn = (courseCode: string) => {
+    setCheckedInCourses((prev) =>
+      prev.includes(courseCode) ? prev : [...prev, courseCode]
+    );
+    setRecords((prev) =>
+      prev.map((rec) => {
+        if (rec.courseCode !== courseCode) return rec;
+        const nextTotal = rec.totalLectures + 1;
+        const nextAttended = rec.attendedLectures + 1;
+        const nextPct = Number(((rec.missedLectures / nextTotal) * 100).toFixed(1));
+        const nextStatus: CourseAttendance['warningStatus'] =
+          nextPct >= 25
+            ? 'denied'
+            : nextPct >= 20
+            ? 'warning2'
+            : nextPct >= 15
+            ? 'warning1'
+            : 'safe';
+        return {
+          ...rec,
+          totalLectures: nextTotal,
+          attendedLectures: nextAttended,
+          absencePercentage: nextPct,
+          warningStatus: nextStatus,
+          lastAttended: new Date().toISOString().slice(0, 10),
+        };
+      })
+    );
+  };
+
+  const performCheckIn = (codeToSubmit: string) => {
+    const result = checkInWithSessionCode({
+      code: codeToSubmit,
+      studentId: mockStudentProfile.academicId,
+      studentName: mockStudentProfile.fullName,
+      studentNameAr: mockStudentProfile.fullNameAr,
+    });
+
+    if (!result.ok) {
+      const errorKey =
+        result.reason === 'expired'
+          ? 'ui.sis_pages_AttendancePage.qr_error_expired'
+          : result.reason === 'already_checked_in'
+          ? 'ui.sis_pages_AttendancePage.qr_error_already_checked_in'
+          : 'ui.sis_pages_AttendancePage.qr_error_invalid';
+      setCheckInFeedback({ type: 'error', message: t(errorKey) });
+      return;
+    }
+
+    applyCourseCheckIn(result.session.courseCode);
+    setManualCode('');
+    setCheckInFeedback({
+      type: 'success',
+      message: t('ui.sis_pages_AttendancePage.qr_checkin_success', {
+        course: result.session.courseCode,
+        type: sessionTypeLabel(result.session.sessionType),
+      }),
+    });
+  };
+
+  const handleManualCheckInSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    performCheckIn(manualCode);
+  };
 
   const handleExcuseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +164,18 @@ export const AttendancePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => {
+              setCheckInFeedback(null);
+              setShowCheckInModal(true);
+            }}
+            className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+          >
+            <QrCode className="w-4 h-4 text-blue-400" />
+            <span>{t('ui.sis_pages_AttendancePage.scan_qr_checkin')}</span>
+          </button>
+
           <button
             onClick={() => setShowExcuseModal(true)}
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
@@ -65,6 +192,35 @@ export const AttendancePage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Live Active QR Sessions Banner */}
+      {activeSessions.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Smartphone className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5 text-xs">
+              <span className="font-bold text-blue-950 block">
+                {t('ui.sis_pages_AttendancePage.live_qr_sessions_title', {
+                  count: activeSessions.length,
+                })}
+              </span>
+              <p className="text-[11px] text-blue-800">
+                {t('ui.sis_pages_AttendancePage.live_qr_sessions_desc')}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCheckInFeedback(null);
+              setShowCheckInModal(true);
+            }}
+            className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
+          >
+            {t('ui.sis_pages_AttendancePage.open_qr_scanner')}
+          </button>
+        </div>
+      )}
 
       {/* Rules Notice */}
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3">
@@ -98,9 +254,30 @@ export const AttendancePage: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                    {rec.courseCode}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      {rec.courseCode}
+                    </span>
+                    {checkedInCourses.includes(rec.courseCode) && (
+                      <>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <CheckCircle2 className="w-3 h-3" />
+                          {t('ui.sis_pages_AttendancePage.checked_in_today')}
+                        </span>
+                        {getStudentCourseCheckInTypes(
+                          rec.courseCode,
+                          mockStudentProfile.academicId
+                        ).map((type) => (
+                          <span
+                            key={type}
+                            className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                          >
+                            {sessionTypeLabel(type)}
+                          </span>
+                        ))}
+                      </>
+                    )}
+                  </div>
                   <h4 className="font-bold text-sm text-slate-900 mt-1.5">{rec.courseName}</h4>
                 </div>
 
@@ -146,7 +323,7 @@ export const AttendancePage: React.FC = () => {
               {/* Stats Grid */}
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center text-xs">
                 <div className="bg-slate-50 p-2 rounded-xl border border-slate-200/70">
-                  <span className="block text-[10px] text-slate-400 font-bold">{t('ui.sis_pages_AttendancePage.lectures')}</span>
+                  <span className="block text-[10px] text-slate-400 font-bold">{t('ui.sis_pages_AttendancePage.total_sessions')}</span>
                   <span className="font-bold text-slate-800">{rec.totalLectures}</span>
                 </div>
                 <div className="bg-emerald-50/50 p-2 rounded-xl border border-emerald-200">
@@ -226,6 +403,126 @@ export const AttendancePage: React.FC = () => {
                   className="px-5 py-2 font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-sm cursor-pointer"
                 >
                   {t('ui.sis_pages_AttendancePage.submit_excuse')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile QR Check-In Modal */}
+      {showCheckInModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <QrCode className="w-5 h-5 text-blue-600" />
+                <h3 className="font-bold text-slate-900 text-base">
+                  {t('ui.sis_pages_AttendancePage.mobile_qr_modal_title')}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCheckInModal(false)}
+                className="text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {t('ui.sis_pages_AttendancePage.mobile_qr_modal_desc')}
+            </p>
+
+            {checkInFeedback && (
+              <div
+                className={`p-3 rounded-xl text-xs font-bold border ${
+                  checkInFeedback.type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                }`}
+              >
+                {checkInFeedback.message}
+              </div>
+            )}
+
+            {/* Active Classroom Sessions (Simulates scanning projected QR) */}
+            <div className="space-y-2">
+              <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+                {t('ui.sis_pages_AttendancePage.active_classroom_sessions')}
+              </span>
+              {activeSessions.length === 0 ? (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                  {t('ui.sis_pages_AttendancePage.no_active_qr_sessions')}
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-44 overflow-y-auto">
+                  {activeSessions.map((session) => {
+                    const alreadyChecked = session.checkedInStudents.some(
+                      (entry) => entry.studentId === mockStudentProfile.academicId
+                    );
+                    return (
+                      <div
+                        key={session.id}
+                        className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-extrabold text-slate-900">
+                              {session.courseCode}
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                              {sessionTypeLabel(session.sessionType)}
+                            </span>
+                            {session.sectionLabel && (
+                              <span className="text-[10px] font-semibold text-slate-600">
+                                {session.sectionLabel}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {isAr ? session.courseTitleAr : session.courseTitle}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={alreadyChecked}
+                          onClick={() => performCheckIn(session.code)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 cursor-pointer ${
+                            alreadyChecked
+                              ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                              : 'bg-slate-900 hover:bg-slate-800 text-white'
+                          }`}
+                        >
+                          {alreadyChecked
+                            ? t('ui.sis_pages_AttendancePage.checked_in_badge')
+                            : t('ui.sis_pages_AttendancePage.tap_to_scan')}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Manual Code Fallback */}
+            <form onSubmit={handleManualCheckInSubmit} className="pt-2 border-t border-slate-100 space-y-2 text-xs">
+              <label className="block font-bold text-slate-700">
+                {t('ui.sis_pages_AttendancePage.enter_session_code_label')}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={manualCode}
+                  onChange={(e) => setManualCode(e.target.value)}
+                  placeholder={t('ui.sis_pages_AttendancePage.enter_session_code_placeholder')}
+                  className="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs uppercase focus:outline-none focus:border-blue-600"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-xl cursor-pointer shrink-0"
+                >
+                  {t('ui.sis_pages_AttendancePage.verify_checkin')}
                 </button>
               </div>
             </form>

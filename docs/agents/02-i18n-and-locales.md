@@ -29,4 +29,5 @@
   t('ui.faculty_pages_ForumPage.official_reply_role', { role: q.officialRole || '' })
   ```
 - **Validation**: Always run `npm run i18n:check` after editing JSON files. It enforces 100% key parity between `en.json` and `ar.json`.
+- **Zero Untranslated `t()` Placeholders**: NEVER add a `t('...')` key in a `.tsx`/`.ts` file without immediately adding its real English and Arabic translations in **both** `src/shared/locales/en.json` and `src/shared/locales/ar.json` in the same task. Every `t(...)` key in JSX/TS must resolve to a real string, never a raw key path.
 

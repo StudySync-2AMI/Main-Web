@@ -7,7 +7,7 @@ export type PortalScope = 'campus' | 'sis' | 'faculty';
 const LOCALE_CACHE: Partial<Record<AppLanguage, Record<string, any>>> = {};
 
 async function loadLocale(lang: AppLanguage): Promise<Record<string, any>> {
-  if (LOCALE_CACHE[lang]) return LOCALE_CACHE[lang]!;
+  if (!import.meta.env.DEV && LOCALE_CACHE[lang]) return LOCALE_CACHE[lang]!;
   const mod =
     lang === 'ar'
       ? await import('./locales/ar.json')
@@ -53,6 +53,18 @@ export const SharedLanguageProvider: React.FC<{ children: React.ReactNode }> = (
     loadLocale(language).then((loaded) => {
       if (!cancelled) setDict(loaded);
     });
+
+    if (import.meta.hot) {
+      import.meta.hot.accept(['./locales/en.json', './locales/ar.json'], (mods) => {
+        const [enMod, arMod] = mods || [];
+        if (enMod?.default) LOCALE_CACHE.en = enMod.default;
+        if (arMod?.default) LOCALE_CACHE.ar = arMod.default;
+        if (LOCALE_CACHE[language]) {
+          setDict({ ...LOCALE_CACHE[language]! });
+        }
+      });
+    }
+
     return () => {
       cancelled = true;
     };
