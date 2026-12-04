@@ -71,6 +71,7 @@ Whenever the user states a preference, convention, or correction that is **not y
 | Adding mock data or editing TypeScript interfaces | [04-mock-data-and-types.md](./docs/agents/04-mock-data-and-types.md) |
 | Finishing any task (required checks) | [05-checklist-and-commands.md](./docs/agents/05-checklist-and-commands.md) |
 | Reusable high-signal prompts for this app | [06-prompts.md](./docs/agents/06-prompts.md) |
+| Academic Atelier design tokens & future UI migration blueprint | [07-design-system.md](./docs/agents/07-design-system.md) |
 
 ---
 

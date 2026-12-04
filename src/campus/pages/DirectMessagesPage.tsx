@@ -141,7 +141,7 @@ export const DirectMessagesPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                {activeUser.statusMessage || activeUser.email}
+                {activeUser.department || activeUser.email}
               </p>
             </div>
           </div>

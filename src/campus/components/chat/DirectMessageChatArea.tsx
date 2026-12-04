@@ -69,15 +69,6 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
               alt={recipient.name}
               className="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 hover:ring-teal-500 transition-all shadow-xs"
             />
-            <span
-              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
-                recipient.status === 'online'
-                  ? 'bg-emerald-500'
-                  : recipient.status === 'busy'
-                  ? 'bg-rose-500'
-                  : 'bg-slate-400'
-              }`}
-            />
           </button>
 
           <div>
@@ -102,7 +93,7 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
               )}
             </div>
             <p className="text-[11px] text-slate-400 truncate max-w-xs md:max-w-md">
-              {recipient.statusMessage || recipient.department || recipient.faculty}
+              {recipient.department || recipient.faculty}
             </p>
           </div>
         </div>

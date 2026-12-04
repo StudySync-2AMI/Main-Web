@@ -56,16 +56,16 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       </button>
 
       {open && (
-        <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden">
-          <div className="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-900">
+        <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-[var(--surface-card)] border-2 border-[var(--border-paper)] rounded-xl shadow-[4px_4px_0px_var(--shadow-anchor)] z-50 overflow-hidden">
+          <div className="px-3.5 py-2.5 border-b border-[var(--border-soft)] flex items-center justify-between">
+            <span className="text-xs font-bold text-[var(--ink-primary)]">
               {t(titleKey)} ({unreadCount})
             </span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => setItems((prev) => prev.map((i) => ({ ...i, unread: false })))}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-oxford)] hover:underline cursor-pointer"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span>{t(markAllReadKey)}</span>
@@ -73,7 +73,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             )}
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+          <div className="divide-y divide-[var(--border-soft)] max-h-72 overflow-y-auto">
             {items.map((item) => (
               <button
                 key={item.id}
@@ -83,13 +83,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   setOpen(false);
                   navigate(item.to);
                 }}
-                className={`w-full p-3 text-left rtl:text-right hover:bg-slate-50 transition-colors cursor-pointer flex items-start gap-2.5 ${
-                  item.unread ? 'bg-blue-50/40' : ''
+                className={`w-full p-3 text-left rtl:text-right hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer flex items-start gap-2.5 ${
+                  item.unread ? 'bg-[var(--accent-yellow)]' : ''
                 }`}
               >
                 <span
                   className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                    item.unread ? 'bg-blue-600' : 'bg-transparent'
+                    item.unread ? 'bg-[var(--accent-terracotta)]' : 'bg-transparent'
                   }`}
                 />
                 <div className="min-w-0 flex-1">

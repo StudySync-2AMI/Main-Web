@@ -63,7 +63,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
         avatar: currentUser.avatar,
         name: displayName,
         subtitle: t('ui.campus_components_layout_Sidebar.cs_level_3'),
-        showOnlineDot: true,
       }}
     />
   );

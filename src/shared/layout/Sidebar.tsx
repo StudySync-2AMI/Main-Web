@@ -27,7 +27,6 @@ export interface SidebarProfileFooter {
   name: string;
   subtitle: string;
   subtitleClassName?: string;
-  showOnlineDot?: boolean;
 }
 
 interface SharedSidebarProps {
@@ -53,14 +52,14 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
   const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
   const sidebarContent = (
-    <aside className="w-60 bg-white text-slate-700 flex flex-col h-full border-r rtl:border-r-0 rtl:border-l border-slate-200 shrink-0">
+    <aside className="w-72 max-w-[85vw] lg:w-60 bg-[var(--surface-card)] text-[var(--ink-secondary)] flex flex-col h-full border-r rtl:border-r-0 rtl:border-l border-[var(--border-paper)] shrink-0">
       {/* Mobile Header */}
-      <div className="lg:hidden px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <span className="font-bold text-sm text-slate-900">{mobileTitle}</span>
+      <div className="lg:hidden px-4 py-3 border-b border-[var(--border-paper)] flex items-center justify-between">
+        <span className="atelier-serif font-bold text-sm text-[var(--ink-primary)]">{mobileTitle}</span>
         <button
           type="button"
           onClick={onClose}
-          className="p-1 text-slate-500 hover:text-slate-900 rounded-lg"
+          className="p-1.5 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] rounded-lg cursor-pointer"
           aria-label="Close menu"
         >
           <X className="w-4 h-4" />
@@ -82,10 +81,10 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
               end={item.end}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-colors ${
+                `flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-all ${
                   isActive
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[var(--accent-yellow)] text-[var(--ink-primary)] border border-[var(--border-paper)] font-bold shadow-[2px_2px_0px_var(--shadow-anchor)]'
+                    : 'text-[var(--ink-secondary)] font-medium border border-transparent hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                 }`
               }
             >
@@ -133,11 +132,11 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
       </div>
 
       {/* Profile Footer */}
-      <div className="p-2.5 border-t border-slate-200 bg-slate-50/60">
+      <div className="p-2.5 border-t border-[var(--border-soft)] bg-[var(--surface-subtle)]">
         <Link
           to={profileFooter.to}
           onClick={onClose}
-          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white transition-colors group border border-transparent hover:border-slate-200"
+          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--surface-card)] transition-colors group border border-transparent hover:border-[var(--border-soft)]"
         >
           <div className="relative shrink-0">
             <img
@@ -145,9 +144,6 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
               alt={profileFooter.name}
               className="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200"
             />
-            {profileFooter.showOnlineDot && (
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-            )}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-semibold text-slate-900 truncate">{profileFooter.name}</p>

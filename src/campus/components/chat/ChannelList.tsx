@@ -509,7 +509,7 @@ export const ChannelList: React.FC<ChannelListProps> = ({
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {lastMsg ? lastMsg.text : user.statusMessage || user.faculty}
+                      {lastMsg ? lastMsg.text : user.department || user.faculty}
                     </p>
                   </div>
                 </button>

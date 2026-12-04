@@ -17,7 +17,8 @@ export const SessionQrCode: React.FC<SessionQrCodeProps> = ({
   return (
     <div
       id={id}
-      className={`inline-flex items-center justify-center bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs ${className}`}
+      style={{ backgroundColor: '#ffffff' }}
+      className={`inline-flex items-center justify-center p-2.5 rounded-xl border border-slate-200 shadow-xs ${className}`}
     >
       <QRCodeSVG
         value={value || 'STUDYSYNC'}

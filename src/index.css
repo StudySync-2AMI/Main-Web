@@ -1,13 +1,67 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-paper: #F4EFE6;
+  --surface-card: #FAF6EE;
+  --surface-subtle: #EBE3D3;
+  --surface-docket: #E2D8C3;
+  --border-paper: #3D352E;
+  --border-soft: rgba(61, 53, 46, 0.22);
+  --shadow-anchor: #3D352E;
+  --ink-primary: #28231D;
+  --ink-secondary: #584F45;
+  --ink-muted: #7E7467;
+  --accent-terracotta: #B84224;
+  --accent-terracotta-btn: #E86A46;
+  --accent-oxford: #1E3A5F;
+  --accent-sage: #265935;
+  --accent-amber: #A66A14;
+  --accent-yellow: #FAF0CB;
+}
+
+.dark {
+  --bg-paper: #11151C;
+  --surface-card: #181E27;
+  --surface-subtle: #1F2733;
+  --surface-docket: #151B24;
+  --border-paper: #3A4556;
+  --border-soft: #2E3847;
+  --shadow-anchor: #090B0F;
+  --ink-primary: #F9F7F1;
+  --ink-secondary: #C2C9D6;
+  --ink-muted: #8E99AA;
+  --accent-terracotta: #E76F51;
+  --accent-terracotta-btn: #E86A46;
+  --accent-oxford: #7AA2C7;
+  --accent-sage: #7BB882;
+  --accent-amber: #E2A03F;
+  --accent-yellow: rgba(229, 190, 84, 0.2);
+}
+
 @layer base {
+  html,
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
   }
 
   [dir="rtl"] body {
-    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  [dir="rtl"] h1,
+  [dir="rtl"] h2 {
+    font-family: 'Amiri', Georgia, serif;
   }
 }
 
@@ -16,13 +70,363 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: var(--border-paper);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
+
+/* Global Academic Atelier primitives */
+.atelier-serif {
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
+[dir="rtl"] .atelier-serif {
+  font-family: 'Amiri', Georgia, serif;
+}
+
+.atelier-grain {
+  background-image: radial-gradient(rgba(61, 53, 46, 0.12) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.dark .atelier-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1.2px, transparent 1.2px);
+}
+
+.atelier-card {
+  background-color: var(--surface-card);
+  border: 2px solid var(--border-paper);
+  box-shadow: 4px 4px 0px var(--shadow-anchor);
+}
+
+.atelier-btn {
+  border: 2px solid var(--border-paper);
+  box-shadow: 3px 3px 0px var(--shadow-anchor);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.atelier-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-anchor);
+}
+
+.atelier-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-anchor);
+}
+
+.atelier-stamp {
+  border: 1.5px dashed currentColor;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.atelier-page button[type="submit"] {
+  background-color: var(--accent-terracotta-btn);
+  color: #ffffff;
+  border: 2px solid var(--border-paper);
+  box-shadow: 3px 3px 0px var(--shadow-anchor);
+}
+
+.atelier-page button[type="submit"]:hover {
+  background-color: #d45936;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-anchor);
+}
+
+.atelier-page button[type="submit"]:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-anchor);
+}
+
+/* ============================================================================
+   Global Light & Dark Atelier Harmonization Across All Portals
+   Replaces stark white/neon SaaS utilities with warm stationery & midnight desk
+   ============================================================================ */
+
+/* Canvases & Cards */
+.bg-slate-50,
+.bg-\[\#f8fafc\],
+[class*="bg-slate-50/"] {
+  background-color: var(--bg-paper) !important;
+}
+
+.bg-white,
+[class*="bg-white/"] {
+  background-color: var(--surface-card) !important;
+}
+
+.bg-slate-100,
+[class*="bg-slate-100/"],
+.bg-slate-200,
+[class*="bg-slate-200/"] {
+  background-color: var(--surface-subtle) !important;
+}
+
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-100:hover {
+  background-color: var(--surface-subtle) !important;
+}
+
+.hover\:bg-slate-200:hover {
+  background-color: var(--surface-docket) !important;
+}
+
+.border-slate-200,
+.border-slate-100,
+.border-slate-300 {
+  border-color: var(--border-soft) !important;
+}
+
+.divide-slate-100 > :not(:last-child),
+.divide-slate-200 > :not(:last-child) {
+  border-color: var(--border-soft) !important;
+}
+
+/* Ink & Typography */
+.text-slate-900,
+.text-slate-800 {
+  color: var(--ink-primary) !important;
+}
+
+.text-slate-700,
+.text-slate-600 {
+  color: var(--ink-secondary) !important;
+}
+
+.text-slate-500,
+.text-slate-400 {
+  color: var(--ink-muted) !important;
+}
+
+/* Primary Buttons (replace bright SaaS blue / invisible slate-900 with Oxford & Ink) */
+.bg-blue-600,
+.bg-blue-700 {
+  background-color: #1E3A5F !important;
+  color: #FAF6EE !important;
+}
+
+.hover\:bg-blue-700:hover,
+.hover\:bg-blue-800:hover {
+  background-color: #162C49 !important;
+}
+
+.dark .bg-blue-600,
+.dark .bg-blue-700 {
+  background-color: #2B4C7E !important;
+  color: #F9F7F1 !important;
+}
+
+.dark .hover\:bg-blue-700:hover,
+.dark .hover\:bg-blue-800:hover {
+  background-color: #365D99 !important;
+}
+
+.bg-slate-900 {
+  background-color: #28231D !important;
+  color: #FAF6EE !important;
+}
+
+.dark .bg-slate-900 {
+  background-color: #232C3B !important;
+  color: #F9F7F1 !important;
+  border-color: var(--border-paper) !important;
+}
+
+.dark .hover\:bg-slate-800:hover {
+  background-color: #2D384B !important;
+}
+
+.text-blue-600,
+.text-blue-700,
+.text-blue-800,
+.text-blue-900,
+.text-blue-950 {
+  color: var(--accent-oxford) !important;
+}
+
+/* Soft Stationery Tints (wildcard selectors catch all Tailwind /opacity variants) */
+[class*="bg-blue-50"],
+[class*="bg-blue-100"],
+[class*="bg-sky-50"],
+[class*="bg-sky-100"] {
+  background-color: rgba(30, 58, 95, 0.08) !important;
+}
+.dark [class*="bg-blue-50"],
+.dark [class*="bg-blue-100"],
+.dark [class*="bg-sky-50"],
+.dark [class*="bg-sky-100"] {
+  background-color: rgba(122, 162, 199, 0.14) !important;
+}
+
+[class*="bg-emerald-50"],
+[class*="bg-emerald-100"],
+[class*="bg-teal-50"],
+[class*="bg-teal-100"],
+[class*="bg-green-50"],
+[class*="bg-green-100"],
+[class*="bg-cyan-50"],
+[class*="bg-cyan-100"] {
+  background-color: rgba(38, 89, 53, 0.1) !important;
+}
+.text-emerald-700,
+.text-emerald-800,
+.text-emerald-900,
+.text-teal-600,
+.text-teal-700,
+.text-teal-800,
+.text-teal-900,
+.text-green-700,
+.text-green-800 {
+  color: var(--accent-sage) !important;
+}
+.dark [class*="bg-emerald-50"],
+.dark [class*="bg-emerald-100"],
+.dark [class*="bg-teal-50"],
+.dark [class*="bg-teal-100"],
+.dark [class*="bg-green-50"],
+.dark [class*="bg-green-100"],
+.dark [class*="bg-cyan-50"],
+.dark [class*="bg-cyan-100"] {
+  background-color: rgba(123, 184, 130, 0.15) !important;
+}
+.bg-teal-600,
+.bg-teal-700,
+.bg-emerald-600 {
+  background-color: var(--accent-sage) !important;
+  color: #FAF6EE !important;
+}
+
+[class*="bg-amber-50"],
+[class*="bg-yellow-50"],
+[class*="bg-amber-100"],
+[class*="bg-yellow-100"],
+[class*="bg-orange-50"],
+[class*="bg-orange-100"] {
+  background-color: var(--accent-yellow) !important;
+}
+.text-amber-700,
+.text-amber-800,
+.text-amber-900,
+.text-yellow-800,
+.text-orange-700,
+.text-orange-800 {
+  color: var(--accent-amber) !important;
+}
+.dark [class*="bg-amber-50"],
+.dark [class*="bg-yellow-50"],
+.dark [class*="bg-amber-100"],
+.dark [class*="bg-yellow-100"],
+.dark [class*="bg-orange-50"],
+.dark [class*="bg-orange-100"] {
+  background-color: rgba(226, 160, 63, 0.16) !important;
+}
+
+[class*="bg-rose-50"],
+[class*="bg-rose-100"],
+[class*="bg-red-50"],
+[class*="bg-red-100"] {
+  background-color: rgba(184, 66, 36, 0.1) !important;
+}
+.text-rose-600,
+.text-rose-700,
+.text-rose-800,
+.text-red-600,
+.text-red-700 {
+  color: var(--accent-terracotta) !important;
+}
+.dark [class*="bg-rose-50"],
+.dark [class*="bg-rose-100"],
+.dark [class*="bg-red-50"],
+.dark [class*="bg-red-100"] {
+  background-color: rgba(231, 111, 81, 0.16) !important;
+}
+
+[class*="bg-indigo-50"],
+[class*="bg-indigo-100"],
+[class*="bg-purple-50"],
+[class*="bg-purple-100"],
+[class*="bg-violet-50"],
+[class*="bg-violet-100"] {
+  background-color: rgba(126, 107, 155, 0.12) !important;
+}
+.text-purple-700,
+.text-purple-800,
+.text-violet-700,
+.text-indigo-700 {
+  color: #7E6B9B !important;
+}
+.dark [class*="bg-indigo-50"],
+.dark [class*="bg-indigo-100"],
+.dark [class*="bg-purple-50"],
+.dark [class*="bg-purple-100"],
+.dark [class*="bg-violet-50"],
+.dark [class*="bg-violet-100"] {
+  background-color: rgba(166, 149, 196, 0.16) !important;
+}
+.dark .text-purple-700,
+.dark .text-purple-800,
+.dark .text-violet-700,
+.dark .text-indigo-700 {
+  color: #C7B8E0 !important;
+}
+
+.dark [class*="border-blue-200"],
+.dark [class*="border-blue-300"],
+.dark [class*="border-sky-200"] {
+  border-color: rgba(122, 162, 199, 0.35) !important;
+}
+.dark [class*="border-emerald-200"],
+.dark [class*="border-emerald-300"],
+.dark [class*="border-teal-200"],
+.dark [class*="border-teal-300"],
+.dark [class*="border-teal-400"],
+.dark [class*="border-green-200"] {
+  border-color: rgba(123, 184, 130, 0.35) !important;
+}
+.dark [class*="border-amber-200"],
+.dark [class*="border-amber-300"],
+.dark [class*="border-yellow-200"],
+.dark [class*="border-orange-200"] {
+  border-color: rgba(226, 160, 63, 0.35) !important;
+}
+.dark [class*="border-rose-200"],
+.dark [class*="border-rose-300"],
+.dark [class*="border-red-200"] {
+  border-color: rgba(231, 111, 81, 0.35) !important;
+}
+.dark [class*="border-purple-200"],
+.dark [class*="border-violet-200"],
+.dark [class*="border-indigo-200"] {
+  border-color: rgba(166, 149, 196, 0.35) !important;
+}
+
+.dark input:not([type="checkbox"]),
+.dark select,
+.dark textarea {
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-paper) !important;
+}
+
+.dark .ring-white,
+.dark .ring-slate-200 {
+  --tw-ring-color: var(--border-paper) !important;
+}
+
+.dark .text-amber-600,
+.dark .text-yellow-700 {
+  color: var(--accent-amber) !important;
+}
+
+.dark .text-emerald-600,
+.dark .text-teal-500 {
+  color: var(--accent-sage) !important;
+}

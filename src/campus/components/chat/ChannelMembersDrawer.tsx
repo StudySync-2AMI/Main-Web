@@ -147,15 +147,6 @@ function renderMemberCard(
             alt={u.name}
             className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200"
           />
-          <span
-            className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white ${
-              u.status === 'online'
-                ? 'bg-emerald-500'
-                : u.status === 'busy'
-                ? 'bg-rose-500'
-                : 'bg-slate-400'
-            }`}
-          />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -170,7 +161,7 @@ function renderMemberCard(
             )}
           </div>
           <p className="text-[10px] text-slate-400 truncate">
-            {u.statusMessage || u.department || u.faculty}
+            {u.department || u.faculty}
           </p>
         </div>
       </button>

@@ -240,22 +240,22 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
         {/* Pinned Announcement Banner if available */}
         {pinnedMessage && (
-          <div className="bg-amber-50/90 border-b border-amber-200 px-6 py-2 flex items-center justify-between text-xs text-amber-900 shrink-0">
+          <div className="bg-[var(--accent-yellow)] border-b border-[var(--border-soft)] px-4 sm:px-6 py-2 flex items-center justify-between text-xs text-[var(--ink-primary)] shrink-0">
             <div className="flex items-center gap-2 truncate">
-              <Pin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <Pin className="w-3.5 h-3.5 text-[var(--accent-amber)] shrink-0" />
               <span className="font-bold">{t('ui.campus_components_chat_ChatArea.pinned_notice')}</span>
               <span className="truncate">{pinnedMessage.content}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0 ml-4 rtl:ml-0 rtl:mr-4">
               <button
                 onClick={() => setActiveThreadMessage(pinnedMessage)}
-                className="text-[11px] text-teal-800 hover:underline font-bold cursor-pointer"
+                className="text-[11px] text-[var(--accent-oxford)] hover:underline font-bold cursor-pointer"
               >
                 {t('ui.campus_components_chat_ChatArea.open_thread')}
               </button>
               <button
                 onClick={() => setInspectedUser(pinnedMessage.sender)}
-                className="text-[11px] text-amber-800 hover:underline font-medium cursor-pointer"
+                className="text-[11px] text-[var(--ink-secondary)] hover:underline font-medium cursor-pointer"
               >
                 by {pinnedMessage.sender.name}
               </button>
@@ -313,15 +313,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                       src={msg.sender.avatar}
                       alt={msg.sender.name}
                       className="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 group-hover:ring-teal-500 transition-all shadow-xs"
-                    />
-                    <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
-                        msg.sender.status === 'online'
-                          ? 'bg-emerald-500'
-                          : msg.sender.status === 'busy'
-                          ? 'bg-rose-500'
-                          : 'bg-slate-400'
-                      }`}
                     />
                   </button>
 
