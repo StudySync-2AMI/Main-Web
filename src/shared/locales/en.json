@@ -626,7 +626,9 @@
     },
     "faculty_components_Sidebar": {
       "official_inquiries": "Official Inquiries",
-      "my_courses": "My Courses"
+      "my_courses": "My Courses",
+      "rooms_halls": "Rooms & Halls",
+      "gp_supervision": "GP Supervision"
     },
     "faculty_pages_CourseWorkspacePage": {
       "tab_attendance": "Attendance & QR",
@@ -836,8 +838,9 @@
       "appointment_declined": "Appointment declined",
       "milestone_approved": "Milestone approved",
       "revision_requested_from_team": "Revision requested from team",
-      "office_hours_rooms_supervision": "Office Hours, Rooms & Supervision",
-      "configure_appointment_or_drop_in": "Configure appointment or drop-in office hours, manage student requests, and reserve rooms.",
+      "office_hours_rooms_supervision": "Office Hours & GP Supervision",
+      "office_hours_subtitle": "Manage your weekly office hour blocks and student booking requests.",
+      "configure_appointment_or_drop_in": "Configure office hour slots, manage student booking requests, and review graduation project milestones.",
       "office_hours": "Office Hours",
       "campus_rooms": "Campus Rooms",
       "project_teams": "Project Teams",
@@ -874,6 +877,28 @@
       "confirm_reservation": "Confirm Reservation",
       "reserved": "Reserved {{v0}} ({{v1}})",
       "reserve": "Reserve {{v0}}"
+    },
+    "faculty_pages_GpSupervisionPage": {
+      "title": "Graduation Projects (GP)",
+      "subtitle": "Review team milestones, provide feedback, and approve deliverables."
+    },
+    "faculty_pages_RoomsPage": {
+      "title": "Rooms & Halls",
+      "subtitle": "Check room availability across campus buildings and reserve halls or seminar rooms.",
+      "search_placeholder": "Search room, building, or facility...",
+      "your_reservations": "Your Reservations:",
+      "free_now": "Free Now",
+      "occupied": "Occupied",
+      "seats": "seats",
+      "todays_schedule": "Today's Schedule",
+      "book_hall_room": "Reserve Room / Hall",
+      "time_slot": "Time Slot",
+      "purpose": "Purpose",
+      "purpose_placeholder": "e.g. Extra CS301 review session",
+      "confirm_booking": "Confirm Reservation"
+    },
+    "campus_pages_RoomsPage": {
+      "subtitle": "Browse study pods, seminar rooms, labs, and lecture halls across campus."
     },
     "faculty_pages_ProfilePage": {
       "office_hours_location_synced_to_": "Office Hours & Location (Synced to Student Profiles)",

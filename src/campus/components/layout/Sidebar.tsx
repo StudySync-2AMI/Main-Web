@@ -32,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     { to: '/student/campus/copilot', label: t('nav.aiCopilot'), icon: Bot },
     { to: '/student/campus/assignments', label: t('nav.assignments'), icon: ClipboardList },
     { to: '/student/campus/office-hours', label: t('nav.officeHours'), icon: MapPin },
+    { to: '/student/campus/rooms', label: t('ui.campus_pages_OfficeHoursPage.rooms_study_spaces'), icon: CalendarDays },
     { to: '/student/campus/career', label: t('nav.career'), icon: Briefcase },
     { to: '/student/campus/teammates', label: t('nav.teammates'), icon: Users },
     { to: '/student/campus/timetable', label: t('ui.campus_components_layout_Sidebar.schedule_calendar'), icon: CalendarDays },

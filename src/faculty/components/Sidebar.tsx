@@ -7,6 +7,8 @@ import {
   UserCheck2,
   GraduationCap,
   CalendarClock,
+  Building2,
+  FolderKanban,
 } from 'lucide-react';
 import { mockFacultyProfile } from '../data/facultyData';
 import { useTranslation } from '../../shared/LanguageContext';
@@ -37,6 +39,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       icon: HelpCircle,
     },
     { to: '/faculty/office-hours', label: t('nav.officeHours'), icon: CalendarClock },
+    {
+      to: '/faculty/rooms',
+      label: t('ui.faculty_components_Sidebar.rooms_halls'),
+      icon: Building2,
+    },
+    {
+      to: '/faculty/gp',
+      label: t('ui.faculty_components_Sidebar.gp_supervision'),
+      icon: FolderKanban,
+    },
     {
       to: '/faculty/advising',
       label: t('nav.advising'),

@@ -626,7 +626,9 @@
     },
     "faculty_components_Sidebar": {
       "official_inquiries": "استفسارات الطلاب",
-      "my_courses": "مقرراتي الدراسية"
+      "my_courses": "مقرراتي الدراسية",
+      "rooms_halls": "القاعات والمدرجات",
+      "gp_supervision": "مشاريع التخرج"
     },
     "faculty_pages_CourseWorkspacePage": {
       "tab_attendance": "الحضور والـ QR",
@@ -836,8 +838,9 @@
       "appointment_declined": "تم الاعتذار عن الموعد",
       "milestone_approved": "تم اعتماد المرحلة",
       "revision_requested_from_team": "تم طلب تعديلات من الفريق",
-      "office_hours_rooms_supervision": "الساعات المكتبية والقاعات والإشراف",
-      "configure_appointment_or_drop_in": "إدارة جدول الساعات المكتبية (حجز أو مفتوح)، تأكيد مواعيد الطلاب، وحجز القاعات.",
+      "office_hours_rooms_supervision": "الساعات المكتبية والإشراف على مشاريع التخرج",
+      "office_hours_subtitle": "إدارة فترات الساعات المكتبية الأسبوعية وتأكيد مواعيد الطلاب.",
+      "configure_appointment_or_drop_in": "إدارة فترات الساعات المكتبية، تأكيد مواعيد الطلاب، ومراجعة مراحل مشاريع التخرج.",
       "office_hours": "الساعات المكتبية",
       "campus_rooms": "حجز القاعات",
       "project_teams": "مشاريع التخرج",
@@ -874,6 +877,28 @@
       "confirm_reservation": "تأكيد الحجز",
       "reserved": "تم حجز {{v0}} ({{v1}})",
       "reserve": "حجز {{v0}}"
+    },
+    "faculty_pages_GpSupervisionPage": {
+      "title": "الإشراف على مشاريع التخرج",
+      "subtitle": "مراجعة مراحل فرق التخرج، تقديم الملاحظات، واعتماد التسليمات."
+    },
+    "faculty_pages_RoomsPage": {
+      "title": "القاعات والمدرجات",
+      "subtitle": "استعرض القاعات والمعامل المتاحة واحجز قاعة للمحاضرات أو السكاشن الإضافية.",
+      "search_placeholder": "ابحث باسم القاعة أو المبنى أو التجهيزات...",
+      "your_reservations": "حجوزاتك:",
+      "free_now": "متاح الآن",
+      "occupied": "مشغول",
+      "seats": "مقعد",
+      "todays_schedule": "جدول اليوم",
+      "book_hall_room": "حجز القاعة",
+      "time_slot": "الفترة الزمنية",
+      "purpose": "الغرض من الحجز",
+      "purpose_placeholder": "مثال: محاضرة مراجعة إضافية",
+      "confirm_booking": "تأكيد الحجز"
+    },
+    "campus_pages_RoomsPage": {
+      "subtitle": "تصفح غرف المذاكرة وقاعات السكاشن والمعامل والمدرجات المتاحة بالكلية."
     },
     "faculty_pages_ProfilePage": {
       "office_hours_location_synced_to_": "الساعات المكتبية ومقر المكتب (متزامن مع الطلاب)",

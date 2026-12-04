@@ -32,6 +32,54 @@ export interface FacultyRoom {
   scheduleToday: { time: string; label: string; free: boolean }[];
 }
 
+export interface GpTeamItem {
+  id: string;
+  title: string;
+  members: string;
+  milestone: string;
+  status: 'Pending Review' | 'Approved' | 'Revision Requested';
+}
+
+export const INITIAL_BOOKINGS: BookingRequest[] = [
+  {
+    id: 'ob-1',
+    student: 'Kareem Tarek El-Masry',
+    studentId: '202401842',
+    courseCode: 'GP400',
+    slot: 'Sun, Dec 1 • 12:15 PM',
+    modality: 'in_person',
+    topic: 'GP Milestone 2 Architecture & Dataset Review',
+    status: 'Confirmed',
+  },
+  {
+    id: 'ob-2',
+    student: 'Omar Sherif Hassan',
+    studentId: '202401915',
+    courseCode: 'CS301',
+    slot: 'Tue, Dec 3 • 1:00 PM',
+    modality: 'online',
+    topic: 'Dynamic Programming Assignment Rubric Question',
+    status: 'Pending',
+  },
+];
+
+export const INITIAL_GP_TEAMS: GpTeamItem[] = [
+  {
+    id: 'gpt-1',
+    title: 'Arabic Lecture Summarizer & Smart Study Assistant',
+    members: 'Kareem Tarek, Youssef, Salma, Omar',
+    milestone: 'Milestone 2: RAG Pipeline & Evaluation Benchmark',
+    status: 'Pending Review',
+  },
+  {
+    id: 'gpt-2',
+    title: 'Real-Time Campus Attendance & Edge Vision Verification',
+    members: 'Nour El-Din Adel + 2',
+    milestone: 'Final Deliverable & Committee Defense',
+    status: 'Approved',
+  },
+];
+
 export const INITIAL_BLOCKS: OfficeHourBlock[] = [
   {
     id: 'oh-1',

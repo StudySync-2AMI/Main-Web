@@ -20,6 +20,7 @@ const CampusChat = lazyNamed(() => import('./campus/pages/ChatPage'), 'ChatPage'
 const AiCoPilotPage = lazyNamed(() => import('./campus/pages/AiCoPilotPage'), 'AiCoPilotPage');
 const CampusAssignments = lazyNamed(() => import('./campus/pages/AssignmentsPage'), 'AssignmentsPage');
 const CampusOfficeHours = lazyNamed(() => import('./campus/pages/OfficeHoursPage'), 'OfficeHoursPage');
+const CampusRooms = lazyNamed(() => import('./campus/pages/RoomsPage'), 'RoomsPage');
 const CareerTrackPage = lazyNamed(() => import('./campus/pages/CareerTrackPage'), 'CareerTrackPage');
 const TeammateMatcherPage = lazyNamed(() => import('./campus/pages/TeammateMatcherPage'), 'TeammateMatcherPage');
 const TimetablePage = lazyNamed(() => import('./campus/pages/TimetablePage'), 'TimetablePage');
@@ -49,6 +50,8 @@ const FacultyCourseWorkspace = lazyNamed(() => import('./faculty/pages/CourseWor
 const FacultyChat = lazyNamed(() => import('./faculty/pages/ChatPage'), 'ChatPage');
 const FacultyForum = lazyNamed(() => import('./faculty/pages/ForumPage'), 'ForumPage');
 const FacultyOfficeHours = lazyNamed(() => import('./faculty/pages/OfficeHoursPage'), 'OfficeHoursPage');
+const FacultyRooms = lazyNamed(() => import('./faculty/pages/RoomsPage'), 'RoomsPage');
+const FacultyGp = lazyNamed(() => import('./faculty/pages/GpSupervisionPage'), 'GpSupervisionPage');
 const AdvisingPage = lazyNamed(() => import('./faculty/pages/AdvisingPage'), 'AdvisingPage');
 const FacultyProfile = lazyNamed(() => import('./faculty/pages/ProfilePage'), 'ProfilePage');
 
@@ -78,6 +81,7 @@ export const App: React.FC = () => {
                 <Route path="copilot" element={<AiCoPilotPage />} />
                 <Route path="assignments" element={<CampusAssignments />} />
                 <Route path="office-hours" element={<CampusOfficeHours />} />
+                <Route path="rooms" element={<CampusRooms />} />
                 <Route path="career" element={<CareerTrackPage />} />
                 <Route path="teammates" element={<TeammateMatcherPage />} />
                 <Route path="timetable" element={<TimetablePage />} />
@@ -130,6 +134,8 @@ export const App: React.FC = () => {
                 <Route path="chat" element={<FacultyChat />} />
                 <Route path="forum" element={<FacultyForum />} />
                 <Route path="office-hours" element={<FacultyOfficeHours />} />
+                <Route path="rooms" element={<FacultyRooms />} />
+                <Route path="gp" element={<FacultyGp />} />
                 <Route path="analytics" element={<Navigate to="/faculty/courses?tab=analytics" replace />} />
                 <Route
                   path="advising"
