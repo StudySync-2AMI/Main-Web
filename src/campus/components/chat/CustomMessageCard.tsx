@@ -27,22 +27,41 @@ export type CustomMessageAction =
 interface CustomMessageCardProps {
   payload: CustomMessagePayload;
   isOwnMessage?: boolean;
+  insideSentBubble?: boolean;
   onAction: (action: CustomMessageAction) => void;
 }
 
 export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
   payload,
   isOwnMessage = false,
+  insideSentBubble = false,
   onAction,
 }) => {
   const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
   const navigate = useNavigate();
 
+  const cardShell = insideSentBubble
+    ? 'mt-2 p-3.5 rounded-xl bg-[#162C49] dark:bg-[#19263A] border border-[#FAF6EE]/20 space-y-2.5 text-[#FAF6EE] max-w-sm'
+    : 'mt-2 p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-soft)] space-y-2.5 text-[var(--ink-primary)] max-w-sm';
+
+  const titleClass = insideSentBubble ? 'text-xs font-bold text-[#FAF6EE]' : 'text-xs font-bold text-[var(--ink-primary)]';
+  const subTextClass = insideSentBubble ? 'text-[11px] text-[#C2C9D6]' : 'text-[11px] text-[var(--ink-secondary)]';
+  const mutedTextClass = insideSentBubble ? 'text-[11px] text-[#C2C9D6]' : 'text-[11px] text-[var(--ink-muted)]';
+  const codeBadgeClass = insideSentBubble
+    ? 'text-[10px] font-mono font-bold bg-[#FAF6EE]/10 text-[#FAF6EE] border border-[#FAF6EE]/20 px-2 py-0.5 rounded'
+    : 'text-[10px] font-mono font-bold bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-soft)] px-2 py-0.5 rounded';
+  const secondaryBtnClass = insideSentBubble
+    ? 'h-8 px-3 rounded-lg bg-[#FAF6EE]/10 hover:bg-[#FAF6EE]/20 text-[#FAF6EE] border border-[#FAF6EE]/20 text-xs font-semibold cursor-pointer transition-colors'
+    : 'h-8 px-3 rounded-lg bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--ink-secondary)] border border-[var(--border-soft)] text-xs font-semibold cursor-pointer transition-colors';
+  const dangerGhostBtnClass = insideSentBubble
+    ? 'h-7 px-2.5 rounded-lg bg-[#FAF6EE]/10 hover:bg-[#9E2A2B]/40 text-[#FFD6D6] border border-[#FAF6EE]/20 text-[11px] font-semibold cursor-pointer transition-colors'
+    : 'h-7 px-2.5 rounded-lg bg-[var(--surface-card)] hover:bg-[var(--accent-crimson)]/10 text-[var(--accent-crimson)] border border-[var(--accent-crimson)]/30 text-[11px] font-semibold cursor-pointer transition-colors';
+
   if (payload.type === 'system_event') {
     return (
       <div className="flex justify-center my-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-600 text-[11px] font-medium">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-soft)] text-[var(--ink-muted)] text-[11px] font-medium">
           {isAr && payload.textAr ? payload.textAr : payload.text}
         </span>
       </div>
@@ -52,20 +71,22 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
   if (payload.type === 'team_invite') {
     const isPending = payload.status === 'pending';
     return (
-      <div className="mt-2 p-3.5 rounded-xl bg-violet-50/70 border border-violet-200 space-y-2.5 text-slate-800 max-w-sm">
+      <div className={cardShell}>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-800">
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              insideSentBubble ? 'text-[#C2C9D6]' : 'text-[#1E3A5F] dark:text-[#8FB0D9]'
+            }`}
+          >
             <Users className="w-3.5 h-3.5" />
             <span>{t('ui.campus_components_chat_CustomMessageCard.team_invite')}</span>
           </span>
-          <span className="text-[10px] font-mono font-bold bg-white text-violet-700 border border-violet-200 px-2 py-0.5 rounded">
-            {payload.courseCode}
-          </span>
+          <span className={codeBadgeClass}>{payload.courseCode}</span>
         </div>
 
         <div>
-          <p className="text-xs font-bold text-slate-900">{payload.teamName}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className={titleClass}>{payload.teamName}</p>
+          <p className={`${mutedTextClass} mt-0.5`}>
             {payload.currentSize}/{payload.maxSize} {t('ui.campus_components_chat_CustomMessageCard.members')} •{' '}
             <span className="font-mono">{payload.inviteCode}</span>
           </p>
@@ -74,14 +95,18 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
         {isPending ? (
           isOwnMessage ? (
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="text-[11px] font-semibold text-violet-800 inline-flex items-center gap-1">
+              <span
+                className={`text-[11px] font-semibold inline-flex items-center gap-1 ${
+                  insideSentBubble ? 'text-[#C2C9D6]' : 'text-[#1E3A5F] dark:text-[#8FB0D9]'
+                }`}
+              >
                 <Clock className="w-3 h-3" />
                 <span>{t('ui.campus_components_chat_CustomMessageCard.waiting_for_response')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_invite', status: 'cancelled' })}
-                className="h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer"
+                className={dangerGhostBtnClass}
               >
                 {t('ui.campus_components_chat_CustomMessageCard.cancel_invite')}
               </button>
@@ -91,7 +116,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_invite', status: 'accepted' })}
-                className="flex-1 h-8 px-3 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                className="flex-1 h-8 px-3 rounded-lg bg-[#265935] hover:bg-[#1E472A] dark:bg-[#2E6B40] dark:hover:bg-[#377D4C] text-[#FAF6EE] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{t('ui.campus_components_chat_CustomMessageCard.accept_join')}</span>
@@ -99,7 +124,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_invite', status: 'declined' })}
-                className="h-8 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold cursor-pointer"
+                className={secondaryBtnClass}
               >
                 {t('ui.campus_components_chat_CustomMessageCard.decline')}
               </button>
@@ -109,8 +134,12 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
           <div
             className={`text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 ${
               payload.status === 'accepted'
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-slate-200 text-slate-600'
+                ? insideSentBubble
+                  ? 'bg-[#2E6B40]/50 text-[#D4F0DA] border border-[#7BB882]/30'
+                  : 'bg-[#265935]/12 text-[#265935] dark:bg-[#7BB882]/15 dark:text-[#7BB882]'
+                : insideSentBubble
+                  ? 'bg-[#FAF6EE]/10 text-[#C2C9D6]'
+                  : 'bg-[var(--surface-card)] text-[var(--ink-muted)] border border-[var(--border-soft)]'
             }`}
           >
             {payload.status === 'accepted' ? (
@@ -138,33 +167,39 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
   if (payload.type === 'team_join_request') {
     const isPending = payload.status === 'pending';
     return (
-      <div className="mt-2 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2.5 text-slate-800 max-w-sm">
+      <div className={cardShell}>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800">
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              insideSentBubble ? 'text-[#9EE0A8]' : 'text-[#265935] dark:text-[#7BB882]'
+            }`}
+          >
             <UserPlus className="w-3.5 h-3.5" />
             <span>{t('ui.campus_components_chat_CustomMessageCard.team_join_request')}</span>
           </span>
-          <span className="text-[10px] font-mono font-bold bg-white text-teal-700 border border-teal-200 px-2 py-0.5 rounded">
-            {payload.courseCode}
-          </span>
+          <span className={codeBadgeClass}>{payload.courseCode}</span>
         </div>
 
         <div>
-          <p className="text-xs font-bold text-slate-900">{payload.requesterName}</p>
-          <p className="text-[11px] text-slate-600 mt-0.5 truncate">{payload.postTitle}</p>
+          <p className={titleClass}>{payload.requesterName}</p>
+          <p className={`${subTextClass} mt-0.5 truncate`}>{payload.postTitle}</p>
         </div>
 
         {isPending ? (
           isOwnMessage ? (
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="text-[11px] font-semibold text-teal-800 inline-flex items-center gap-1">
+              <span
+                className={`text-[11px] font-semibold inline-flex items-center gap-1 ${
+                  insideSentBubble ? 'text-[#9EE0A8]' : 'text-[#265935] dark:text-[#7BB882]'
+                }`}
+              >
                 <Clock className="w-3 h-3" />
                 <span>{t('ui.campus_components_chat_CustomMessageCard.pending_approval')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_join_request', status: 'cancelled' })}
-                className="h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer"
+                className={dangerGhostBtnClass}
               >
                 {t('ui.campus_components_chat_CustomMessageCard.withdraw')}
               </button>
@@ -174,7 +209,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_join_request', status: 'accepted' })}
-                className="flex-1 h-8 px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                className="flex-1 h-8 px-3 rounded-lg bg-[#265935] hover:bg-[#1E472A] dark:bg-[#2E6B40] dark:hover:bg-[#377D4C] text-[#FAF6EE] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{t('ui.campus_components_chat_CustomMessageCard.accept_into_team')}</span>
@@ -182,7 +217,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onAction({ type: 'respond_join_request', status: 'declined' })}
-                className="h-8 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold cursor-pointer"
+                className={secondaryBtnClass}
               >
                 {t('ui.campus_components_chat_CustomMessageCard.decline')}
               </button>
@@ -192,8 +227,12 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
           <div
             className={`text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 ${
               payload.status === 'accepted'
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-slate-200 text-slate-600'
+                ? insideSentBubble
+                  ? 'bg-[#2E6B40]/50 text-[#D4F0DA] border border-[#7BB882]/30'
+                  : 'bg-[#265935]/12 text-[#265935] dark:bg-[#7BB882]/15 dark:text-[#7BB882]'
+                : insideSentBubble
+                  ? 'bg-[#FAF6EE]/10 text-[#C2C9D6]'
+                  : 'bg-[var(--surface-card)] text-[var(--ink-muted)] border border-[var(--border-soft)]'
             }`}
           >
             {payload.status === 'accepted' ? (
@@ -220,20 +259,30 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
 
   if (payload.type === 'assignment_ref') {
     return (
-      <div className="mt-2 p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-slate-800 max-w-sm">
+      <div className={cardShell}>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-800">
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              insideSentBubble ? 'text-[#C2C9D6]' : 'text-[#1E3A5F] dark:text-[#8FB0D9]'
+            }`}
+          >
             <FileCheck2 className="w-3.5 h-3.5" />
             <span>{payload.courseCode}</span>
           </span>
-          <span className="text-[10px] font-semibold bg-white text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
+          <span
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+              insideSentBubble
+                ? 'bg-[#FAF6EE]/10 text-[#FAF6EE] border-[#FAF6EE]/20'
+                : 'bg-[var(--surface-card)] text-[#1E3A5F] dark:text-[#8FB0D9] border-[var(--border-soft)]'
+            }`}
+          >
             {payload.statusLabel}
           </span>
         </div>
 
         <div>
-          <p className="text-xs font-bold text-slate-900">{payload.title}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className={titleClass}>{payload.title}</p>
+          <p className={`${mutedTextClass} mt-0.5`}>
             {t('ui.campus_components_chat_CustomMessageCard.due')} {payload.dueDate}
             {payload.submittedBy ? ` • ${payload.submittedBy}` : ''}
           </p>
@@ -242,7 +291,11 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
         <button
           type="button"
           onClick={() => navigate('/student/campus/assignments')}
-          className="h-8 px-3 rounded-lg bg-white hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className={`h-8 px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer border transition-colors ${
+            insideSentBubble
+              ? 'bg-[#FAF6EE]/10 hover:bg-[#FAF6EE]/20 text-[#FAF6EE] border-[#FAF6EE]/20'
+              : 'bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[#1E3A5F] dark:text-[#8FB0D9] border-[var(--border-soft)]'
+          }`}
         >
           <span>{t('ui.campus_components_chat_CustomMessageCard.open_assignment')}</span>
           <ExternalLink className="w-3 h-3" />
@@ -253,25 +306,31 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
 
   if (payload.type === 'session_rsvp') {
     return (
-      <div className="mt-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-slate-800 max-w-sm">
+      <div className={cardShell}>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
-            <Calendar className="w-3.5 h-3.5 text-teal-600" />
+          <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${titleClass}`}>
+            <Calendar className={`w-3.5 h-3.5 ${insideSentBubble ? 'text-[#9EE0A8]' : 'text-[#265935] dark:text-[#7BB882]'}`} />
             <span>{t('ui.campus_components_chat_CustomMessageCard.team_meetup')}</span>
           </span>
-          <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+          <span
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+              insideSentBubble
+                ? 'bg-[#2E6B40]/40 text-[#D4F0DA] border-[#7BB882]/30'
+                : 'bg-[#265935]/10 text-[#265935] dark:bg-[#7BB882]/15 dark:text-[#7BB882] border-[#265935]/20 dark:border-[#7BB882]/30'
+            }`}
+          >
             {payload.goingNames.length} {t('ui.campus_components_chat_CustomMessageCard.going')}
           </span>
         </div>
 
         <div className="space-y-1">
-          <p className="text-xs font-bold text-slate-900">{payload.title}</p>
-          <p className="text-[11px] text-slate-600 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-slate-400" />
+          <p className={titleClass}>{payload.title}</p>
+          <p className={`${subTextClass} flex items-center gap-1`}>
+            <Clock className={`w-3 h-3 ${insideSentBubble ? 'text-[#C2C9D6]' : 'text-[var(--ink-muted)]'}`} />
             <span>{payload.dateTime}</span>
           </p>
-          <p className="text-[11px] text-slate-600 flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-slate-400" />
+          <p className={`${subTextClass} flex items-center gap-1`}>
+            <MapPin className={`w-3 h-3 ${insideSentBubble ? 'text-[#C2C9D6]' : 'text-[var(--ink-muted)]'}`} />
             <span>{payload.location}</span>
           </p>
         </div>
@@ -282,8 +341,8 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
             onClick={() => onAction({ type: 'rsvp_session', rsvp: 'going' })}
             className={`flex-1 h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
               payload.myRsvp === 'going'
-                ? 'bg-teal-600 text-white'
-                : 'bg-white hover:bg-teal-50 text-slate-700 border border-slate-200'
+                ? 'bg-[#265935] dark:bg-[#2E6B40] text-[#FAF6EE]'
+                : secondaryBtnClass
             }`}
           >
             <Check className="w-3.5 h-3.5" />
@@ -294,8 +353,8 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
             onClick={() => onAction({ type: 'rsvp_session', rsvp: 'cant' })}
             className={`flex-1 h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
               payload.myRsvp === 'cant'
-                ? 'bg-slate-800 text-white'
-                : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+                ? 'bg-[var(--ink-primary)] text-[var(--surface-card)]'
+                : secondaryBtnClass
             }`}
           >
             <X className="w-3.5 h-3.5" />
@@ -312,13 +371,23 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
     const missingVoters = payload.requiredVoters.filter((v) => !allVoterIds.has(v.id));
 
     return (
-      <div className="mt-2 p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5 text-slate-800">
+      <div className={cardShell}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
-            <Vote className="w-3.5 h-3.5 text-amber-700" />
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              insideSentBubble ? 'text-[#F3D08A]' : 'text-[#9A6315] dark:text-[#E0A952]'
+            }`}
+          >
+            <Vote className="w-3.5 h-3.5" />
             <span>{t('ui.campus_components_chat_CustomMessageCard.mandatory_team_vote')}</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-white text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+              insideSentBubble
+                ? 'bg-[#FAF6EE]/10 text-[#F3D08A] border-[#FAF6EE]/20'
+                : 'bg-[var(--surface-card)] text-[#9A6315] dark:text-[#E0A952] border-[#B47B2B]/30'
+            }`}
+          >
             <AlertTriangle className="w-3 h-3" />
             <span>
               {t('ui.campus_components_chat_CustomMessageCard.non_voters_neglected_after', { v0: payload.deadline })}
@@ -326,7 +395,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
           </span>
         </div>
 
-        <p className="text-xs font-bold text-slate-900">{payload.question}</p>
+        <p className={titleClass}>{payload.question}</p>
 
         <div className="space-y-1.5">
           {payload.options.map((opt) => {
@@ -340,13 +409,17 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
                 onClick={() => onAction({ type: 'cast_binding_vote', optionId: opt.id })}
                 className={`w-full text-left rtl:text-right p-2 rounded-lg border relative overflow-hidden transition-colors cursor-pointer ${
                   votedThis
-                    ? 'border-amber-500 bg-white font-bold text-amber-950'
-                    : 'border-amber-200/80 bg-white/80 hover:bg-white text-slate-700'
+                    ? insideSentBubble
+                      ? 'border-[#E0A952] bg-[#FAF6EE]/15 font-bold text-[#FAF6EE]'
+                      : 'border-[#B47B2B] bg-[var(--surface-card)] font-bold text-[var(--ink-primary)]'
+                    : insideSentBubble
+                      ? 'border-[#FAF6EE]/15 bg-[#FAF6EE]/5 hover:bg-[#FAF6EE]/10 text-[#E5E9F0]'
+                      : 'border-[var(--border-soft)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)] text-[var(--ink-secondary)]'
                 }`}
               >
                 <div
                   className={`absolute inset-0 opacity-15 ${
-                    votedThis ? 'bg-amber-500' : 'bg-slate-400'
+                    votedThis ? 'bg-[#B47B2B]' : insideSentBubble ? 'bg-[#FAF6EE]' : 'bg-[var(--ink-muted)]'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
@@ -355,8 +428,10 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
                     <span
                       className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
                         votedThis
-                          ? 'bg-amber-600 border-amber-600 text-white'
-                          : 'border-slate-300'
+                          ? 'bg-[#B47B2B] border-[#B47B2B] text-[#FAF6EE]'
+                          : insideSentBubble
+                            ? 'border-white/30'
+                            : 'border-[var(--border-paper)]'
                       }`}
                     >
                       {votedThis && <Check className="w-2.5 h-2.5" />}
@@ -372,17 +447,17 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
           })}
         </div>
 
-        <div className="text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div className={`${subTextClass} flex flex-wrap items-center justify-between gap-2 pt-0.5`}>
           <span>
             {t('ui.campus_components_chat_CustomMessageCard.voted', { v0: totalVotes, v1: payload.requiredVoters.length })}
           </span>
           {missingVoters.length > 0 ? (
-            <span className="text-amber-800 font-medium">
+            <span className={`font-medium ${insideSentBubble ? 'text-[#F3D08A]' : 'text-[#9A6315] dark:text-[#E0A952]'}`}>
               {t('ui.campus_components_chat_CustomMessageCard.missing')}{' '}
               {missingVoters.map((m) => m.name).join(', ')}
             </span>
           ) : (
-            <span className="text-emerald-700 font-semibold">
+            <span className={`font-semibold ${insideSentBubble ? 'text-[#9EE0A8]' : 'text-[#265935] dark:text-[#7BB882]'}`}>
               {t('ui.campus_components_chat_CustomMessageCard.all_members_voted')}
             </span>
           )}
@@ -395,22 +470,32 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
     const isConfirmed = payload.status === 'confirmed';
     return (
       <div
-        className={`mt-2 p-3.5 rounded-xl border space-y-2 max-w-sm ${
+        className={
           isConfirmed
-            ? 'bg-emerald-50/70 border-emerald-200 text-slate-800'
-            : 'bg-slate-100 border-slate-200 text-slate-500'
-        }`}
+            ? cardShell
+            : insideSentBubble
+              ? 'mt-2 p-3.5 rounded-xl bg-[#162C49]/70 dark:bg-[#19263A]/70 border border-[#FAF6EE]/15 space-y-2 text-[#C2C9D6] max-w-sm'
+              : 'mt-2 p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-soft)] space-y-2 text-[var(--ink-muted)] max-w-sm'
+        }
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900">
-            <Calendar className="w-3.5 h-3.5 text-emerald-700" />
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              insideSentBubble ? 'text-[#9EE0A8]' : 'text-[#265935] dark:text-[#7BB882]'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
             <span>{t('ui.campus_components_chat_CustomMessageCard.office_hours_slot_booked')}</span>
           </span>
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
               isConfirmed
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-slate-200 text-slate-600'
+                ? insideSentBubble
+                  ? 'bg-[#2E6B40]/50 text-[#D4F0DA]'
+                  : 'bg-[#265935]/12 text-[#265935] dark:bg-[#7BB882]/15 dark:text-[#7BB882]'
+                : insideSentBubble
+                  ? 'bg-[#FAF6EE]/10 text-[#C2C9D6]'
+                  : 'bg-[var(--surface-card)] text-[var(--ink-muted)] border border-[var(--border-soft)]'
             }`}
           >
             {isConfirmed
@@ -420,21 +505,25 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
         </div>
 
         <div className="space-y-0.5">
-          <p className="text-xs font-bold text-slate-900">
+          <p className={titleClass}>
             {payload.staffName}
             {payload.courseCode ? ` · ${payload.courseCode}` : ''}
           </p>
-          <p className="text-[11px] text-slate-600">
+          <p className={subTextClass}>
             {payload.dayTime} • {payload.location}
           </p>
-          <p className="text-[11px] text-slate-500">{payload.topic}</p>
+          <p className={mutedTextClass}>{payload.topic}</p>
         </div>
 
         <div className="flex items-center gap-2 pt-0.5">
           <button
             type="button"
             onClick={() => navigate('/student/campus/office-hours')}
-            className="h-8 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+            className={`h-8 px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
+              insideSentBubble
+                ? 'bg-[#FAF6EE]/10 hover:bg-[#FAF6EE]/20 text-[#FAF6EE] border-[#FAF6EE]/20'
+                : 'bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--ink-secondary)] border-[var(--border-soft)]'
+            }`}
           >
             <span>{t('ui.campus_components_chat_CustomMessageCard.office_hours')}</span>
             <ExternalLink className="w-3 h-3" />
@@ -443,7 +532,7 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
             <button
               type="button"
               onClick={() => onAction({ type: 'cancel_office_hours' })}
-              className="h-8 px-3 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer"
+              className={dangerGhostBtnClass}
             >
               {t('ui.campus_components_chat_CustomMessageCard.cancel_slot')}
             </button>

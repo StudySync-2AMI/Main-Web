@@ -151,22 +151,22 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
                 <div
                   className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs ${
                     isMe
-                      ? 'bg-teal-600 text-white rounded-br-xs'
-                      : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+                      ? 'bg-[#1E3A5F] dark:bg-[#23334D] text-[#FAF6EE] border border-[var(--border-paper)] rounded-br-xs'
+                      : 'bg-[var(--surface-card)] border border-[var(--border-soft)] text-[var(--ink-primary)] rounded-bl-xs'
                   }`}
                 >
                   {isVoice ? (
                     <div
                       className={`flex items-center gap-3 p-2 rounded-xl border ${
                         isMe
-                          ? 'bg-teal-700/60 border-teal-500 text-white'
-                          : 'bg-slate-50 border-slate-200 text-slate-800'
+                          ? 'bg-[#FAF6EE]/10 border-[#FAF6EE]/20 text-[#FAF6EE]'
+                          : 'bg-[var(--surface-subtle)] border-[var(--border-soft)] text-[var(--ink-primary)]'
                       }`}
                     >
                       <button
                         type="button"
                         className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow-xs cursor-pointer ${
-                          isMe ? 'bg-white text-teal-800' : 'bg-teal-600 text-white'
+                          isMe ? 'bg-[#FAF6EE] text-[#1E3A5F]' : 'bg-[#1E3A5F] text-[#FAF6EE]'
                         }`}
                       >
                         ▶
@@ -174,14 +174,14 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
                       <div className="flex-1">
                         <div
                           className={`h-1.5 rounded-full overflow-hidden ${
-                            isMe ? 'bg-teal-800' : 'bg-slate-200'
+                            isMe ? 'bg-[#FAF6EE]/25' : 'bg-[var(--border-soft)]'
                           }`}
                         >
-                          <div className={`h-full w-1/3 ${isMe ? 'bg-white' : 'bg-teal-600'}`} />
+                          <div className={`h-full w-1/3 ${isMe ? 'bg-[#FAF6EE]' : 'bg-[#1E3A5F]'}`} />
                         </div>
                         <div
                           className={`flex justify-between text-[9px] font-mono mt-1 ${
-                            isMe ? 'text-teal-200' : 'text-slate-500'
+                            isMe ? 'text-[#C2C9D6]' : 'text-[var(--ink-muted)]'
                           }`}
                         >
                           <span>0:05</span>
@@ -197,17 +197,18 @@ export const DirectMessageChatArea: React.FC<DirectMessageChatAreaProps> = ({
                     <CustomMessageCard
                       payload={msg.custom}
                       isOwnMessage={isMe}
+                      insideSentBubble={isMe}
                       onAction={(act) => onCustomAction?.(msg.id, act)}
                     />
                   )}
 
                   <div
                     className={`flex items-center justify-end gap-1 text-[10px] mt-1 ${
-                      isMe ? 'text-teal-200' : 'text-slate-400'
+                      isMe ? 'text-[#C2C9D6]' : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     <span>{msg.timestamp}</span>
-                    {isMe && <CheckCheck className="w-3 h-3 text-teal-200" />}
+                    {isMe && <CheckCheck className="w-3 h-3 text-[#C2C9D6]" />}
                   </div>
                 </div>
               </div>
