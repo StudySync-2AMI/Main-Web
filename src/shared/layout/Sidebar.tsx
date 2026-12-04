@@ -52,9 +52,9 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
   const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
   const sidebarContent = (
-    <aside className="w-72 max-w-[85vw] lg:w-60 bg-[var(--surface-card)] text-[var(--ink-secondary)] flex flex-col h-full border-r rtl:border-r-0 rtl:border-l border-[var(--border-paper)] shrink-0">
+    <aside className="w-72 max-w-[85vw] lg:w-60 bg-[var(--surface-docket)] text-[var(--ink-secondary)] flex flex-col h-full border-r-2 rtl:border-r-0 rtl:border-l-2 border-[var(--border-paper)] shrink-0">
       {/* Mobile Header */}
-      <div className="lg:hidden px-4 py-3 border-b border-[var(--border-paper)] flex items-center justify-between">
+      <div className="lg:hidden px-4 py-3 border-b-2 border-[var(--border-paper)] flex items-center justify-between bg-[var(--surface-card)]">
         <span className="atelier-serif font-bold text-sm text-[var(--ink-primary)]">{mobileTitle}</span>
         <button
           type="button"
@@ -67,8 +67,8 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
       </div>
 
       {/* Navigation Links */}
-      <div className="flex-1 py-3 px-2.5 space-y-0.5 overflow-y-auto">
-        <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 mb-1.5">
+      <div className="flex-1 py-3 px-2.5 space-y-1 overflow-y-auto">
+        <div className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider px-2.5 mb-1.5">
           {sectionLabel}
         </div>
 
@@ -83,8 +83,8 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
               className={({ isActive }) =>
                 `flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-all ${
                   isActive
-                    ? 'bg-[var(--accent-yellow)] text-[var(--ink-primary)] border border-[var(--border-paper)] font-bold shadow-[2px_2px_0px_var(--shadow-anchor)]'
-                    : 'text-[var(--ink-secondary)] font-medium border border-transparent hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
+                    ? 'bg-[var(--accent-yellow)] dark:bg-[#E5BE54]/20 text-[var(--ink-primary)] border-2 border-[var(--border-paper)] dark:border-[#E5BE54]/70 font-bold shadow-[2px_2px_0px_var(--shadow-anchor)]'
+                    : 'text-[var(--ink-secondary)] font-medium border-2 border-transparent hover:bg-[var(--surface-card)]/70 hover:text-[var(--ink-primary)]'
                 }`
               }
             >
@@ -95,63 +95,63 @@ export const SharedSidebar: React.FC<SharedSidebarProps> = ({
               {item.badge && (
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
-                    item.badgeClassName || 'bg-blue-100 text-blue-700'
+                    item.badgeClassName || 'bg-[var(--accent-oxford)]/15 text-[var(--accent-oxford)] border border-[var(--accent-oxford)]/30'
                   }`}
                 >
                   {item.badge}
                 </span>
               )}
-              {item.alert && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
+              {item.alert && <span className="w-2 h-2 rounded-full bg-[var(--accent-amber)] shrink-0" />}
             </NavLink>
           );
         })}
 
         {secondaryLink && (
-          <div className="pt-4 mt-2 border-t border-slate-100">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 mb-1.5">
+          <div className="pt-4 mt-2 border-t-2 border-dashed border-[var(--border-paper)]/30">
+            <div className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider px-2.5 mb-1.5">
               {secondaryLink.sectionLabel}
             </div>
             <Link
               to={secondaryLink.href}
               onClick={onClose}
-              className="group flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 transition-colors border border-slate-200"
+              className="group flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-card)] hover:bg-[var(--accent-yellow)]/60 transition-all border-2 border-[var(--border-paper)] shadow-[2px_2px_0px_var(--shadow-anchor)] hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <secondaryLink.icon className="w-4 h-4 text-blue-600 shrink-0" />
+                <secondaryLink.icon className="w-4 h-4 text-[var(--accent-oxford)] shrink-0" />
                 <div className="min-w-0">
-                  <span className="block font-semibold truncate">{secondaryLink.title}</span>
-                  <span className="text-[10px] text-slate-500 block truncate">
+                  <span className="block font-bold truncate">{secondaryLink.title}</span>
+                  <span className="text-[10px] text-[var(--ink-muted)] block truncate">
                     {secondaryLink.subtitle}
                   </span>
                 </div>
               </div>
-              <Chevron className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <Chevron className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
             </Link>
           </div>
         )}
       </div>
 
       {/* Profile Footer */}
-      <div className="p-2.5 border-t border-[var(--border-soft)] bg-[var(--surface-subtle)]">
+      <div className="p-2.5 border-t-2 border-[var(--border-paper)] bg-[var(--surface-subtle)]">
         <Link
           to={profileFooter.to}
           onClick={onClose}
-          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--surface-card)] transition-colors group border border-transparent hover:border-[var(--border-soft)]"
+          className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--surface-card)] hover:-translate-y-0.5 transition-all group border-2 border-[var(--border-paper)] shadow-[2px_2px_0px_var(--shadow-anchor)]"
         >
           <div className="relative shrink-0">
             <img
               src={profileFooter.avatar}
               alt={profileFooter.name}
-              className="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200"
+              className="w-8 h-8 rounded-lg object-cover border border-[var(--border-paper)]"
             />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-slate-900 truncate">{profileFooter.name}</p>
-            <p className={`text-[11px] text-slate-500 truncate ${profileFooter.subtitleClassName || ''}`}>
+            <p className="text-xs font-bold text-[var(--ink-primary)] truncate">{profileFooter.name}</p>
+            <p className={`text-[11px] text-[var(--ink-muted)] truncate ${profileFooter.subtitleClassName || ''}`}>
               {profileFooter.subtitle}
             </p>
           </div>
-          <Chevron className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <Chevron className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
         </Link>
       </div>
     </aside>

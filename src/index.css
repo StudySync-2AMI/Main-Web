@@ -28,8 +28,8 @@
   --surface-subtle: #1F2733;
   --surface-docket: #151B24;
   --border-paper: #3A4556;
-  --border-soft: #2E3847;
-  --shadow-anchor: #090B0F;
+  --border-soft: rgba(194, 201, 214, 0.18);
+  --shadow-anchor: #080A0E;
   --ink-primary: #F9F7F1;
   --ink-secondary: #C2C9D6;
   --ink-muted: #8E99AA;
@@ -38,7 +38,7 @@
   --accent-oxford: #7AA2C7;
   --accent-sage: #7BB882;
   --accent-amber: #E2A03F;
-  --accent-yellow: rgba(229, 190, 84, 0.2);
+  --accent-yellow: rgba(229, 190, 84, 0.22);
 }
 
 @layer base {
@@ -87,18 +87,37 @@
 }
 
 .atelier-grain {
-  background-image: radial-gradient(rgba(61, 53, 46, 0.12) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(#C5BBAA 1.35px, transparent 1.35px);
   background-size: 24px 24px;
 }
 
 .dark .atelier-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1.25px, transparent 1.25px);
 }
 
 .atelier-card {
   background-color: var(--surface-card);
   border: 2px solid var(--border-paper);
   box-shadow: 4px 4px 0px var(--shadow-anchor);
+}
+
+.dark .atelier-card {
+  border: 2px solid #3A4556;
+  box-shadow: 3px 3px 0px #080A0E, 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Give portal white cards crisp Academic Atelier stationery presence in Light & Dark modes */
+.rounded-2xl.bg-white.border,
+.rounded-xl.bg-white.border-slate-200 {
+  border-width: 2px !important;
+  border-color: var(--border-paper) !important;
+  box-shadow: 3px 3px 0px var(--shadow-anchor);
+}
+
+.dark .rounded-2xl.bg-white.border,
+.dark .rounded-xl.bg-white.border-slate-200 {
+  border-color: #3A4556 !important;
+  box-shadow: 3px 3px 0px #080A0E, 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 
 .atelier-btn {
