@@ -4,9 +4,7 @@ import {
   BookOpen,
   MessageSquare,
   HelpCircle,
-  UserCheck2,
   GraduationCap,
-  CalendarClock,
   Building2,
   FolderKanban,
 } from 'lucide-react';
@@ -38,7 +36,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       label: t('ui.faculty_components_Sidebar.official_inquiries'),
       icon: HelpCircle,
     },
-    { to: '/faculty/office-hours', label: t('nav.officeHours'), icon: CalendarClock },
     {
       to: '/faculty/rooms',
       label: t('ui.faculty_components_Sidebar.rooms_halls'),
@@ -48,14 +45,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       to: '/faculty/gp',
       label: t('ui.faculty_components_Sidebar.gp_supervision'),
       icon: FolderKanban,
-    },
-    {
-      to: '/faculty/advising',
-      label: t('nav.advising'),
-      icon: UserCheck2,
-      badge: '2',
-      badgeClassName: 'bg-amber-50 text-amber-700 border border-amber-200',
-      profOnly: true,
     },
     { to: '/faculty/profile', label: t('nav.profile'), icon: GraduationCap },
   ];

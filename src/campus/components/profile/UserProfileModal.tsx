@@ -198,20 +198,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <MessageSquare className="w-4 h-4" />
               <span>Message</span>
             </button>
-
-            {isStaff && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  navigate('/student/campus/office-hours');
-                }}
-                className="h-10 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <CalendarClock className="w-4 h-4 text-blue-600" />
-                <span>Book Office Hours</span>
-              </button>
-            )}
           </div>
         </div>
       </div>

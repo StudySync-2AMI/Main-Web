@@ -30,6 +30,7 @@ import {
   CopilotChatMessage as ChatMessage,
   CopilotChatSession as ChatSession,
 } from '../data/campusExtendedData';
+import { sampleMaterials } from '../data/mockData';
 
 const STORAGE_KEY = 'studysync_copilot_sessions_v3';
 
@@ -46,6 +47,7 @@ const classifyFile = (file: File): MediaAttachment['kind'] => {
 
 export const AiCoPilotPage: React.FC = () => {
   const { t, language } = useTranslation('campus');
+  const { t: tSis } = useTranslation('sis');
   const isAr = language === 'ar';
 
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
@@ -276,12 +278,58 @@ export const AiCoPilotPage: React.FC = () => {
               .join(', ')}\n`
           : '';
 
-      const replyContent = `### Response (${courseLabel})${mediaSummary}
-Here is a clear, structured answer to your request:
+      const lower = text.toLowerCase();
+      const matchedMaterials = sampleMaterials
+        .filter((m) => currentCourse === 'GEN' || m.courseCode === currentCourse)
+        .slice(0, 3);
+      const materialCitations =
+        matchedMaterials.length > 0
+          ? matchedMaterials.map((m) => `- \`${m.courseCode}\`: ${m.title} (${m.fileType.toUpperCase()})`).join('\n')
+          : `- ${courseLabel}`;
 
-1. **Key Point:** Break the topic down into its core definitions and practical examples.
-2. **Application:** Connect it directly to what you are studying or preparing for.
-3. **Next Step:** Feel free to upload a photo of your notes, record a voice question, or ask a follow-up!`;
+      let replyContent = '';
+
+      if (
+        text.includes(tSis('ui.sis_pages_AiAdvisorPage.kw_attendance')) ||
+        lower.includes('attendance') ||
+        lower.includes('absence') ||
+        lower.includes('75%') ||
+        text.includes('غياب') ||
+        text.includes('حضور')
+      ) {
+        replyContent = `### ${tSis('nav.attendance')} — ${tSis('ui.sis_pages_AiAdvisorPage.kw_attendance')}${mediaSummary}
+- **75% Rule:** Students must maintain at least **75%** attendance across lectures and lab sections to avoid course deprivation.
+- **Warning Tiers:** Early alerts trigger at 15% and 20% absence; exceeding 25% requires an approved medical or official excuse.
+- **How to Submit an Excuse:** Open the **${tSis('nav.attendance')}** tab and attach your supporting document for review.`;
+      } else if (
+        lower.includes('document') ||
+        lower.includes('request') ||
+        lower.includes('certificate') ||
+        text.includes(tSis('nav.requests')) ||
+        text.includes('وثيقة') ||
+        text.includes('طلب')
+      ) {
+        replyContent = `### ${tSis('nav.requests')}${mediaSummary}
+- **Available Documents:** Enrollment Proof, Official Status Letter, and Course Syllabus Copies.
+- **How to Apply:** Go to **${tSis('nav.requests')}**, select the document type and destination entity, and track approval status directly in the portal.`;
+      } else if (
+        text.includes(tSis('ui.sis_pages_AiAdvisorPage.kw_graduation')) ||
+        lower.includes('bylaw') ||
+        lower.includes('regulation') ||
+        lower.includes('senior project') ||
+        text.includes('لائحة') ||
+        text.includes('قوانين')
+      ) {
+        replyContent = `### ${tSis('ui.sis_pages_AiAdvisorPage.according_to_article_24_of_the_f')}${mediaSummary}`;
+      } else {
+        replyContent = `### ${t('nav.materials')} RAG (${courseLabel})${mediaSummary}
+**Retrieved Course Sources:**
+${materialCitations}
+
+1. **Core Concept:** Grounded directly in your uploaded ${courseLabel} lectures and lab sheets above.
+2. **Study Breakdown:** Focus on the key definitions, worked examples, and past-exam patterns from those files.
+3. **Need Regulations?** Ask about **75% attendance rules**, **medical excuses**, **document requests**, or **faculty bylaws** anytime in this same chat.`;
+      }
 
       const assistantMsg: ChatMessage = {
         id: 'a-' + Date.now(),
@@ -403,6 +451,29 @@ Here is a clear, structured answer to your request:
                   <p className="text-xs text-slate-500 mt-1">
                     {t('ui.campus_pages_AiCoPilotPage.ask_anything_attach_photos_of_sl')}
                   </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSend(t('nav.materials'))}
+                      className="px-3 py-1.5 rounded-xl bg-[var(--surface-card)] border border-[var(--border-paper)] text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-yellow)] transition-colors cursor-pointer"
+                    >
+                      {t('nav.materials')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSend(tSis('nav.attendance'))}
+                      className="px-3 py-1.5 rounded-xl bg-[var(--surface-card)] border border-[var(--border-paper)] text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-yellow)] transition-colors cursor-pointer"
+                    >
+                      {tSis('nav.attendance')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSend(tSis('nav.requests'))}
+                      className="px-3 py-1.5 rounded-xl bg-[var(--surface-card)] border border-[var(--border-paper)] text-xs font-bold text-[var(--ink-primary)] hover:bg-[var(--accent-yellow)] transition-colors cursor-pointer"
+                    >
+                      {tSis('nav.requests')}
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (

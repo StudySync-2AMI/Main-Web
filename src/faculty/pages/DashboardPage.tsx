@@ -71,14 +71,6 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            {!isTA && (
-              <Link
-                to="/faculty/advising"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
-              >
-                <span>{t('ui.faculty_pages_DashboardPage.post_opportunity')}</span>
-              </Link>
-            )}
             <Link
               to="/faculty/attendance"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
@@ -242,46 +234,6 @@ export const DashboardPage: React.FC = () => {
                     </div>
                   );
                 })}
-              </div>
-            </section>
-
-            {/* Advising Approvals */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                  <UserCheck2 className="w-4 h-4 text-blue-600" />
-                  <span>{t('ui.faculty_pages_DashboardPage.advising_queue')}</span>
-                </h2>
-                <Link to="/faculty/advising" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {t('ui.faculty_pages_DashboardPage.open')}
-                </Link>
-              </div>
-              <div className="divide-y divide-slate-100">
-                {pendingAdvising.map((req) => (
-                  <Link
-                    key={req.id}
-                    to="/faculty/advising"
-                    className="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        {isAr ? req.studentNameAr : req.studentName}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        GPA {req.gpa.toFixed(2)} • {req.requestedCredits}/{req.maxAllowedCredits} hrs
-                      </p>
-                    </div>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
-                        req.status === 'flagged'
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                          : 'bg-blue-50 text-blue-700 border border-blue-200'
-                      }`}
-                    >
-                      {req.status === 'flagged' ? 'Overload' : 'Pending'}
-                    </span>
-                  </Link>
-                ))}
               </div>
             </section>
 

@@ -68,7 +68,7 @@ export const ClassBlockModal: React.FC<ClassBlockModalProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
           <button
             type="button"
             onClick={() => onNavigate(`/student/campus/chat?channel=ch-${block.courseCode.toLowerCase()}`)}
@@ -84,14 +84,6 @@ export const ClassBlockModal: React.FC<ClassBlockModalProps> = ({
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>{materialsLabel}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/student/campus/office-hours')}
-            className="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <CalendarClock className="w-3.5 h-3.5" />
-            <span>{officeHrsLabel}</span>
           </button>
         </div>
       </div>

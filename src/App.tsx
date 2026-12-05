@@ -8,7 +8,6 @@ import { lazyNamed } from './app/routes/lazyNamed';
 
 // Layouts (kept eager for instant shell render)
 import { AppLayout as CampusLayout } from './campus/components/layout/AppLayout';
-import { AppLayout as SisLayout } from './sis/components/layout/AppLayout';
 import { AppLayout as FacultyLayout } from './faculty/components/AppLayout';
 
 // Auth / Role Picker
@@ -19,7 +18,6 @@ const CampusOverview = lazyNamed(() => import('./campus/pages/OverviewPage'), 'O
 const CampusChat = lazyNamed(() => import('./campus/pages/ChatPage'), 'ChatPage');
 const AiCoPilotPage = lazyNamed(() => import('./campus/pages/AiCoPilotPage'), 'AiCoPilotPage');
 const CampusAssignments = lazyNamed(() => import('./campus/pages/AssignmentsPage'), 'AssignmentsPage');
-const CampusOfficeHours = lazyNamed(() => import('./campus/pages/OfficeHoursPage'), 'OfficeHoursPage');
 const CampusRooms = lazyNamed(() => import('./campus/pages/RoomsPage'), 'RoomsPage');
 const CareerTrackPage = lazyNamed(() => import('./campus/pages/CareerTrackPage'), 'CareerTrackPage');
 const TeammateMatcherPage = lazyNamed(() => import('./campus/pages/TeammateMatcherPage'), 'TeammateMatcherPage');
@@ -29,30 +27,19 @@ const CourseReviewsPage = lazyNamed(() => import('./campus/pages/CourseReviewsPa
 const LostAndFoundPage = lazyNamed(() => import('./campus/pages/LostAndFoundPage'), 'LostAndFoundPage');
 const CampusProfile = lazyNamed(() => import('./campus/pages/ProfilePage'), 'ProfilePage');
 
-// Student: SIS Portal (lazy)
-const SisDashboard = lazyNamed(() => import('./sis/pages/DashboardPage'), 'DashboardPage');
-const AiAdvisorPage = lazyNamed(() => import('./sis/pages/AiAdvisorPage'), 'AiAdvisorPage');
-const RegistrationPage = lazyNamed(() => import('./sis/pages/RegistrationPage'), 'RegistrationPage');
-const SisAttendance = lazyNamed(() => import('./sis/pages/AttendancePage'), 'AttendancePage');
+// Student Academic Record Pages (unified into Student Gate)
+const StudentAttendance = lazyNamed(() => import('./sis/pages/AttendancePage'), 'AttendancePage');
 const YearWorkGradesPage = lazyNamed(() => import('./sis/pages/YearWorkGradesPage'), 'YearWorkGradesPage');
-const ExamSchedulePage = lazyNamed(() => import('./sis/pages/ExamSchedulePage'), 'ExamSchedulePage');
-const PaymentsPage = lazyNamed(() => import('./sis/pages/PaymentsPage'), 'PaymentsPage');
-const TranscriptPage = lazyNamed(() => import('./sis/pages/TranscriptPage'), 'TranscriptPage');
-const DepartmentAllocationPage = lazyNamed(() => import('./sis/pages/DepartmentAllocationPage'), 'DepartmentAllocationPage');
-const GraduationAuditPage = lazyNamed(() => import('./sis/pages/GraduationAuditPage'), 'GraduationAuditPage');
 const RequestsAndDocsPage = lazyNamed(() => import('./sis/pages/RequestsAndDocsPage'), 'RequestsAndDocsPage');
 const OfficialInquiriesPage = lazyNamed(() => import('./sis/pages/OfficialInquiriesPage'), 'OfficialInquiriesPage');
-const SisProfile = lazyNamed(() => import('./sis/pages/ProfilePage'), 'ProfilePage');
 
 // Faculty: Professor & TA (lazy)
 const FacultyDashboard = lazyNamed(() => import('./faculty/pages/DashboardPage'), 'DashboardPage');
 const FacultyCourseWorkspace = lazyNamed(() => import('./faculty/pages/CourseWorkspacePage'), 'CourseWorkspacePage');
 const FacultyChat = lazyNamed(() => import('./faculty/pages/ChatPage'), 'ChatPage');
 const FacultyForum = lazyNamed(() => import('./faculty/pages/ForumPage'), 'ForumPage');
-const FacultyOfficeHours = lazyNamed(() => import('./faculty/pages/OfficeHoursPage'), 'OfficeHoursPage');
 const FacultyRooms = lazyNamed(() => import('./faculty/pages/RoomsPage'), 'RoomsPage');
 const FacultyGp = lazyNamed(() => import('./faculty/pages/GpSupervisionPage'), 'GpSupervisionPage');
-const AdvisingPage = lazyNamed(() => import('./faculty/pages/AdvisingPage'), 'AdvisingPage');
 const FacultyProfile = lazyNamed(() => import('./faculty/pages/ProfilePage'), 'ProfilePage');
 
 // IT Admin (lazy)
@@ -67,7 +54,7 @@ export const App: React.FC = () => {
             <Routes>
               <Route path="/" element={<RolePickerPage />} />
 
-              {/* Student: Campus Hub */}
+              {/* Unified Student Portal */}
               <Route
                 path="/student/campus"
                 element={
@@ -80,42 +67,29 @@ export const App: React.FC = () => {
                 <Route path="chat" element={<CampusChat />} />
                 <Route path="copilot" element={<AiCoPilotPage />} />
                 <Route path="assignments" element={<CampusAssignments />} />
-                <Route path="office-hours" element={<CampusOfficeHours />} />
+                <Route path="attendance" element={<StudentAttendance />} />
+                <Route path="grades" element={<YearWorkGradesPage />} />
+                <Route path="requests" element={<RequestsAndDocsPage />} />
+                <Route path="inquiries" element={<OfficialInquiriesPage />} />
                 <Route path="rooms" element={<CampusRooms />} />
                 <Route path="career" element={<CareerTrackPage />} />
                 <Route path="teammates" element={<TeammateMatcherPage />} />
                 <Route path="timetable" element={<TimetablePage />} />
                 <Route path="materials" element={<CampusMaterials />} />
                 <Route path="calendar" element={<Navigate to="/student/campus/timetable" replace />} />
-                <Route path="forum" element={<Navigate to="/student/sis/inquiries" replace />} />
+                <Route path="forum" element={<Navigate to="/student/campus/inquiries" replace />} />
                 <Route path="reviews" element={<CourseReviewsPage />} />
                 <Route path="lost-found" element={<LostAndFoundPage />} />
                 <Route path="profile" element={<CampusProfile />} />
               </Route>
 
-              {/* Student: SIS Portal */}
-              <Route
-                path="/student/sis"
-                element={
-                  <RoleGuard allowedRoles={['student', 'it_admin']}>
-                    <SisLayout />
-                  </RoleGuard>
-                }
-              >
-                <Route index element={<SisDashboard />} />
-                <Route path="ai-advisor" element={<AiAdvisorPage />} />
-                <Route path="registration" element={<RegistrationPage />} />
-                <Route path="attendance" element={<SisAttendance />} />
-                <Route path="year-work" element={<YearWorkGradesPage />} />
-                <Route path="exam-schedule" element={<ExamSchedulePage />} />
-                <Route path="payments" element={<PaymentsPage />} />
-                <Route path="transcript" element={<TranscriptPage />} />
-                <Route path="departments" element={<DepartmentAllocationPage />} />
-                <Route path="graduation" element={<GraduationAuditPage />} />
-                <Route path="requests" element={<RequestsAndDocsPage />} />
-                <Route path="inquiries" element={<OfficialInquiriesPage />} />
-                <Route path="profile" element={<SisProfile />} />
-              </Route>
+              {/* Legacy SIS redirects into unified Student Portal */}
+              <Route path="/student/sis/attendance" element={<Navigate to="/student/campus/attendance" replace />} />
+              <Route path="/student/sis/year-work" element={<Navigate to="/student/campus/grades" replace />} />
+              <Route path="/student/sis/requests" element={<Navigate to="/student/campus/requests" replace />} />
+              <Route path="/student/sis/inquiries" element={<Navigate to="/student/campus/inquiries" replace />} />
+              <Route path="/student/sis/profile" element={<Navigate to="/student/campus/profile" replace />} />
+              <Route path="/student/sis/*" element={<Navigate to="/student/campus" replace />} />
 
               {/* Faculty: Professor & TA */}
               <Route
@@ -133,18 +107,9 @@ export const App: React.FC = () => {
                 <Route path="assignments" element={<Navigate to="/faculty/courses?tab=assignments" replace />} />
                 <Route path="chat" element={<FacultyChat />} />
                 <Route path="forum" element={<FacultyForum />} />
-                <Route path="office-hours" element={<FacultyOfficeHours />} />
                 <Route path="rooms" element={<FacultyRooms />} />
                 <Route path="gp" element={<FacultyGp />} />
                 <Route path="analytics" element={<Navigate to="/faculty/courses?tab=analytics" replace />} />
-                <Route
-                  path="advising"
-                  element={
-                    <RoleGuard allowedRoles={['professor', 'it_admin']} fallbackTo="/faculty">
-                      <AdvisingPage />
-                    </RoleGuard>
-                  }
-                />
                 <Route path="profile" element={<FacultyProfile />} />
               </Route>
 

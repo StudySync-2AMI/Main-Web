@@ -15,7 +15,6 @@ export function useRolePickerAuth(t: (path: string) => string) {
 
   const [authTab, setAuthTab] = useState<'login' | 'signup'>('login');
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [studentTarget, setStudentTarget] = useState<'campus' | 'sis'>('campus');
 
   const [identifier, setIdentifier] = useState(ROLE_DEFAULT_EMAILS.student);
   const [password, setPassword] = useState('studysync2026');
@@ -28,10 +27,10 @@ export function useRolePickerAuth(t: (path: string) => string) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  const navigateByRole = (targetRole: UserRole, targetStudentPortal?: 'campus' | 'sis') => {
+  const navigateByRole = (targetRole: UserRole) => {
     setRole(targetRole);
     if (targetRole === 'student') {
-      navigate((targetStudentPortal || studentTarget) === 'sis' ? '/student/sis' : '/student/campus');
+      navigate('/student/campus');
     } else if (targetRole === 'it_admin') {
       navigate('/admin');
     } else {
@@ -81,8 +80,6 @@ export function useRolePickerAuth(t: (path: string) => string) {
   return {
     authTab,
     selectedRole,
-    studentTarget,
-    setStudentTarget,
     identifier,
     setIdentifier,
     password,

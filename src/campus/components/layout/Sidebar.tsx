@@ -5,14 +5,16 @@ import {
   CalendarDays,
   LayoutDashboard,
   User as UserIcon,
-  GraduationCap,
   Users,
   Compass,
   Sparkles,
   Bot,
   ClipboardList,
-  MapPin,
   Briefcase,
+  CalendarCheck2,
+  Award,
+  FileText,
+  HelpCircle,
 } from 'lucide-react';
 import { currentUser } from '../../data/mockData';
 import { useTranslation } from '../../../shared/LanguageContext';
@@ -25,13 +27,17 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   const { t, language } = useTranslation('campus');
+  const { t: tSis } = useTranslation('sis');
 
   const navItems: SidebarNavItem[] = [
     { to: '/student/campus', end: true, label: t('nav.overview'), icon: LayoutDashboard },
     { to: '/student/campus/chat', label: t('nav.chats'), icon: MessageSquare, badge: '8' },
     { to: '/student/campus/copilot', label: t('nav.aiCopilot'), icon: Bot },
     { to: '/student/campus/assignments', label: t('nav.assignments'), icon: ClipboardList },
-    { to: '/student/campus/office-hours', label: t('nav.officeHours'), icon: MapPin },
+    { to: '/student/campus/attendance', label: tSis('nav.attendance'), icon: CalendarCheck2, alert: true },
+    { to: '/student/campus/grades', label: tSis('nav.yearWork'), icon: Award },
+    { to: '/student/campus/requests', label: tSis('nav.requests'), icon: FileText },
+    { to: '/student/campus/inquiries', label: tSis('ui.sis_components_layout_Sidebar.official_q_a'), icon: HelpCircle },
     { to: '/student/campus/rooms', label: t('ui.campus_pages_OfficeHoursPage.rooms_study_spaces'), icon: CalendarDays },
     { to: '/student/campus/career', label: t('nav.career'), icon: Briefcase },
     { to: '/student/campus/teammates', label: t('nav.teammates'), icon: Users },
@@ -51,13 +57,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       mobileTitle={t('common.campusHub')}
       sectionLabel={t('nav.workspace')}
       navItems={navItems}
-      secondaryLink={{
-        sectionLabel: t('nav.services'),
-        href: '/student/sis',
-        title: t('nav.sisRegistration'),
-        subtitle: t('nav.sisDesc'),
-        icon: GraduationCap,
-      }}
       profileFooter={{
         to: '/student/campus/profile',
         avatar: currentUser.avatar,

@@ -511,7 +511,7 @@ export const INITIAL_CAMPUS_NOTIFS: CampusNotificationItem[] = [
     titleKey: 'ui.campus_components_common_NotificationBell.notif_n2',
     time: '1h ago',
     unread: true,
-    to: '/student/campus/office-hours',
+    to: '/student/campus/attendance',
   },
   {
     id: 'n3',

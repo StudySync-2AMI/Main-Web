@@ -516,18 +516,6 @@ export const CustomMessageCard: React.FC<CustomMessageCardProps> = ({
         </div>
 
         <div className="flex items-center gap-2 pt-0.5">
-          <button
-            type="button"
-            onClick={() => navigate('/student/campus/office-hours')}
-            className={`h-8 px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer border transition-colors ${
-              insideSentBubble
-                ? 'bg-[#FAF6EE]/10 hover:bg-[#FAF6EE]/20 text-[#FAF6EE] border-[#FAF6EE]/20'
-                : 'bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--ink-secondary)] border-[var(--border-soft)]'
-            }`}
-          >
-            <span>{t('ui.campus_components_chat_CustomMessageCard.office_hours')}</span>
-            <ExternalLink className="w-3 h-3" />
-          </button>
           {isConfirmed && (
             <button
               type="button"

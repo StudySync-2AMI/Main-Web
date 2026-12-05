@@ -36,10 +36,18 @@ export const ProfilePage: React.FC = () => {
             <p className="text-xs text-slate-500 mt-0.5">
               {isAr ? mockFacultyProfile.departmentAr : mockFacultyProfile.department} • {mockFacultyProfile.faculty}
             </p>
-            <p className="text-xs text-slate-500 mt-1 inline-flex items-center gap-1">
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
-              {mockFacultyProfile.email}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+              <p className="text-xs text-slate-500 inline-flex items-center gap-1">
+                <Mail className="w-3.5 h-3.5 text-slate-400" />
+                {mockFacultyProfile.email}
+              </p>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-[var(--border-paper)] bg-[var(--accent-yellow)] text-[var(--ink-primary)] text-[11px] font-bold">
+                <Clock className="w-3 h-3 shrink-0" />
+                <span>
+                  {officeHours} • {officeLocation}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
 

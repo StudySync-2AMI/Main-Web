@@ -155,15 +155,7 @@ export const ItAdminPage: React.FC = () => {
               onClick={() => impersonatePortal('student', '/student/campus')}
               className="h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>Campus Hub</span>
-              <ExternalLink className="w-3 h-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => impersonatePortal('student', '/student/sis')}
-              className="h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>SIS</span>
+              <span>Student Portal</span>
               <ExternalLink className="w-3 h-3" />
             </button>
             <button

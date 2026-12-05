@@ -145,24 +145,6 @@ export const RolePickerPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)]">
                 {t('auth.academicRole')}
               </span>
-              {auth.selectedRole === 'student' && (
-                <div className="inline-flex items-center bg-[var(--surface-subtle)] p-0.5 rounded-lg border border-[var(--border-paper)]/40 text-[11px]">
-                  {(['campus', 'sis'] as const).map((target) => (
-                    <button
-                      key={target}
-                      type="button"
-                      onClick={() => auth.setStudentTarget(target)}
-                      className={`px-2.5 py-1 rounded-md font-bold transition-all cursor-pointer ${
-                        auth.studentTarget === target
-                          ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-2xs'
-                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                      }`}
-                    >
-                      {t(target === 'campus' ? 'auth.campusHub' : 'auth.sisPortal')}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
