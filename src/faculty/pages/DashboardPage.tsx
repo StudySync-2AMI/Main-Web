@@ -237,28 +237,6 @@ export const DashboardPage: React.FC = () => {
               </div>
             </section>
 
-            {/* Unverified Student Questions */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900">
-                  {t('ui.faculty_pages_DashboardPage.unverified_q_a')}
-                </h2>
-                <Link to="/faculty/forum" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {t('ui.faculty_pages_DashboardPage.forum')}
-                </Link>
-              </div>
-              <div className="divide-y divide-slate-100">
-                {unverifiedQuestions.map((q) => (
-                  <Link key={q.id} to="/faculty/forum" className="block p-3.5 hover:bg-slate-50 transition-colors">
-                    <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
-                      {q.courseCode}
-                    </span>
-                    <p className="text-xs font-semibold text-slate-900 mt-1 line-clamp-2">{q.title}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">by {q.studentName} • {q.createdAt}</p>
-                  </Link>
-                ))}
-              </div>
-            </section>
           </div>
         </div>
       </div>

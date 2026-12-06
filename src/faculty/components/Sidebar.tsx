@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   BookOpen,
   MessageSquare,
-  HelpCircle,
   GraduationCap,
   Building2,
   FolderKanban,
@@ -31,11 +30,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       icon: BookOpen,
     },
     { to: '/faculty/chat', label: t('nav.chat'), icon: MessageSquare },
-    {
-      to: '/faculty/forum',
-      label: t('ui.faculty_components_Sidebar.official_inquiries'),
-      icon: HelpCircle,
-    },
     {
       to: '/faculty/rooms',
       label: t('ui.faculty_components_Sidebar.rooms_halls'),

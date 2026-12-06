@@ -15,29 +15,22 @@ const RolePickerPage = lazyNamed(() => import('./pages/RolePickerPage'), 'RolePi
 
 // Student: Campus Hub (lazy)
 const CampusOverview = lazyNamed(() => import('./campus/pages/OverviewPage'), 'OverviewPage');
-const CampusChat = lazyNamed(() => import('./campus/pages/ChatPage'), 'ChatPage');
+const CampusMyCourses = lazyNamed(() => import('./campus/pages/MyCoursesPage'), 'MyCoursesPage');
 const AiCoPilotPage = lazyNamed(() => import('./campus/pages/AiCoPilotPage'), 'AiCoPilotPage');
 const CampusAssignments = lazyNamed(() => import('./campus/pages/AssignmentsPage'), 'AssignmentsPage');
-const CampusRooms = lazyNamed(() => import('./campus/pages/RoomsPage'), 'RoomsPage');
-const CareerTrackPage = lazyNamed(() => import('./campus/pages/CareerTrackPage'), 'CareerTrackPage');
-const TeammateMatcherPage = lazyNamed(() => import('./campus/pages/TeammateMatcherPage'), 'TeammateMatcherPage');
 const TimetablePage = lazyNamed(() => import('./campus/pages/TimetablePage'), 'TimetablePage');
 const CampusMaterials = lazyNamed(() => import('./campus/pages/MaterialsPage'), 'MaterialsPage');
-const CourseReviewsPage = lazyNamed(() => import('./campus/pages/CourseReviewsPage'), 'CourseReviewsPage');
-const LostAndFoundPage = lazyNamed(() => import('./campus/pages/LostAndFoundPage'), 'LostAndFoundPage');
 const CampusProfile = lazyNamed(() => import('./campus/pages/ProfilePage'), 'ProfilePage');
 
 // Student Academic Record Pages (unified into Student Gate)
 const StudentAttendance = lazyNamed(() => import('./sis/pages/AttendancePage'), 'AttendancePage');
 const YearWorkGradesPage = lazyNamed(() => import('./sis/pages/YearWorkGradesPage'), 'YearWorkGradesPage');
 const RequestsAndDocsPage = lazyNamed(() => import('./sis/pages/RequestsAndDocsPage'), 'RequestsAndDocsPage');
-const OfficialInquiriesPage = lazyNamed(() => import('./sis/pages/OfficialInquiriesPage'), 'OfficialInquiriesPage');
 
 // Faculty: Professor & TA (lazy)
 const FacultyDashboard = lazyNamed(() => import('./faculty/pages/DashboardPage'), 'DashboardPage');
 const FacultyCourseWorkspace = lazyNamed(() => import('./faculty/pages/CourseWorkspacePage'), 'CourseWorkspacePage');
 const FacultyChat = lazyNamed(() => import('./faculty/pages/ChatPage'), 'ChatPage');
-const FacultyForum = lazyNamed(() => import('./faculty/pages/ForumPage'), 'ForumPage');
 const FacultyRooms = lazyNamed(() => import('./faculty/pages/RoomsPage'), 'RoomsPage');
 const FacultyGp = lazyNamed(() => import('./faculty/pages/GpSupervisionPage'), 'GpSupervisionPage');
 const FacultyProfile = lazyNamed(() => import('./faculty/pages/ProfilePage'), 'ProfilePage');
@@ -64,22 +57,19 @@ export const App: React.FC = () => {
                 }
               >
                 <Route index element={<CampusOverview />} />
-                <Route path="chat" element={<CampusChat />} />
+                <Route path="courses" element={<CampusMyCourses />} />
+                <Route path="chat" element={<Navigate to="/student/campus/courses?tab=chat" replace />} />
                 <Route path="copilot" element={<AiCoPilotPage />} />
                 <Route path="assignments" element={<CampusAssignments />} />
                 <Route path="attendance" element={<StudentAttendance />} />
                 <Route path="grades" element={<YearWorkGradesPage />} />
                 <Route path="requests" element={<RequestsAndDocsPage />} />
-                <Route path="inquiries" element={<OfficialInquiriesPage />} />
-                <Route path="rooms" element={<CampusRooms />} />
-                <Route path="career" element={<CareerTrackPage />} />
-                <Route path="teammates" element={<TeammateMatcherPage />} />
+                <Route path="inquiries" element={<Navigate to="/student/campus/copilot" replace />} />
+                <Route path="rooms" element={<Navigate to="/student/campus" replace />} />
                 <Route path="timetable" element={<TimetablePage />} />
                 <Route path="materials" element={<CampusMaterials />} />
                 <Route path="calendar" element={<Navigate to="/student/campus/timetable" replace />} />
-                <Route path="forum" element={<Navigate to="/student/campus/inquiries" replace />} />
-                <Route path="reviews" element={<CourseReviewsPage />} />
-                <Route path="lost-found" element={<LostAndFoundPage />} />
+                <Route path="forum" element={<Navigate to="/student/campus/copilot" replace />} />
                 <Route path="profile" element={<CampusProfile />} />
               </Route>
 
@@ -87,7 +77,7 @@ export const App: React.FC = () => {
               <Route path="/student/sis/attendance" element={<Navigate to="/student/campus/attendance" replace />} />
               <Route path="/student/sis/year-work" element={<Navigate to="/student/campus/grades" replace />} />
               <Route path="/student/sis/requests" element={<Navigate to="/student/campus/requests" replace />} />
-              <Route path="/student/sis/inquiries" element={<Navigate to="/student/campus/inquiries" replace />} />
+              <Route path="/student/sis/inquiries" element={<Navigate to="/student/campus/copilot" replace />} />
               <Route path="/student/sis/profile" element={<Navigate to="/student/campus/profile" replace />} />
               <Route path="/student/sis/*" element={<Navigate to="/student/campus" replace />} />
 
@@ -106,7 +96,7 @@ export const App: React.FC = () => {
                 <Route path="grading" element={<Navigate to="/faculty/courses?tab=grading" replace />} />
                 <Route path="assignments" element={<Navigate to="/faculty/courses?tab=assignments" replace />} />
                 <Route path="chat" element={<FacultyChat />} />
-                <Route path="forum" element={<FacultyForum />} />
+                <Route path="forum" element={<Navigate to="/faculty" replace />} />
                 <Route path="rooms" element={<FacultyRooms />} />
                 <Route path="gp" element={<FacultyGp />} />
                 <Route path="analytics" element={<Navigate to="/faculty/courses?tab=analytics" replace />} />
