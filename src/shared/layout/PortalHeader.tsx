@@ -1,6 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, Users } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogOut, Menu } from 'lucide-react';
+import { useTranslation } from '../LanguageContext';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { NotificationBell, NotificationItem } from '../ui/NotificationBell';
@@ -18,8 +19,8 @@ interface PortalHeaderProps {
     ariaLabelKey: string;
     markAllReadKey: string;
   };
-  roleLinkTitle: string;
-  roleLinkLabel: string;
+  roleLinkTitle?: string;
+  roleLinkLabel?: string;
 }
 
 export const PortalHeader: React.FC<PortalHeaderProps> = ({
@@ -30,9 +31,14 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   rightPrefix,
   rightSuffix,
   notifications,
-  roleLinkTitle,
-  roleLinkLabel,
 }) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation('campus');
+
+  const handleSignOut = () => {
+    localStorage.removeItem('studysync_active_role');
+    navigate('/');
+  };
   return (
     <header className="bg-[var(--bg-paper)] border-b-2 border-[var(--border-paper)] shrink-0 z-30">
       <div className="h-1 w-full bg-[var(--border-paper)]" />
@@ -78,14 +84,15 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
           {rightSuffix}
 
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 bg-[var(--surface-card)] hover:bg-[var(--accent-yellow)] text-[var(--ink-primary)] border border-[var(--border-paper)] shadow-[2px_2px_0px_var(--shadow-anchor)] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all"
-            title={roleLinkTitle}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1.5 bg-[var(--surface-card)] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-[var(--ink-primary)] border border-[var(--border-paper)] shadow-[2px_2px_0px_var(--shadow-anchor)] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+            title={t('auth.signOut')}
           >
-            <Users className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{roleLinkLabel}</span>
-          </Link>
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{t('auth.signOut')}</span>
+          </button>
         </div>
       </div>
     </header>
