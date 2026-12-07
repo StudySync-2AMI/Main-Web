@@ -8,7 +8,11 @@ import {
   publishMaterialFromChat,
 } from '../../shared/courseMaterialsStore';
 
-export const MaterialsPage: React.FC = () => {
+interface MaterialsPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const MaterialsPage: React.FC<MaterialsPageProps> = ({ embeddedCourseCode }) => {
   const [materials, setMaterials] = useState<CourseMaterial[]>(() =>
     getAllCourseMaterials()
   );
@@ -44,6 +48,7 @@ export const MaterialsPage: React.FC = () => {
       courses={sampleCourses}
       materials={materials}
       onUploadMaterial={handleUploadMaterial}
+      embeddedCourseCode={embeddedCourseCode}
     />
   );
 };

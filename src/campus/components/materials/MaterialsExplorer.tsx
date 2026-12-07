@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CourseMaterial, CourseSubject, MaterialType } from '../../types/material';
 import {
@@ -15,22 +15,33 @@ import {
   X,
   Eye,
   SlidersHorizontal,
+  Megaphone,
+  CalendarClock,
+  Ban,
+  BookOpen,
 } from 'lucide-react';
+import {
+  BROADCASTS_UPDATED_EVENT,
+  CourseBroadcast,
+  getCourseBroadcasts,
+} from '../../../shared/courseBroadcastsStore';
 
 interface MaterialsExplorerProps {
   courses: CourseSubject[];
   materials: CourseMaterial[];
   onUploadMaterial: (newMat: Partial<CourseMaterial>) => void;
+  embeddedCourseCode?: string;
 }
 
 export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
   courses,
   materials,
   onUploadMaterial,
+  embeddedCourseCode,
 }) => {
   const navigate = useNavigate();
 
-  const [selectedCourse, setSelectedCourse] = useState<string>('ALL');
+  const [selectedCourse, setSelectedCourse] = useState<string>(embeddedCourseCode || 'ALL');
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'official' | 'student' | 'saved'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -41,6 +52,10 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
   const [previewItem, setPreviewItem] = useState<CourseMaterial | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [broadcasts, setBroadcasts] = useState<CourseBroadcast[]>(() =>
+    embeddedCourseCode ? getCourseBroadcasts(embeddedCourseCode) : []
+  );
+  const [channelFilter, setChannelFilter] = useState<'all' | 'doctor' | 'ta'>('all');
 
   // Upload form state
   const [title, setTitle] = useState('');
@@ -58,9 +73,11 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
     return map;
   }, [materials]);
 
+  const activeCourse = embeddedCourseCode || selectedCourse;
+
   const filteredMaterials = useMemo(() => {
     return materials.filter((m) => {
-      if (selectedCourse !== 'ALL' && m.courseCode !== selectedCourse) return false;
+      if (activeCourse !== 'ALL' && m.courseCode !== activeCourse) return false;
       if (selectedType !== 'ALL' && m.type !== selectedType) return false;
       if (sourceFilter === 'official' && m.uploaderRole === 'student') return false;
       if (sourceFilter === 'student' && m.uploaderRole !== 'student') return false;
@@ -72,7 +89,7 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
       }
       return true;
     });
-  }, [materials, selectedCourse, selectedType, sourceFilter, savedIds, searchQuery]);
+  }, [materials, activeCourse, selectedType, sourceFilter, savedIds, searchQuery]);
 
   // Group filtered files by Course when viewing ALL so students never get lost
   const groupedByCourse = useMemo(() => {
@@ -149,31 +166,128 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
     return 'bg-rose-50 text-rose-700 border-rose-200';
   };
 
+  useEffect(() => {
+    if (embeddedCourseCode) {
+      setSelectedCourse(embeddedCourseCode);
+      const syncBroadcasts = () => setBroadcasts(getCourseBroadcasts(embeddedCourseCode));
+      syncBroadcasts();
+      window.addEventListener(BROADCASTS_UPDATED_EVENT, syncBroadcasts);
+      window.addEventListener('storage', syncBroadcasts);
+      return () => {
+        window.removeEventListener(BROADCASTS_UPDATED_EVENT, syncBroadcasts);
+        window.removeEventListener('storage', syncBroadcasts);
+      };
+    }
+  }, [embeddedCourseCode]);
+
+  const visibleBroadcasts = useMemo(() => {
+    if (channelFilter === 'all') return broadcasts;
+    return broadcasts.filter((b) => b.channel === channelFilter);
+  }, [broadcasts, channelFilter]);
+
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]">
-      <div className="max-w-6xl mx-auto space-y-5">
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 bg-[#f8fafc]' : 'flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]'}>
+      <div className="max-w-6xl mx-auto space-y-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              Course Materials & Study Drive
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Organized by course folder — official slides, lab sheets, summaries, and past exams.
-            </p>
-          </div>
+        <div className={`flex flex-col sm:flex-row sm:items-center gap-4 ${embeddedCourseCode ? 'justify-end' : 'justify-between'}`}>
+          {!embeddedCourseCode && (
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                Course Materials & Study Drive
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Organized by course folder — official slides, lab sheets, summaries, and past exams.
+              </p>
+            </div>
+          )}
 
           <button
             type="button"
             onClick={() => setShowUploadModal(true)}
-            className="inline-flex items-center gap-2 h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-2 h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Upload className="w-4 h-4" />
             <span>Share Notes / File</span>
           </button>
         </div>
 
+        {/* Synced Doctor & TA Broadcast Feed (mirrors Mobile StaffBroadcastChannel) */}
+        {embeddedCourseCode && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-blue-600" />
+                <h2 className="text-xs sm:text-sm font-bold text-slate-900">
+                  Doctor & TA Course Updates ({visibleBroadcasts.length})
+                </h2>
+              </div>
+              <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-[11px] font-semibold">
+                {(['all', 'doctor', 'ta'] as const).map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    onClick={() => setChannelFilter(ch)}
+                    className={`px-2.5 py-1 rounded-md cursor-pointer capitalize ${
+                      channelFilter === ch
+                        ? 'bg-white text-blue-700 shadow-2xs font-bold'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {ch === 'all' ? 'All' : ch === 'doctor' ? 'Doctor' : 'TA'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {visibleBroadcasts.length === 0 ? (
+              <p className="text-xs text-slate-400 py-2">
+                No announcements posted for this course yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {visibleBroadcasts.map((bc) => {
+                  const badgeStyle =
+                    bc.type === 'exam'
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : bc.type === 'cancelled'
+                      ? 'bg-rose-50 text-rose-700 border-rose-200'
+                      : bc.type === 'material'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-blue-50 text-blue-700 border-blue-200';
+                  const Icon =
+                    bc.type === 'exam'
+                      ? CalendarClock
+                      : bc.type === 'cancelled'
+                      ? Ban
+                      : bc.type === 'material'
+                      ? BookOpen
+                      : Megaphone;
+                  return (
+                    <div
+                      key={bc.id}
+                      className="p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${badgeStyle}`}
+                        >
+                          <Icon className="w-3 h-3" />
+                          {bc.channel === 'ta' ? 'TA' : 'Doctor'} · {bc.type}
+                        </span>
+                        <span className="text-[10px] text-slate-400">{bc.createdAt}</span>
+                      </div>
+                      <p className="text-xs font-bold text-slate-900">{bc.title}</p>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">{bc.body}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Course Folder Strip */}
+        {!embeddedCourseCode && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <button
             type="button"
@@ -233,6 +347,7 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
             );
           })}
         </div>
+        )}
 
         {/* Search & Filter Toolbar */}
         <div className="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3 shadow-2xs">

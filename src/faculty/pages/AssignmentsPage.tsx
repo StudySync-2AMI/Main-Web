@@ -36,7 +36,13 @@ import {
   SubmissionEntry,
 } from '../components/assignments/facultyAssignmentsData';
 
-export const AssignmentsPage: React.FC = () => {
+interface FacultyAssignmentsPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const AssignmentsPage: React.FC<FacultyAssignmentsPageProps> = ({
+  embeddedCourseCode,
+}) => {
   const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
   const { role } = useRole();
@@ -186,9 +192,11 @@ export const AssignmentsPage: React.FC = () => {
     setShowCreate(false);
   };
 
+  const activeCourseFilter = embeddedCourseCode || courseFilter;
+
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((s) => {
-      if (courseFilter !== 'ALL' && s.courseCode !== courseFilter) return false;
+      if (activeCourseFilter !== 'ALL' && s.courseCode !== activeCourseFilter) return false;
       if (statusFilter !== 'all' && s.status !== statusFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -198,7 +206,7 @@ export const AssignmentsPage: React.FC = () => {
       }
       return true;
     });
-  }, [submissions, courseFilter, statusFilter, searchQuery]);
+  }, [submissions, activeCourseFilter, statusFilter, searchQuery]);
 
   const activeSubmission = useMemo(
     () => submissions.find((s) => s.id === activeSubId) || null,
@@ -259,20 +267,22 @@ export const AssignmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]">
-      <div className="max-w-6xl mx-auto space-y-5">
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 bg-[#f8fafc]' : 'flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]'}>
+      <div className="max-w-6xl mx-auto space-y-4">
         <Toast message={toastMsg} />
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {t('ui.faculty_pages_AssignmentsPage.coursework_submissions_grading')}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {t('ui.faculty_pages_AssignmentsPage.publish_assignments_across_any_d')}
-            </p>
-          </div>
+        <div className={`flex flex-col sm:flex-row sm:items-center gap-3 ${embeddedCourseCode ? 'justify-end' : 'justify-between'}`}>
+          {!embeddedCourseCode && (
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                {t('ui.faculty_pages_AssignmentsPage.coursework_submissions_grading')}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                {t('ui.faculty_pages_AssignmentsPage.publish_assignments_across_any_d')}
+              </p>
+            </div>
+          )}
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <div className="inline-flex p-1 bg-slate-200/75 rounded-xl text-xs font-semibold border border-slate-200">
@@ -413,18 +423,20 @@ export const AssignmentsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <select
-              value={courseFilter}
-              onChange={(e) => setCourseFilter(e.target.value)}
-              className="h-9 font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 text-slate-800"
-            >
-              <option value="ALL">{t('ui.faculty_pages_AssignmentsPage.all_courses')}</option>
-              {COURSE_CATALOG.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code}
-                </option>
-              ))}
-            </select>
+            {!embeddedCourseCode && (
+              <select
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                className="h-9 font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 text-slate-800"
+              >
+                <option value="ALL">{t('ui.faculty_pages_AssignmentsPage.all_courses')}</option>
+                {COURSE_CATALOG.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {(
               [

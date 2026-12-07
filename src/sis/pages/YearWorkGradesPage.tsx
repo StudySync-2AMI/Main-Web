@@ -13,11 +13,17 @@ import {
   DollarSign 
 } from 'lucide-react';
 
-export const YearWorkGradesPage: React.FC = () => {
+interface YearWorkGradesPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const YearWorkGradesPage: React.FC<YearWorkGradesPageProps> = ({
+  embeddedCourseCode,
+}) => {
   const { t, language } = useTranslation('sis');
   const [grades, setGrades] = useState<YearWorkCourseGrade[]>(mockYearWorkGrades);
   const [showGrievanceModal, setShowGrievanceModal] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState('IS305');
+  const [selectedCourse, setSelectedCourse] = useState(embeddedCourseCode || 'IS305');
   const [grievanceNotes, setGrievanceNotes] = useState(() =>
     t('ui.sis_pages_YearWorkGradesPage.default_grievance_notes')
   );
@@ -39,50 +45,85 @@ export const YearWorkGradesPage: React.FC = () => {
     setShowGrievanceModal(false);
   };
 
-  const totalPoints = grades.reduce((sum, g) => sum + g.totalYearWork, 0);
-  const maxPossible = grades.length * 50;
-  const overallPercent = Math.round((totalPoints / maxPossible) * 100);
+  const visibleGrades = embeddedCourseCode
+    ? grades.filter((g) => g.courseCode === embeddedCourseCode)
+    : grades;
+
+  const totalPoints = visibleGrades.reduce((sum, g) => sum + g.totalYearWork, 0);
+  const maxPossible = visibleGrades.length * 50;
+  const overallPercent = maxPossible > 0 ? Math.round((totalPoints / maxPossible) * 100) : 0;
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50">
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 space-y-4 bg-slate-50' : 'flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50'}>
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {t('ui.sis_pages_YearWorkGradesPage.continuous_assessment_year_work')}
-          </span>
-          <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {t('ui.sis_pages_YearWorkGradesPage.midterm_year_work_grades')}
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            {t('ui.sis_pages_YearWorkGradesPage.detailed_assessment_marks_out_of')}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="text-center px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl">
-            <span className="block text-xl font-black text-blue-700">{overallPercent}%</span>
-            <span className="text-[10px] text-blue-800 font-bold uppercase tracking-wider">
+      {embeddedCourseCode ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-blue-50 border border-blue-200 rounded-xl">
+            <span className="text-base font-black text-blue-700">{overallPercent}%</span>
+            <span className="text-[11px] text-blue-800 font-bold uppercase tracking-wider">
               {t('ui.sis_pages_YearWorkGradesPage.average_marks')}
             </span>
           </div>
 
-          <button
-            onClick={() => setShowGrievanceModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
-          >
-            <HelpCircle className="w-4 h-4" />
-            <span>{t('ui.sis_pages_YearWorkGradesPage.file_grade_grievance')}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setSelectedCourse(embeddedCourseCode);
+                setShowGrievanceModal(true);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span>{t('ui.sis_pages_YearWorkGradesPage.file_grade_grievance')}</span>
+            </button>
 
-          <button
-            onClick={() => window.print()}
-            className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-          </button>
+            <button
+              onClick={() => window.print()}
+              className="p-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+              {t('ui.sis_pages_YearWorkGradesPage.continuous_assessment_year_work')}
+            </span>
+            <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
+              {t('ui.sis_pages_YearWorkGradesPage.midterm_year_work_grades')}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              {t('ui.sis_pages_YearWorkGradesPage.detailed_assessment_marks_out_of')}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="text-center px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl">
+              <span className="block text-xl font-black text-blue-700">{overallPercent}%</span>
+              <span className="text-[10px] text-blue-800 font-bold uppercase tracking-wider">
+                {t('ui.sis_pages_YearWorkGradesPage.average_marks')}
+              </span>
+            </div>
+
+            <button
+              onClick={() => setShowGrievanceModal(true)}
+              className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span>{t('ui.sis_pages_YearWorkGradesPage.file_grade_grievance')}</span>
+            </button>
+
+            <button
+              onClick={() => window.print()}
+              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Grades Table */}
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs">
@@ -109,7 +150,7 @@ export const YearWorkGradesPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-800">
-              {grades.map((g) => (
+              {visibleGrades.map((g) => (
                 <tr key={g.courseCode} className="hover:bg-slate-50/80 transition-colors">
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2">
@@ -171,7 +212,7 @@ export const YearWorkGradesPage: React.FC = () => {
                   onChange={(e) => setSelectedCourse(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold focus:outline-none focus:border-blue-600"
                 >
-                  {grades.map((g) => (
+                  {visibleGrades.map((g) => (
                     <option key={g.courseCode} value={g.courseCode}>
                       {g.courseCode} - {g.courseName} ({t('ui.sis_pages_YearWorkGradesPage.recorded_score', { score: g.totalYearWork })})
                     </option>

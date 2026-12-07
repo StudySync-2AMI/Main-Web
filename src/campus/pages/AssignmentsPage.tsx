@@ -33,7 +33,13 @@ import { SubmissionMode } from '../../shared/types/core';
 import { AssignmentItem, GpMilestone, INITIAL_ASSIGNMENTS, INITIAL_GP_MILESTONES, INITIAL_TEAMS } from '../components/assignments/assignmentsData';
 
 
-export const AssignmentsPage: React.FC = () => {
+interface StudentAssignmentsPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const AssignmentsPage: React.FC<StudentAssignmentsPageProps> = ({
+  embeddedCourseCode,
+}) => {
   const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
@@ -129,13 +135,19 @@ export const AssignmentsPage: React.FC = () => {
     [assignments]
   );
 
+  const activeCourseFilter = embeddedCourseCode || courseFilter;
+
   const stats = useMemo(() => {
-    const todo = assignments.filter(
+    const scoped =
+      activeCourseFilter === 'ALL'
+        ? assignments
+        : assignments.filter((a) => a.courseCode === activeCourseFilter);
+    const todo = scoped.filter(
       (a) => a.status === 'pending' || a.status === 'overdue'
     ).length;
-    const overdue = assignments.filter((a) => a.status === 'overdue').length;
-    const submitted = assignments.filter((a) => a.status === 'submitted').length;
-    const graded = assignments.filter((a) => a.status === 'graded' && a.score !== undefined);
+    const overdue = scoped.filter((a) => a.status === 'overdue').length;
+    const submitted = scoped.filter((a) => a.status === 'submitted').length;
+    const graded = scoped.filter((a) => a.status === 'graded' && a.score !== undefined);
     const avgPct =
       graded.length > 0
         ? Math.round(
@@ -144,11 +156,11 @@ export const AssignmentsPage: React.FC = () => {
           )
         : 0;
     return { todo, overdue, submitted, avgPct };
-  }, [assignments]);
+  }, [assignments, activeCourseFilter]);
 
   const filteredAssignments = useMemo(() => {
     return assignments.filter((a) => {
-      if (courseFilter !== 'ALL' && a.courseCode !== courseFilter) return false;
+      if (activeCourseFilter !== 'ALL' && a.courseCode !== activeCourseFilter) return false;
       if (statusFilter === 'todo' && a.status !== 'pending' && a.status !== 'overdue') return false;
       if (statusFilter === 'submitted' && a.status !== 'submitted') return false;
       if (statusFilter === 'graded' && a.status !== 'graded') return false;
@@ -160,7 +172,7 @@ export const AssignmentsPage: React.FC = () => {
       }
       return true;
     });
-  }, [assignments, courseFilter, statusFilter, searchQuery]);
+  }, [assignments, activeCourseFilter, statusFilter, searchQuery]);
 
   const selectedAssignment = useMemo(
     () => assignments.find((a) => a.id === selectedId) || null,
@@ -304,20 +316,22 @@ export const AssignmentsPage: React.FC = () => {
   const gpProgressPct = Math.round((approvedGpCount / gpMilestones.length) * 100);
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]">
-      <div className="max-w-6xl mx-auto space-y-5">
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 bg-[#f8fafc]' : 'flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-[#f8fafc]'}>
+      <div className="max-w-6xl mx-auto space-y-4">
         <Toast message={toastMsg} />
 
         {/* Header & View Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {t('ui.campus_pages_AssignmentsPage.assignments_practicals_gp_tracke')}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              {t('ui.campus_pages_AssignmentsPage.submit_papers_presentations_lab_')}
-            </p>
-          </div>
+        <div className={`flex flex-col sm:flex-row sm:items-center gap-4 ${embeddedCourseCode ? 'justify-end' : 'justify-between'}`}>
+          {!embeddedCourseCode && (
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                {t('ui.campus_pages_AssignmentsPage.assignments_practicals_gp_tracke')}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                {t('ui.campus_pages_AssignmentsPage.submit_papers_presentations_lab_')}
+              </p>
+            </div>
+          )}
 
           <div className="inline-flex p-1 bg-slate-200/75 rounded-xl text-xs font-semibold border border-slate-200 self-start sm:self-auto">
             <button
@@ -445,6 +459,7 @@ export const AssignmentsPage: React.FC = () => {
                 </div>
               </div>
 
+              {!embeddedCourseCode && (
               <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-100">
                 <span className="text-[11px] font-semibold text-slate-400 mr-1 rtl:ml-1">
                   {t('ui.campus_pages_AssignmentsPage.course')}
@@ -475,6 +490,7 @@ export const AssignmentsPage: React.FC = () => {
                   </button>
                 ))}
               </div>
+              )}
             </div>
 
             {/* Assignments List */}

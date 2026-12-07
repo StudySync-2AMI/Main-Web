@@ -2,7 +2,6 @@ import React from 'react';
 import {
   LayoutDashboard,
   BookOpen,
-  MessageSquare,
   GraduationCap,
   Building2,
   FolderKanban,
@@ -29,7 +28,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       label: t('ui.faculty_components_Sidebar.my_courses'),
       icon: BookOpen,
     },
-    { to: '/faculty/chat', label: t('nav.chat'), icon: MessageSquare },
     {
       to: '/faculty/rooms',
       label: t('ui.faculty_components_Sidebar.rooms_halls'),

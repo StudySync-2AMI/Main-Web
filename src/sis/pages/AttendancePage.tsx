@@ -24,11 +24,17 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-export const AttendancePage: React.FC = () => {
+interface StudentAttendancePageProps {
+  embeddedCourseCode?: string;
+}
+
+export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
+  embeddedCourseCode,
+}) => {
   const { t, language } = useTranslation('sis');
   const [records, setRecords] = useState<CourseAttendance[]>(mockAttendanceRecords);
   const [showExcuseModal, setShowExcuseModal] = useState(false);
-  const [excuseCourse, setExcuseCourse] = useState('IS305');
+  const [excuseCourse, setExcuseCourse] = useState(embeddedCourseCode || 'IS305');
   const [excuseReason, setExcuseReason] = useState(() =>
     t('ui.sis_pages_AttendancePage.default_excuse_reason')
   );
@@ -148,29 +154,31 @@ export const AttendancePage: React.FC = () => {
     setShowExcuseModal(false);
   };
 
-  return (
-    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50">
-      {/* Top Banner */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-            {t('ui.sis_pages_AttendancePage.official_attendance_absence_syst')}
-          </span>
-          <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
-            {t('ui.sis_pages_AttendancePage.course_attendance_absence_tracke')}
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            {t('ui.sis_pages_AttendancePage.absence_exceeding_25_results_in_')}
-          </p>
-        </div>
+  useEffect(() => {
+    if (embeddedCourseCode) {
+      setExcuseCourse(embeddedCourseCode);
+    }
+  }, [embeddedCourseCode]);
 
-        <div className="flex flex-wrap items-center gap-3">
+  const visibleRecords = embeddedCourseCode
+    ? records.filter((r) => r.courseCode === embeddedCourseCode)
+    : records;
+
+  const visibleActiveSessions = embeddedCourseCode
+    ? activeSessions.filter((s) => s.courseCode === embeddedCourseCode)
+    : activeSessions;
+
+  return (
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 space-y-4 bg-slate-50' : 'flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50'}>
+      {/* Top Banner */}
+      {embeddedCourseCode ? (
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
           <button
             onClick={() => {
               setCheckInFeedback(null);
               setShowCheckInModal(true);
             }}
-            className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             <QrCode className="w-4 h-4 text-blue-400" />
             <span>{t('ui.sis_pages_AttendancePage.scan_qr_checkin')}</span>
@@ -178,7 +186,7 @@ export const AttendancePage: React.FC = () => {
 
           <button
             onClick={() => setShowExcuseModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             <FilePlus className="w-4 h-4" />
             <span>{t('ui.sis_pages_AttendancePage.submit_official_excuse')}</span>
@@ -186,22 +194,64 @@ export const AttendancePage: React.FC = () => {
 
           <button
             onClick={() => window.print()}
-            className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
+            className="p-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+              {t('ui.sis_pages_AttendancePage.official_attendance_absence_syst')}
+            </span>
+            <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-2">
+              {t('ui.sis_pages_AttendancePage.course_attendance_absence_tracke')}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              {t('ui.sis_pages_AttendancePage.absence_exceeding_25_results_in_')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => {
+                setCheckInFeedback(null);
+                setShowCheckInModal(true);
+              }}
+              className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            >
+              <QrCode className="w-4 h-4 text-blue-400" />
+              <span>{t('ui.sis_pages_AttendancePage.scan_qr_checkin')}</span>
+            </button>
+
+            <button
+              onClick={() => setShowExcuseModal(true)}
+              className="flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+            >
+              <FilePlus className="w-4 h-4" />
+              <span>{t('ui.sis_pages_AttendancePage.submit_official_excuse')}</span>
+            </button>
+
+            <button
+              onClick={() => window.print()}
+              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Live Active QR Sessions Banner */}
-      {activeSessions.length > 0 && (
+      {visibleActiveSessions.length > 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <Smartphone className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
             <div className="space-y-0.5 text-xs">
               <span className="font-bold text-blue-950 block">
                 {t('ui.sis_pages_AttendancePage.live_qr_sessions_title', {
-                  count: activeSessions.length,
+                  count: visibleActiveSessions.length,
                 })}
               </span>
               <p className="text-[11px] text-blue-800">
@@ -236,8 +286,8 @@ export const AttendancePage: React.FC = () => {
       </div>
 
       {/* Courses Attendance Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {records.map((rec) => {
+      <div className={embeddedCourseCode ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 md:grid-cols-2 gap-4'}>
+        {visibleRecords.map((rec) => {
           const isDanger = rec.absencePercentage >= 25;
           const isWarning = rec.absencePercentage >= 15 && rec.absencePercentage < 25;
 

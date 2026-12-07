@@ -10,26 +10,38 @@ const GRADE_DISTRIBUTION = [
   { grade: 'D / F', count: 36, pct: 14, color: 'bg-rose-500' },
 ];
 
-export const AnalyticsPage: React.FC = () => {
+interface AnalyticsPageProps {
+  embeddedCourseCode?: string;
+}
+
+export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
+  embeddedCourseCode,
+}) => {
   const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
   const [nudgedIds, setNudgedIds] = useState<string[]>([]);
+
+  const visibleRoster = embeddedCourseCode
+    ? mockStudentRoster.filter((s) => s.courseCode === embeddedCourseCode)
+    : mockStudentRoster;
 
   const handleNudge = (key: string) => {
     setNudgedIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
   };
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50">
+    <div className={embeddedCourseCode ? 'p-4 sm:p-5 bg-slate-50' : 'flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50'}>
       <div className="max-w-6xl mx-auto space-y-5">
-        <div>
-          <h1 className="text-xl font-extrabold text-slate-900">
-            {t('ui.faculty_pages_AnalyticsPage.cohort_analytics_early_risk_engi')}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {t('ui.faculty_pages_AnalyticsPage.identify_at_risk_students_early_')}
-          </p>
-        </div>
+        {!embeddedCourseCode && (
+          <div>
+            <h1 className="text-xl font-extrabold text-slate-900">
+              {t('ui.faculty_pages_AnalyticsPage.cohort_analytics_early_risk_engi')}
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {t('ui.faculty_pages_AnalyticsPage.identify_at_risk_students_early_')}
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           {/* Early Risk Table */}
@@ -53,7 +65,7 @@ export const AnalyticsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {mockStudentRoster.map((s) => {
+                {visibleRoster.map((s) => {
                   const key = `${s.studentId}-${s.courseCode}`;
                   const absPct = Math.round((s.absentSessions / s.totalSessions) * 100);
                   const yearWork = s.quizScore + s.midtermScore + s.labScore;
@@ -68,13 +80,12 @@ export const AnalyticsPage: React.FC = () => {
                       <td className="px-4 py-3 font-mono">{yearWork} / 40</td>
                       <td className="px-4 py-3">
                         <span
-                          className={`px-2 py-0.5 rounded font-bold text-[11px] border ${
-                            risk === 'High'
-                              ? 'bg-rose-50 text-rose-700 border-rose-200'
-                              : risk === 'Medium'
+                          className={`px-2 py-0.5 rounded font-bold text-[11px] border ${risk === 'High'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : risk === 'Medium'
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          }`}
+                            }`}
                         >
                           {risk}
                         </span>

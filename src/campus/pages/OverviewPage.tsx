@@ -388,45 +388,7 @@ export const OverviewPage: React.FC = () => {
               </div>
             </section>
 
-            {/* 2. Recent Direct Messages */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900">
-                  {t('ui.campus_pages_OverviewPage.recent_messages')}
-                </h2>
-                <Link to="/student/campus/chat" className="text-xs font-semibold text-blue-600 hover:underline">
-                  {t('ui.campus_pages_OverviewPage.open_chat')}
-                </Link>
-              </div>
-
-              <div className="divide-y divide-slate-100">
-                {recentDms.map(({ user, last }) => (
-                  <button
-                    key={user!.id}
-                    type="button"
-                    onClick={() => navigate(`/student/campus/chat?dm=${user!.id}`)}
-                    className="w-full p-3 flex items-start gap-2.5 text-left rtl:text-right hover:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <img
-                      src={user!.avatar}
-                      alt={user!.name}
-                      className="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200 shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-900 truncate">
-                          {isAr && user!.nameAr ? user!.nameAr : user!.name}
-                        </span>
-                        <span className="text-[10px] text-slate-400 shrink-0">{last.timestamp}</span>
-                      </div>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">{last.text}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* 3. Upcoming Deadlines & Exams */}
+            {/* 2. Upcoming Deadlines & Exams */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">

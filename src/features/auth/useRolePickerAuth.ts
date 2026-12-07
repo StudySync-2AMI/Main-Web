@@ -9,6 +9,15 @@ const ROLE_DEFAULT_EMAILS: Record<UserRole, string> = {
   it_admin: 'it.admin@univ.edu.eg',
 };
 
+const resolveLoginRole = (baseRole: UserRole, emailInput: string): UserRole => {
+  if (baseRole !== 'professor') return baseRole;
+  const normalized = emailInput.trim().toLowerCase();
+  if (/(^|[._-])ta([._@-]|$)|sarah|assistant/.test(normalized)) {
+    return 'ta';
+  }
+  return 'professor';
+};
+
 export function useRolePickerAuth(t: (path: string) => string) {
   const navigate = useNavigate();
   const { setRole } = useRole();
@@ -56,7 +65,7 @@ export function useRolePickerAuth(t: (path: string) => string) {
       setFormError(t('auth.errors.missingCredentials'));
       return;
     }
-    navigateByRole(selectedRole);
+    navigateByRole(resolveLoginRole(selectedRole, identifier));
   };
 
   const handleSignupSubmit = (e: React.FormEvent) => {
@@ -74,7 +83,7 @@ export function useRolePickerAuth(t: (path: string) => string) {
       setFormError(t('auth.errors.passwordMismatch'));
       return;
     }
-    navigateByRole(selectedRole);
+    navigateByRole(resolveLoginRole(selectedRole, email));
   };
 
   return {

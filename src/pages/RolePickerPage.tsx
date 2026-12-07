@@ -3,7 +3,6 @@ import {
   BookOpenCheck,
   GraduationCap,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { UserRole } from '../shared/RoleContext';
 import { useSharedLanguage } from '../shared/LanguageContext';
@@ -27,7 +26,6 @@ export const RolePickerPage: React.FC = () => {
   }[] = [
     { id: 'student', label: t('auth.roles.student'), icon: GraduationCap },
     { id: 'professor', label: t('auth.roles.professor'), icon: BookOpenCheck },
-    { id: 'ta', label: t('auth.roles.ta'), icon: Users },
     { id: 'it_admin', label: t('auth.roles.it_admin'), icon: ShieldCheck },
   ];
 
@@ -147,7 +145,7 @@ export const RolePickerPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {roleOptions.map((r) => {
                 const Icon = r.icon;
                 const active = auth.selectedRole === r.id;

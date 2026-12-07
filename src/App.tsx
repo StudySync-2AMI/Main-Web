@@ -30,7 +30,6 @@ const RequestsAndDocsPage = lazyNamed(() => import('./sis/pages/RequestsAndDocsP
 // Faculty: Professor & TA (lazy)
 const FacultyDashboard = lazyNamed(() => import('./faculty/pages/DashboardPage'), 'DashboardPage');
 const FacultyCourseWorkspace = lazyNamed(() => import('./faculty/pages/CourseWorkspacePage'), 'CourseWorkspacePage');
-const FacultyChat = lazyNamed(() => import('./faculty/pages/ChatPage'), 'ChatPage');
 const FacultyRooms = lazyNamed(() => import('./faculty/pages/RoomsPage'), 'RoomsPage');
 const FacultyGp = lazyNamed(() => import('./faculty/pages/GpSupervisionPage'), 'GpSupervisionPage');
 const FacultyProfile = lazyNamed(() => import('./faculty/pages/ProfilePage'), 'ProfilePage');
@@ -58,7 +57,7 @@ export const App: React.FC = () => {
               >
                 <Route index element={<CampusOverview />} />
                 <Route path="courses" element={<CampusMyCourses />} />
-                <Route path="chat" element={<Navigate to="/student/campus/courses?tab=chat" replace />} />
+                <Route path="chat" element={<Navigate to="/student/campus/courses" replace />} />
                 <Route path="copilot" element={<AiCoPilotPage />} />
                 <Route path="assignments" element={<CampusAssignments />} />
                 <Route path="attendance" element={<StudentAttendance />} />
@@ -95,7 +94,7 @@ export const App: React.FC = () => {
                 <Route path="attendance" element={<Navigate to="/faculty/courses?tab=attendance" replace />} />
                 <Route path="grading" element={<Navigate to="/faculty/courses?tab=grading" replace />} />
                 <Route path="assignments" element={<Navigate to="/faculty/courses?tab=assignments" replace />} />
-                <Route path="chat" element={<FacultyChat />} />
+                <Route path="chat" element={<Navigate to="/faculty" replace />} />
                 <Route path="forum" element={<Navigate to="/faculty" replace />} />
                 <Route path="rooms" element={<FacultyRooms />} />
                 <Route path="gp" element={<FacultyGp />} />
