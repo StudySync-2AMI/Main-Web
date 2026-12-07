@@ -1,43 +1,64 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Clock, 
-  MapPin, 
-  MessageSquare, 
-  FileText, 
-  Check, 
-  Plus, 
-  Trash2, 
-  Calendar, 
-  Volume2,
+import {
   ArrowRight,
-  Bot
+  BookOpen,
+  Bot,
+  Calendar,
+  Check,
+  Clock,
+  FileText,
+  MapPin,
+  Megaphone,
+  Plus,
+  QrCode,
+  Trash2,
 } from 'lucide-react';
-import { 
-  currentUser, 
-  sampleMaterials, 
-  sampleCalendarEvents, 
-  initialMessages, 
-  allUsersList 
+import {
+  currentUser,
+  sampleCalendarEvents,
 } from '../data/mockData';
-import { mockWeeklyTimetable, mockDirectMessages } from '../data/campusExtendedData';
+import {
+  DEFAULT_STUDENT_TASKS as DEFAULT_TASKS,
+  mockWeeklyTimetable,
+  StudentTask,
+} from '../data/campusExtendedData';
+import { INITIAL_ASSIGNMENTS } from '../components/assignments/assignmentsData';
 import { useTranslation } from '../../shared/LanguageContext';
-
-import { DEFAULT_STUDENT_TASKS as DEFAULT_TASKS, StudentTask } from '../data/campusExtendedData';
+import {
+  BROADCASTS_UPDATED_EVENT,
+  CourseBroadcast,
+  getCourseBroadcasts,
+} from '../../shared/courseBroadcastsStore';
+import {
+  getAllCourseMaterials,
+  MATERIALS_UPDATED_EVENT,
+} from '../../shared/courseMaterialsStore';
+import { CourseMaterial } from '../types/material';
+import {
+  ATTENDANCE_UPDATED_EVENT,
+  AttendanceSession,
+  getActiveAttendanceSessions,
+} from '../../shared/attendanceSessionStore';
 
 const TASKS_STORAGE_KEY = 'studysync_home_tasks_v1';
 
 const WEEKDAYS: ('Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday')[] = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
 ];
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const { t, language } = useTranslation('campus');
+  const { t: tFaculty } = useTranslation('faculty');
+  const { t: tSis } = useTranslation('sis');
   const isAr = language === 'ar';
 
-  // Default to Sunday if Friday/Saturday, else current day
-  const jsDay = new Date().getDay(); // 0=Sun..6=Sat
+  const jsDay = new Date().getDay();
   const defaultDay = jsDay >= 0 && jsDay <= 4 ? WEEKDAYS[jsDay] : 'Sunday';
   const [selectedDay, setSelectedDay] = useState<string>(defaultDay);
 
@@ -53,6 +74,16 @@ export const OverviewPage: React.FC = () => {
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskCourse, setNewTaskCourse] = useState('CS301');
 
+  const [materials, setMaterials] = useState<CourseMaterial[]>(() =>
+    getAllCourseMaterials()
+  );
+  const [broadcasts, setBroadcasts] = useState<CourseBroadcast[]>(() =>
+    getCourseBroadcasts()
+  );
+  const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>(() =>
+    getActiveAttendanceSessions()
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
@@ -60,6 +91,24 @@ export const OverviewPage: React.FC = () => {
       // ignore
     }
   }, [tasks]);
+
+  useEffect(() => {
+    const syncAll = () => {
+      setMaterials(getAllCourseMaterials());
+      setBroadcasts(getCourseBroadcasts());
+      setActiveSessions(getActiveAttendanceSessions());
+    };
+    window.addEventListener(MATERIALS_UPDATED_EVENT, syncAll);
+    window.addEventListener(BROADCASTS_UPDATED_EVENT, syncAll);
+    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncAll);
+    window.addEventListener('storage', syncAll);
+    return () => {
+      window.removeEventListener(MATERIALS_UPDATED_EVENT, syncAll);
+      window.removeEventListener(BROADCASTS_UPDATED_EVENT, syncAll);
+      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncAll);
+      window.removeEventListener('storage', syncAll);
+    };
+  }, []);
 
   const handleAddTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,27 +127,29 @@ export const OverviewPage: React.FC = () => {
   };
 
   const toggleTask = (id: string) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    setTasks((prev) => prev.map((item) => (item.id === id ? { ...item, done: !item.done } : item)));
   };
 
   const deleteTask = (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => prev.filter((item) => item.id !== id));
   };
 
   const dayClasses = mockWeeklyTimetable.filter((b) => b.day === selectedDay);
-  const announcements = [
-    ...(initialMessages['ch-announcements'] || []).slice(0, 2),
-    ...(initialMessages['ch-cs301'] || []).filter((m) => m.pinned).slice(0, 1),
-  ];
 
-  const recentDms = Object.entries(mockDirectMessages).map(([userId, msgs]) => {
-    const user = allUsersList.find((u) => u.id === userId);
-    const last = msgs[msgs.length - 1];
-    return { user, last };
-  }).filter((item) => item.user && item.last);
+  const pendingAssignments = useMemo(
+    () =>
+      INITIAL_ASSIGNMENTS.filter(
+        (a) => a.status === 'pending' || a.status === 'overdue'
+      ).slice(0, 4),
+    []
+  );
 
-  const upcomingDeadlines = sampleCalendarEvents.filter(
-    (e) => e.category === 'deadline' || e.category === 'exam'
+  const upcomingExams = useMemo(
+    () =>
+      sampleCalendarEvents
+        .filter((e) => e.category === 'exam' || e.category === 'deadline')
+        .slice(0, 3),
+    []
   );
 
   const displayName = isAr && currentUser.nameAr ? currentUser.nameAr : currentUser.name;
@@ -106,7 +157,7 @@ export const OverviewPage: React.FC = () => {
   return (
     <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50">
       <div className="max-w-6xl mx-auto space-y-5">
-        {/* Clean Human Header */}
+        {/* Clean Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -117,7 +168,14 @@ export const OverviewPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              to="/student/campus/courses"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+              <span>{t('nav.myCourses')}</span>
+            </Link>
             <Link
               to="/student/campus/timetable"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
@@ -134,6 +192,40 @@ export const OverviewPage: React.FC = () => {
             </Link>
           </div>
         </div>
+
+        {/* Live Active QR Attendance Banner (synced with Faculty) */}
+        {activeSessions.length > 0 && (
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <QrCode className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-blue-950 truncate">
+                  {tSis('ui.sis_pages_AttendancePage.live_qr_sessions_title', {
+                    count: activeSessions.length,
+                  })}
+                </p>
+                <p className="text-[11px] text-blue-800 truncate">
+                  {activeSessions.map((s) => `${s.courseCode} (${s.code})`).join(' · ')}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/student/campus/courses?course=${activeSessions[0].courseCode}&tab=attendance`
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+            >
+              <span>{tSis('ui.sis_pages_AttendancePage.scan_qr_checkin')}</span>
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            </button>
+          </div>
+        )}
 
         {/* Main 3-Column Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
@@ -209,11 +301,13 @@ export const OverviewPage: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => navigate(`/student/campus/chat?channel=ch-${slot.courseCode.toLowerCase()}`)}
+                        onClick={() =>
+                          navigate(`/student/campus/courses?course=${slot.courseCode}`)
+                        }
                         className="self-start sm:self-center inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors cursor-pointer shrink-0"
                       >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>{t('ui.campus_pages_OverviewPage.channel')}</span>
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>{t('nav.myCourses')}</span>
                       </button>
                     </div>
                   ))}
@@ -221,18 +315,22 @@ export const OverviewPage: React.FC = () => {
               )}
             </section>
 
-            {/* 2. Personal Tasks & Assignments Checklist */}
+            {/* 2. Personal Tasks & Study Checklist */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
                   {t('ui.campus_pages_OverviewPage.tasks_assignments')}
                 </h2>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  {tasks.filter((t) => !t.done).length} {t('ui.campus_pages_OverviewPage.remaining')}
+                  {tasks.filter((item) => !item.done).length}{' '}
+                  {t('ui.campus_pages_OverviewPage.remaining')}
                 </span>
               </div>
 
-              <form onSubmit={handleAddTask} className="p-3 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+              <form
+                onSubmit={handleAddTask}
+                className="p-3 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2"
+              >
                 <select
                   value={newTaskCourse}
                   onChange={(e) => setNewTaskCourse(e.target.value)}
@@ -243,22 +341,20 @@ export const OverviewPage: React.FC = () => {
                   <option value="CS302">CS302</option>
                   <option value="AI304">AI304</option>
                   <option value="IS305">IS305</option>
-                  <option value="SE303">SE303</option>
                 </select>
                 <input
                   type="text"
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
-                  placeholder={t('ui.campus_pages_OverviewPage.add_a_task_or_assignment_reminde')}
-                  className="flex-1 min-w-0 text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                  placeholder={t('ui.campus_pages_OverviewPage.add_a_study_task_or_reminder')}
+                  className="flex-1 text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
                 />
                 <button
                   type="submit"
-                  disabled={!newTaskTitle.trim()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t('ui.campus_pages_OverviewPage.add')}</span>
+                  <span>{t('ui.campus_pages_OverviewPage.add')}</span>
                 </button>
               </form>
 
@@ -266,7 +362,7 @@ export const OverviewPage: React.FC = () => {
                 {tasks.map((task) => (
                   <div
                     key={task.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-3 group hover:bg-slate-50/80 transition-colors"
+                    className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors group"
                   >
                     <button
                       type="button"
@@ -276,18 +372,20 @@ export const OverviewPage: React.FC = () => {
                       <span
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
                           task.done
-                            ? 'bg-blue-600 border-blue-600 text-white'
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
                             : 'border-slate-300 bg-white'
                         }`}
                       >
                         {task.done && <Check className="w-3 h-3" />}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[11px] font-mono font-bold text-slate-500 shrink-0">
                         {task.courseCode}
                       </span>
                       <span
                         className={`text-xs truncate ${
-                          task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'
+                          task.done
+                            ? 'line-through text-slate-400'
+                            : 'text-slate-800 font-medium'
                         }`}
                       >
                         {task.title}
@@ -295,7 +393,9 @@ export const OverviewPage: React.FC = () => {
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] text-slate-400 hidden sm:inline">{task.due}</span>
+                      <span className="text-[11px] text-slate-400 hidden sm:inline">
+                        {task.due}
+                      </span>
                       <button
                         type="button"
                         onClick={() => deleteTask(task.id)}
@@ -310,14 +410,14 @@ export const OverviewPage: React.FC = () => {
               </div>
             </section>
 
-            {/* 3. Recent Course Materials */}
+            {/* 3. Recently Uploaded Course Materials (live-synced from Faculty) */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
                   {t('ui.campus_pages_OverviewPage.recently_uploaded_files')}
                 </h2>
                 <Link
-                  to="/student/campus/materials"
+                  to="/student/campus/courses"
                   className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
                 >
                   <span>{t('ui.campus_pages_OverviewPage.all_files')}</span>
@@ -326,10 +426,10 @@ export const OverviewPage: React.FC = () => {
               </div>
 
               <div className="divide-y divide-slate-100">
-                {sampleMaterials.slice(0, 4).map((mat) => (
+                {materials.slice(0, 4).map((mat) => (
                   <Link
                     key={mat.id}
-                    to="/student/campus/materials"
+                    to={`/student/campus/courses?course=${mat.courseCode}&tab=materials`}
                     className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -337,9 +437,14 @@ export const OverviewPage: React.FC = () => {
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 truncate">{mat.title}</p>
+                        <p className="text-xs font-semibold text-slate-900 truncate">
+                          {mat.title}
+                        </p>
                         <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                          <span className="font-mono font-semibold text-blue-700">{mat.courseCode}</span> • {mat.uploadedBy} • {mat.fileSize}
+                          <span className="font-mono font-semibold text-blue-700">
+                            {mat.courseCode}
+                          </span>{' '}
+                          • {mat.uploadedBy} • {mat.fileSize}
                         </p>
                       </div>
                     </div>
@@ -352,58 +457,103 @@ export const OverviewPage: React.FC = () => {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (1 column): Notices, DMs, Exams */}
+          {/* RIGHT COLUMN (1 column): Course Broadcasts, Pending Work, Exams */}
           <div className="space-y-5 min-w-0">
-            {/* 1. Latest Announcements */}
+            {/* 1. Doctor & TA Course Updates (live-synced from courseBroadcastsStore) */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                  <Volume2 className="w-4 h-4 text-amber-600" />
-                  <span>{t('ui.campus_pages_OverviewPage.notices_pinned')}</span>
+                  <Megaphone className="w-4 h-4 text-blue-600" />
+                  <span>
+                    {tFaculty('ui.faculty_pages_MaterialsAndUpdates.course_broadcasts')}
+                  </span>
                 </h2>
-                <Link to="/student/campus/chat?channel=ch-announcements" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link
+                  to="/student/campus/courses"
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
                   {t('ui.campus_pages_OverviewPage.view_all')}
                 </Link>
               </div>
 
               <div className="divide-y divide-slate-100">
-                {announcements.map((msg) => (
+                {broadcasts.slice(0, 4).map((bc) => (
                   <button
-                    key={msg.id}
+                    key={bc.id}
                     type="button"
-                    onClick={() => navigate(`/student/campus/chat?channel=${msg.channelId}`)}
-                    className="w-full p-3.5 text-left rtl:text-right hover:bg-slate-50 transition-colors cursor-pointer block"
+                    onClick={() =>
+                      navigate(`/student/campus/courses?course=${bc.courseCode}&tab=materials`)
+                    }
+                    className="w-full p-3.5 text-left rtl:text-right hover:bg-slate-50 transition-colors cursor-pointer block space-y-1"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-slate-900 truncate">
-                        {isAr && msg.sender.nameAr ? msg.sender.nameAr : msg.sender.name}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono font-bold text-blue-700">
+                        {bc.courseCode} · {bc.channel === 'ta' ? 'TA' : 'Doctor'}
                       </span>
-                      <span className="text-[10px] text-slate-400 shrink-0">{msg.timestamp}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0">
+                        {bc.createdAt}
+                      </span>
                     </div>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {msg.content}
+                    <p className="text-xs font-bold text-slate-900 truncate">{bc.title}</p>
+                    <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                      {bc.body}
                     </p>
                   </button>
                 ))}
               </div>
             </section>
 
-            {/* 2. Upcoming Deadlines & Exams */}
+            {/* 2. Pending Coursework & Upcoming Exams */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900">
                   {t('ui.campus_pages_OverviewPage.deadlines_exams')}
                 </h2>
-                <Link to="/student/campus/calendar" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link
+                  to="/student/campus/calendar"
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
                   {t('ui.campus_pages_OverviewPage.calendar')}
                 </Link>
               </div>
 
               <div className="divide-y divide-slate-100">
-                {upcomingDeadlines.map((ev) => (
+                {pendingAssignments.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      navigate(`/student/campus/courses?course=${item.courseCode}&tab=assignments`)
+                    }
+                    className="w-full p-3.5 text-left rtl:text-right hover:bg-slate-50 transition-colors cursor-pointer block space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        {isAr ? item.titleAr : item.title}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          item.status === 'overdue'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {item.courseCode}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                      <Clock className="w-3 h-3 text-slate-400" />
+                      <span>{isAr ? item.dueTagAr : item.dueTag}</span>
+                    </div>
+                  </button>
+                ))}
+
+                {upcomingExams.map((ev) => (
                   <div key={ev.id} className="p-3.5 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-900 truncate">{ev.title}</span>
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        {ev.title}
+                      </span>
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                           ev.category === 'exam'
