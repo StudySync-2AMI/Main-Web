@@ -57,6 +57,12 @@
     "brandSubtitle": "University Academic & Campus Platform"
   },
   "ui": {
+    "shared_loading": {
+      "loading": "Loading...",
+      "syncing": "Syncing...",
+      "preparing_workspace": "Preparing workspace...",
+      "please_wait": "Please wait a moment"
+    },
     "admin_ItAdminPage": {
       "switch_role": "Switch Role",
       "it_admin_super_console": "IT Admin Super Console",

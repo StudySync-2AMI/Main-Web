@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { store } from './store';
 import { RoleProvider } from './shared/RoleContext';
 import { SharedLanguageProvider } from './shared/LanguageContext';
-import { PageLoader } from './shared/ui/PageLoader';
+import { FullPageLoader } from './shared/ui/PageLoader';
 import { RoleGuard } from './shared/ui/RoleGuard';
 import { lazyNamed } from './app/routes/lazyNamed';
 
@@ -47,7 +47,7 @@ export const App: React.FC = () => {
       <RoleProvider>
       <SharedLanguageProvider>
         <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
+          <Suspense fallback={<FullPageLoader />}>
             <Routes>
               <Route path="/" element={<RolePickerPage />} />
 

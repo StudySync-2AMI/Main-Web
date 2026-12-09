@@ -13,7 +13,7 @@ StudySyncApp is a unified single-page application (SPA) combining four role-base
 2. **Shared Platform (`src/shared/`)**
    - **i18n**: Single global `locales/en.json` and `locales/ar.json` lazy-loaded by `LanguageContext.tsx`.
    - **Layouts**: `SharedAppLayout`, `PortalHeader`, and `SharedSidebar` in `src/shared/layout/`.
-   - **UI Primitives**: `LanguageSwitcher`, `NotificationBell`, `RoleGuard`, `PageLoader`, `Toast` in `src/shared/ui/`.
+   - **UI Primitives**: `LanguageSwitcher`, `NotificationBell`, `RoleGuard`, `SyncSpinner`, `PageLoader`, `FullPageLoader`, `LoadingOverlay`, `Skeleton*`, `Toast` in `src/shared/ui/` (barrel export: `LoadingStates.tsx`).
 
 3. **Role Portals (`src/campus/`, `src/sis/`, `src/faculty/`, `src/admin/`)**
    - Each portal owns its `pages/`, domain `components/`, `data/` (mock data), and `types/`.

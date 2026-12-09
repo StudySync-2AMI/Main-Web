@@ -52,8 +52,8 @@ Whenever the user states a preference, convention, or correction that is **not y
    - `ALWAYS` place mock data in `src/<portal>/data/` or `*Data.ts` files.
 
 4. **Reuse Shared Shell & UI Primitives**
-   - `ALWAYS` use `SharedAppLayout`, `PortalHeader`, `SharedSidebar`, `NotificationBell`, `LanguageSwitcher`, `RoleGuard`, `PageLoader`, and `Toast` from `src/shared/`.
-   - `NEVER` copy-paste header, sidebar, bell, or language-switcher components into portals.
+   - `ALWAYS` use `SharedAppLayout`, `PortalHeader`, `SharedSidebar`, `NotificationBell`, `LanguageSwitcher`, `RoleGuard`, `Toast`, and the StudySync loading primitives (`SyncSpinner`, `PageLoader`, `FullPageLoader`, `InlineLoader`, `LoadingOverlay`, `Skeleton*` from `src/shared/ui/LoadingStates.tsx`).
+   - `NEVER` copy-paste header, sidebar, bell, language-switcher, or ad-hoc CSS spinner components into portals.
 
 5. **Route & Role Safety**
    - All portal routes in `src/App.tsx` MUST be lazy-loaded via `lazyNamed` and wrapped in `<RoleGuard allowedRoles={[...]}>`.

@@ -126,6 +126,8 @@ export const SharedLanguageProvider: React.FC<{ children: React.ReactNode }> = (
   );
 };
 
+export const useOptionalSharedLanguage = () => useContext(SharedLanguageContext);
+
 export const useSharedLanguage = () => {
   const ctx = useContext(SharedLanguageContext);
   if (!ctx) throw new Error('useSharedLanguage must be used within SharedLanguageProvider');
