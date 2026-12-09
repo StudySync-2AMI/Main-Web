@@ -251,7 +251,7 @@ export const INITIAL_SIS_NOTIFS: SisNotificationItem[] = [
     titleKey: 'ui.sis_components_common_NotificationBell.notif_sn1',
     time: '30m ago',
     unread: true,
-    to: '/student/sis/requests',
+    to: '/student/campus/courses',
   },
   {
     id: 'sn2',

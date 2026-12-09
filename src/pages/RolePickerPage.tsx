@@ -8,6 +8,7 @@ import { UserRole } from '../shared/RoleContext';
 import { useSharedLanguage } from '../shared/LanguageContext';
 import { LanguageSwitcher } from '../shared/ui/LanguageSwitcher';
 import { ThemeToggle } from '../shared/ui/ThemeToggle';
+import { BrandLogo } from '../shared/ui/BrandLogo';
 import { LoginForm } from '../features/auth/LoginForm';
 import { SignupForm } from '../features/auth/SignupForm';
 import { useRolePickerAuth } from '../features/auth/useRolePickerAuth';
@@ -65,9 +66,7 @@ export const RolePickerPage: React.FC = () => {
             </svg>
           </div>
 
-          <div className="w-7 h-7 rounded-lg bg-[var(--accent-oxford)] flex items-center justify-center shrink-0">
-            <GraduationCap className="w-4 h-4 text-[#FAF6EE]" />
-          </div>
+          <BrandLogo size={32} />
           <div className="min-w-0">
             <span className="atelier-serif font-black text-base sm:text-lg text-[var(--ink-primary)] tracking-tight block leading-none truncate">
               {t('auth.brandName')}

@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
-import { AlertTriangle, BarChart3, Send, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, BarChart3, Send, CheckCircle2, Star } from 'lucide-react';
 import { mockStudentRoster } from '../data/facultyData';
 import { useTranslation } from '../../shared/LanguageContext';
+import {
+  FEEDBACK_UPDATED_EVENT,
+  getPostExamFeedback,
+  PostExamFeedbackItem,
+} from '../../shared/postExamFeedbackStore';
 
 const GRADE_DISTRIBUTION = [
   { grade: 'A / A-', count: 68, pct: 26, color: 'bg-emerald-500' },
@@ -20,6 +25,20 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
   const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
   const [nudgedIds, setNudgedIds] = useState<string[]>([]);
+  const [feedbackItems, setFeedbackItems] = useState<PostExamFeedbackItem[]>(() =>
+    getPostExamFeedback(embeddedCourseCode)
+  );
+
+  useEffect(() => {
+    const sync = () => setFeedbackItems(getPostExamFeedback(embeddedCourseCode));
+    sync();
+    window.addEventListener(FEEDBACK_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(FEEDBACK_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [embeddedCourseCode]);
 
   const visibleRoster = embeddedCourseCode
     ? mockStudentRoster.filter((s) => s.courseCode === embeddedCourseCode)
@@ -137,6 +156,54 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Anonymized Student Post-Exam Feedback (synced from Student Post-Exam Feedback) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-500" />
+              <h2 className="text-sm font-bold text-slate-900">
+                {t('ui.faculty_pages_AnalyticsPage.post_exam_feedback_title')} ({feedbackItems.length})
+              </h2>
+            </div>
+          </div>
+
+          {feedbackItems.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              {t('ui.faculty_pages_AnalyticsPage.no_feedback_yet')}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              {feedbackItems.map((fb) => (
+                <div
+                  key={fb.id}
+                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-blue-700">
+                      {fb.courseCode} · {fb.phase}
+                    </span>
+                    <span className="text-[11px] text-slate-400">{fb.createdAt}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-700">
+                    <span>
+                      {t('ui.faculty_pages_AnalyticsPage.difficulty')}: {fb.difficulty}/5
+                    </span>
+                    <span>·</span>
+                    <span>
+                      {t('ui.faculty_pages_AnalyticsPage.strictness')}: {fb.doctorStrictness}/5
+                    </span>
+                    <span>·</span>
+                    <span>
+                      {t('ui.faculty_pages_AnalyticsPage.gpa_ease')}: {fb.gpaEase}/5
+                    </span>
+                  </div>
+                  {fb.advice && <p className="text-slate-600">{fb.advice}</p>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

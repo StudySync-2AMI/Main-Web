@@ -5,6 +5,7 @@ import { useTranslation } from '../LanguageContext';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { NotificationBell, NotificationItem } from '../ui/NotificationBell';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface PortalHeaderProps {
   appName: string;
@@ -55,9 +56,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           )}
 
           <Link to="/" className="flex items-center gap-2 min-w-0 hover:opacity-85 transition-opacity">
-            <div className="w-7 h-7 rounded-lg bg-[var(--accent-oxford)] text-[#FAF6EE] font-extrabold text-xs flex items-center justify-center shrink-0">
-              SS
-            </div>
+            <BrandLogo size={28} />
             <span className="atelier-serif font-extrabold text-[var(--ink-primary)] text-sm sm:text-base tracking-tight truncate">
               {appName}
             </span>

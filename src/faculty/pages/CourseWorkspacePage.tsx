@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -6,13 +6,22 @@ import {
   BarChart3,
   BookOpen,
   CalendarCheck2,
+  Check,
   ClipboardList,
   FolderGit2,
   Search,
+  UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { mockFacultyCourses, mockStudentRoster } from '../data/facultyData';
 import { INITIAL_SUBMISSIONS } from '../components/assignments/facultyAssignmentsData';
+import {
+  CourseJoinRequest,
+  ENROLLMENT_UPDATED_EVENT,
+  getJoinRequests,
+  resolveCourseJoinRequest,
+} from '../../shared/courseEnrollmentStore';
 import { useTranslation } from '../../shared/LanguageContext';
 import { useRole } from '../../shared/RoleContext';
 import { MaterialsAndUpdatesPage } from './MaterialsAndUpdatesPage';
@@ -46,6 +55,21 @@ export const CourseWorkspacePage: React.FC = () => {
     initialTab === 'analytics' && isTA ? 'attendance' : initialTab
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [joinRequests, setJoinRequests] = useState<CourseJoinRequest[]>(() =>
+    getJoinRequests().filter((r) => r.status === 'pending')
+  );
+  const [showRequestsPanel, setShowRequestsPanel] = useState(false);
+
+  useEffect(() => {
+    const sync = () =>
+      setJoinRequests(getJoinRequests().filter((r) => r.status === 'pending'));
+    window.addEventListener(ENROLLMENT_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(ENROLLMENT_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const selectedCourse = useMemo(
     () =>
@@ -248,15 +272,80 @@ export const CourseWorkspacePage: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-xs text-slate-500 font-medium shrink-0">
-            {selectedCourse.enrolledStudents}{' '}
-            {t('ui.faculty_pages_CourseWorkspacePage.students_enrolled')} ·{' '}
-            {selectedCourse.creditHours}{' '}
-            {t('ui.faculty_pages_CourseWorkspacePage.credit_hours')} ·{' '}
-            {selectedCourse.sectionCount}{' '}
-            {t('ui.faculty_pages_CourseWorkspacePage.sections_count')}
-          </p>
+          <div className="flex items-center gap-3 shrink-0">
+            <p className="hidden md:block text-xs text-slate-500 font-medium">
+              {selectedCourse.enrolledStudents}{' '}
+              {t('ui.faculty_pages_CourseWorkspacePage.students_enrolled')} ·{' '}
+              {selectedCourse.creditHours}{' '}
+              {t('ui.faculty_pages_CourseWorkspacePage.credit_hours')} ·{' '}
+              {selectedCourse.sectionCount}{' '}
+              {t('ui.faculty_pages_CourseWorkspacePage.sections_count')}
+            </p>
+            {(() => {
+              const courseReqs = joinRequests.filter(
+                (r) => r.courseCode === selectedCourse.code
+              );
+              if (courseReqs.length === 0) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => setShowRequestsPanel((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>
+                    {courseReqs.length} {t('ui.faculty_pages_CourseWorkspacePage.join_requests_badge')}
+                  </span>
+                </button>
+              );
+            })()}
+          </div>
         </div>
+
+        {/* Inline Faculty Join Requests Approval Bar */}
+        {showRequestsPanel &&
+          (() => {
+            const courseReqs = joinRequests.filter(
+              (r) => r.courseCode === selectedCourse.code
+            );
+            if (courseReqs.length === 0) return null;
+            return (
+              <div className="py-2.5 border-t border-amber-200 bg-amber-50/60 -mx-4 sm:-mx-6 px-4 sm:px-6 space-y-2">
+                {courseReqs.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex flex-wrap items-center justify-between gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-slate-900">{req.studentName}</span>{' '}
+                      <span className="font-mono text-slate-500">({req.studentId})</span>
+                      {req.note && (
+                        <p className="text-[11px] text-slate-500 mt-0.5">{req.note}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => resolveCourseJoinRequest(req.id, 'approved')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                      >
+                        <Check className="w-3 h-3" />
+                        <span>{t('ui.faculty_pages_CourseWorkspacePage.approve')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => resolveCourseJoinRequest(req.id, 'rejected')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                        <span>{t('ui.faculty_pages_CourseWorkspacePage.reject')}</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
         {/* Row 2: Full-Width Equal-Column Tab Bar */}
         <div className="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr border-t border-slate-100 -mx-4 sm:-mx-6 px-4 sm:px-6">

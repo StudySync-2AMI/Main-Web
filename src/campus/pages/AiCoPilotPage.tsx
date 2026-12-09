@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../shared/LanguageContext';
 import { MarkdownRenderer } from '../components/common/MarkdownRenderer';
 import { AiCoPilotSidebar } from '../components/copilot/AiCoPilotSidebar';
+import { AcademicAdvisorPanel } from '../components/advisor/AcademicAdvisorPanel';
 import {
   Sparkles,
   Send,
@@ -72,6 +73,7 @@ export const AiCoPilotPage: React.FC = () => {
   const [inputPrompt, setInputPrompt] = useState('');
   const [attachments, setAttachments] = useState<MediaAttachment[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [copilotMode, setCopilotMode] = useState<'chat' | 'advisor'>('chat');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
@@ -369,7 +371,7 @@ ${materialCitations}
   return (
     <div className="flex-1 flex h-full bg-[#f8fafc] overflow-hidden relative">
       {/* Left History Sidebar */}
-      {isSidebarOpen && (
+      {copilotMode === 'chat' && isSidebarOpen && (
         <AiCoPilotSidebar
           sessions={filteredSessions}
           activeSessionId={activeSession.id}
@@ -389,42 +391,63 @@ ${materialCitations}
         {/* Clean Top Bar */}
         <header className="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setIsSidebarOpen((v) => !v)}
-              aria-label="Toggle history"
-              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
-            >
-              {isSidebarOpen ? (
-                <PanelLeftClose className="w-4 h-4" />
-              ) : (
-                <PanelLeftOpen className="w-4 h-4" />
-              )}
-            </button>
+            {copilotMode === 'chat' && (
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen((v) => !v)}
+                aria-label="Toggle history"
+                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                {isSidebarOpen ? (
+                  <PanelLeftClose className="w-4 h-4" />
+                ) : (
+                  <PanelLeftOpen className="w-4 h-4" />
+                )}
+              </button>
+            )}
 
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <div className="inline-flex p-0.5 bg-slate-100 rounded-xl text-xs font-semibold border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setCopilotMode('chat')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${
+                  copilotMode === 'chat'
+                    ? 'bg-white text-blue-700 shadow-2xs font-bold'
+                    : 'text-slate-600'
+                }`}
+              >
                 <Sparkles className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-sm font-extrabold text-slate-900 hidden sm:inline">
-                {t('ui.campus_pages_AiCoPilotPage.study_co_pilot')}
-              </span>
+                <span>{t('ui.campus_pages_AiCoPilotPage.study_co_pilot')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCopilotMode('advisor')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${
+                  copilotMode === 'advisor'
+                    ? 'bg-white text-blue-700 shadow-2xs font-bold'
+                    : 'text-slate-600'
+                }`}
+              >
+                <span>{t('ui.campus_components_Advisor.tab_label')}</span>
+              </button>
             </div>
 
-            <select
-              value={activeSession.courseCode}
-              onChange={(e) => handleCourseChange(e.target.value)}
-              className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800"
-            >
-              {COURSES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code === 'GEN' ? c.name : `${c.code} — ${c.name}`}
-                </option>
-              ))}
-            </select>
+            {copilotMode === 'chat' && (
+              <select
+                value={activeSession.courseCode}
+                onChange={(e) => handleCourseChange(e.target.value)}
+                className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800"
+              >
+                {COURSES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code === 'GEN' ? c.name : `${c.code} — ${c.name}`}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
-          {activeSession.messages.length > 0 && (
+          {copilotMode === 'chat' && activeSession.messages.length > 0 && (
             <button
               type="button"
               onClick={handleExportMarkdown}
@@ -436,8 +459,12 @@ ${materialCitations}
           )}
         </header>
 
-        {/* Messages Stream */}
-        <div className="flex-1 overflow-y-auto px-4 py-6">
+        {copilotMode === 'advisor' ? (
+          <AcademicAdvisorPanel />
+        ) : (
+          <>
+            {/* Messages Stream */}
+            <div className="flex-1 overflow-y-auto px-4 py-6">
           <div className="max-w-3xl mx-auto space-y-5">
             {activeSession.messages.length === 0 ? (
               <div className="py-14 text-center space-y-4">
@@ -734,6 +761,8 @@ ${materialCitations}
             </form>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* Image Lightbox */}

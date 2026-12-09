@@ -7,13 +7,16 @@ import {
   Calendar,
   Check,
   Clock,
+  Compass,
   FileText,
   MapPin,
   Megaphone,
   Plus,
   QrCode,
+  Timer,
   Trash2,
 } from 'lucide-react';
+import { ArchivalStampBadge, DotGridBackground } from '../../shared/ui/AtelierPrimitives';
 import {
   currentUser,
   sampleCalendarEvents,
@@ -157,41 +160,61 @@ export const OverviewPage: React.FC = () => {
   return (
     <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-slate-50">
       <div className="max-w-6xl mx-auto space-y-5">
-        {/* Clean Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              {t('ui.campus_pages_OverviewPage.hi', { v0: displayName.split(' ')[0] })}
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {t('ui.campus_pages_OverviewPage.fall_2026_week_8_computer_scienc')}
-            </p>
-          </div>
+        {/* Dot-Grid Hero Header + Quick Actions */}
+        <DotGridBackground className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <ArchivalStampBadge label="89% ATT" tone="sage" />
+                <ArchivalStampBadge label="8D STREAK" tone="amber" />
+              </div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                {t('ui.campus_pages_OverviewPage.hi', { v0: displayName.split(' ')[0] })}
+              </h1>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {t('ui.campus_pages_OverviewPage.fall_2026_week_8_computer_scienc')}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Link
-              to="/student/campus/courses"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-              <span>{t('nav.myCourses')}</span>
-            </Link>
-            <Link
-              to="/student/campus/timetable"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
-            >
-              <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              <span>{t('ui.campus_pages_OverviewPage.full_timetable')}</span>
-            </Link>
-            <Link
-              to="/student/campus/copilot"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs"
-            >
-              <Bot className="w-3.5 h-3.5" />
-              <span>{t('ui.campus_pages_OverviewPage.ask_co_pilot')}</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                to="/student/campus/courses"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                <span>{tFaculty('ui.faculty_components_Sidebar.my_courses')}</span>
+              </Link>
+              <Link
+                to="/student/campus/focus"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+              >
+                <Timer className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{t('ui.campus_components_layout_Sidebar.focus_timer')}</span>
+              </Link>
+              <Link
+                to="/student/campus/tracks"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+              >
+                <Compass className="w-3.5 h-3.5 text-amber-600" />
+                <span>{t('ui.campus_components_layout_Sidebar.career_tracks')}</span>
+              </Link>
+              <Link
+                to="/student/campus/timetable"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+              >
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                <span>{t('ui.campus_pages_OverviewPage.full_timetable')}</span>
+              </Link>
+              <Link
+                to="/student/campus/copilot"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>{t('ui.campus_pages_OverviewPage.ask_co_pilot')}</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        </DotGridBackground>
 
         {/* Live Active QR Attendance Banner (synced with Faculty) */}
         {activeSessions.length > 0 && (

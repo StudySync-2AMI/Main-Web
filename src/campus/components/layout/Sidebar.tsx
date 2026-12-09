@@ -1,11 +1,13 @@
 import React from 'react';
 import {
   CalendarDays,
+  Compass,
   LayoutDashboard,
+  Settings,
+  Timer,
   User as UserIcon,
   Bot,
   BookOpen,
-  FileText,
 } from 'lucide-react';
 import { currentUser } from '../../data/mockData';
 import { useTranslation } from '../../../shared/LanguageContext';
@@ -26,7 +28,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     { to: '/student/campus/courses', label: tFaculty('ui.faculty_components_Sidebar.my_courses'), icon: BookOpen },
     { to: '/student/campus/copilot', label: t('nav.aiCopilot'), icon: Bot },
     { to: '/student/campus/timetable', label: t('ui.campus_components_layout_Sidebar.schedule_calendar'), icon: CalendarDays },
-    { to: '/student/campus/requests', label: tSis('nav.requests'), icon: FileText },
+    { to: '/student/campus/tracks', label: t('ui.campus_components_layout_Sidebar.career_tracks'), icon: Compass },
+    { to: '/student/campus/focus', label: t('ui.campus_components_layout_Sidebar.focus_timer'), icon: Timer },
+    { to: '/student/campus/settings', label: t('ui.shared_pages_Settings.title'), icon: Settings },
     { to: '/student/campus/profile', label: t('nav.profile'), icon: UserIcon },
   ];
 

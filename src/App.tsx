@@ -21,11 +21,13 @@ const CampusAssignments = lazyNamed(() => import('./campus/pages/AssignmentsPage
 const TimetablePage = lazyNamed(() => import('./campus/pages/TimetablePage'), 'TimetablePage');
 const CampusMaterials = lazyNamed(() => import('./campus/pages/MaterialsPage'), 'MaterialsPage');
 const CampusProfile = lazyNamed(() => import('./campus/pages/ProfilePage'), 'ProfilePage');
+const CareerTrackPage = lazyNamed(() => import('./campus/pages/CareerTrackPage'), 'CareerTrackPage');
+const FocusPage = lazyNamed(() => import('./campus/pages/FocusPage'), 'FocusPage');
+const SharedSettingsPage = lazyNamed(() => import('./shared/pages/SettingsPage'), 'SettingsPage');
 
 // Student Academic Record Pages (unified into Student Gate)
 const StudentAttendance = lazyNamed(() => import('./sis/pages/AttendancePage'), 'AttendancePage');
 const YearWorkGradesPage = lazyNamed(() => import('./sis/pages/YearWorkGradesPage'), 'YearWorkGradesPage');
-const RequestsAndDocsPage = lazyNamed(() => import('./sis/pages/RequestsAndDocsPage'), 'RequestsAndDocsPage');
 
 // Faculty: Professor & TA (lazy)
 const FacultyDashboard = lazyNamed(() => import('./faculty/pages/DashboardPage'), 'DashboardPage');
@@ -62,20 +64,22 @@ export const App: React.FC = () => {
                 <Route path="assignments" element={<CampusAssignments />} />
                 <Route path="attendance" element={<StudentAttendance />} />
                 <Route path="grades" element={<YearWorkGradesPage />} />
-                <Route path="requests" element={<RequestsAndDocsPage />} />
                 <Route path="inquiries" element={<Navigate to="/student/campus/copilot" replace />} />
                 <Route path="rooms" element={<Navigate to="/student/campus" replace />} />
                 <Route path="timetable" element={<TimetablePage />} />
                 <Route path="materials" element={<CampusMaterials />} />
                 <Route path="calendar" element={<Navigate to="/student/campus/timetable" replace />} />
                 <Route path="forum" element={<Navigate to="/student/campus/copilot" replace />} />
+                <Route path="tracks" element={<CareerTrackPage />} />
+                <Route path="focus" element={<FocusPage />} />
+                <Route path="settings" element={<SharedSettingsPage />} />
                 <Route path="profile" element={<CampusProfile />} />
               </Route>
 
               {/* Legacy SIS redirects into unified Student Portal */}
               <Route path="/student/sis/attendance" element={<Navigate to="/student/campus/attendance" replace />} />
               <Route path="/student/sis/year-work" element={<Navigate to="/student/campus/grades" replace />} />
-              <Route path="/student/sis/requests" element={<Navigate to="/student/campus/requests" replace />} />
+              <Route path="/student/sis/requests" element={<Navigate to="/student/campus" replace />} />
               <Route path="/student/sis/inquiries" element={<Navigate to="/student/campus/copilot" replace />} />
               <Route path="/student/sis/profile" element={<Navigate to="/student/campus/profile" replace />} />
               <Route path="/student/sis/*" element={<Navigate to="/student/campus" replace />} />
@@ -99,6 +103,7 @@ export const App: React.FC = () => {
                 <Route path="rooms" element={<FacultyRooms />} />
                 <Route path="gp" element={<FacultyGp />} />
                 <Route path="analytics" element={<Navigate to="/faculty/courses?tab=analytics" replace />} />
+                <Route path="settings" element={<SharedSettingsPage />} />
                 <Route path="profile" element={<FacultyProfile />} />
               </Route>
 

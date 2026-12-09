@@ -42,7 +42,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     { to: '/student/sis/transcript', label: t('nav.transcripts'), icon: Award },
     { to: '/student/sis/departments', label: t('nav.departments'), icon: Building2 },
     { to: '/student/sis/graduation', label: t('nav.graduation'), icon: Compass },
-    { to: '/student/sis/requests', label: t('nav.requests'), icon: FileText },
     { to: '/student/sis/inquiries', label: t('ui.sis_components_layout_Sidebar.official_q_a'), icon: HelpCircle },
     { to: '/student/sis/profile', label: t('nav.profile'), icon: UserCheck2 },
   ];

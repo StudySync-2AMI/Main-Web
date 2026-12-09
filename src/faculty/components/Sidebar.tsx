@@ -5,6 +5,7 @@ import {
   GraduationCap,
   Building2,
   FolderKanban,
+  Settings,
 } from 'lucide-react';
 import { mockFacultyProfile } from '../data/facultyData';
 import { useTranslation } from '../../shared/LanguageContext';
@@ -38,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       label: t('ui.faculty_components_Sidebar.gp_supervision'),
       icon: FolderKanban,
     },
+    { to: '/faculty/settings', label: t('ui.shared_pages_Settings.title'), icon: Settings },
     { to: '/faculty/profile', label: t('nav.profile'), icon: GraduationCap },
   ];
 
