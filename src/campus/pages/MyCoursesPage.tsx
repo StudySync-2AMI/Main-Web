@@ -30,6 +30,7 @@ import {
 import { getPersonalArtifacts } from '../../shared/personalVaultStore';
 import { useTranslation } from '../../shared/LanguageContext';
 import { ArchivalStampBadge, DotGridBackground } from '../../shared/ui/AtelierPrimitives';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 import { MaterialsPage } from './MaterialsPage';
 import { AssignmentsPage } from './AssignmentsPage';
 import { AttendancePage } from '../../sis/pages/AttendancePage';
@@ -239,15 +240,17 @@ export const MyCoursesPage: React.FC = () => {
               />
             </div>
 
-            <select
+            <CustomSelect
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="h-9 px-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
-            >
-              <option value="default">{t('ui.campus_components_JoinCourse.sort_default')}</option>
-              <option value="absence_risk">{t('ui.campus_components_JoinCourse.sort_absence')}</option>
-              <option value="materials_desc">{t('ui.campus_components_JoinCourse.sort_materials')}</option>
-            </select>
+              onChange={(val) => setSortBy(val as SortOption)}
+              menuAlign="end"
+              className="w-48 shrink-0"
+              options={[
+                { value: 'default', label: t('ui.campus_components_JoinCourse.sort_default') },
+                { value: 'absence_risk', label: t('ui.campus_components_JoinCourse.sort_absence') },
+                { value: 'materials_desc', label: t('ui.campus_components_JoinCourse.sort_materials') },
+              ]}
+            />
           </div>
 
           {filteredCourses.length === 0 ? (

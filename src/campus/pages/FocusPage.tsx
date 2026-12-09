@@ -13,6 +13,7 @@ import {
 import { useTranslation } from '../../shared/LanguageContext';
 import { sampleCourses } from '../data/mockData';
 import { ArchivalStampBadge } from '../../shared/ui/AtelierPrimitives';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 
 type FocusMode = 'pomodoro' | 'deep_work' | 'ultradian' | 'flowtime' | 'custom';
 type FocusPhase = 'focus' | 'short_break' | 'long_break';
@@ -157,17 +158,17 @@ export const FocusPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <select
+              <CustomSelect
                 value={courseCode}
-                onChange={(e) => setCourseCode(e.target.value)}
-                className="h-9 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800"
-              >
-                {sampleCourses.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code}
-                  </option>
-                ))}
-              </select>
+                onChange={setCourseCode}
+                className="w-32"
+                buttonClassName="font-mono font-bold"
+                options={sampleCourses.map((c) => ({
+                  value: c.code,
+                  label: c.code,
+                  description: c.title,
+                }))}
+              />
 
               <button
                 type="button"

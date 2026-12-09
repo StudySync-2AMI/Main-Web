@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ArrowRight, Building2, Eye, EyeOff, Hash, Lock, Mail, User as UserIcon } from 'lucide-react';
 import { useSharedLanguage } from '../../shared/LanguageContext';
 import { UserRole } from '../../shared/RoleContext';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
+import { SocialAuthButtons } from './SocialAuthButtons';
 
 interface SignupFormProps {
   selectedRole: UserRole;
@@ -19,6 +21,7 @@ interface SignupFormProps {
   setConfirmPassword: (val: string) => void;
   inputBaseClass: string;
   onSubmit: (e: React.FormEvent) => void;
+  onSocialSignup: (provider: 'google' | 'facebook') => void;
 }
 
 export const SignupForm: React.FC<SignupFormProps> = ({
@@ -37,6 +40,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({
   setConfirmPassword,
   inputBaseClass,
   onSubmit,
+  onSocialSignup,
 }) => {
   const { t } = useSharedLanguage();
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -103,20 +107,19 @@ export const SignupForm: React.FC<SignupFormProps> = ({
           <label htmlFor="signup-dept" className="block text-xs font-semibold text-slate-700 mb-1.5">
             {t('auth.department')}
           </label>
-          <div className="relative">
-            <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 rtl:right-3.5 rtl:left-auto top-1/2 -translate-y-1/2 pointer-events-none" />
-            <select
-              id="signup-dept"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              className={`${inputBaseClass} pl-10 pr-3.5 rtl:pr-10 rtl:pl-3.5 font-medium`}
-            >
-              <option value="Computer Science">Computer Science (CS)</option>
-              <option value="Artificial Intelligence">Artificial Intelligence (AI)</option>
-              <option value="Information Systems">Information Systems (IS)</option>
-              <option value="Software Engineering">Software Engineering (SE)</option>
-            </select>
-          </div>
+          <CustomSelect
+            id="signup-dept"
+            value={department}
+            onChange={setDepartment}
+            leadingIcon={<Building2 className="w-4 h-4" />}
+            buttonClassName="h-11 px-3.5 text-sm font-medium"
+            options={[
+              { value: 'Computer Science', label: 'Computer Science (CS)' },
+              { value: 'Artificial Intelligence', label: 'Artificial Intelligence (AI)' },
+              { value: 'Information Systems', label: 'Information Systems (IS)' },
+              { value: 'Software Engineering', label: 'Software Engineering (SE)' },
+            ]}
+          />
         </div>
       </div>
 
@@ -166,13 +169,17 @@ export const SignupForm: React.FC<SignupFormProps> = ({
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="w-full h-11 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm shadow-blue-600/20 transition-all cursor-pointer mt-2"
-      >
-        <span>{t('auth.createAndContinue')}</span>
-        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-      </button>
+      <div className="pt-2 space-y-3">
+        <button
+          type="submit"
+          className="w-full h-11 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm shadow-blue-600/20 transition-all cursor-pointer"
+        >
+          <span>{t('auth.createAndContinue')}</span>
+          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+        </button>
+
+        <SocialAuthButtons mode="signup" onSocialAuth={onSocialSignup} />
+      </div>
     </form>
   );
 };

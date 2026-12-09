@@ -3,6 +3,7 @@ import { useTranslation } from '../../shared/LanguageContext';
 import { MarkdownRenderer } from '../components/common/MarkdownRenderer';
 import { AiCoPilotSidebar } from '../components/copilot/AiCoPilotSidebar';
 import { AcademicAdvisorPanel } from '../components/advisor/AcademicAdvisorPanel';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 import {
   Sparkles,
   Send,
@@ -433,17 +434,16 @@ ${materialCitations}
             </div>
 
             {copilotMode === 'chat' && (
-              <select
+              <CustomSelect
                 value={activeSession.courseCode}
-                onChange={(e) => handleCourseChange(e.target.value)}
-                className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800"
-              >
-                {COURSES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code === 'GEN' ? c.name : `${c.code} — ${c.name}`}
-                  </option>
-                ))}
-              </select>
+                onChange={handleCourseChange}
+                className="w-52 sm:w-64"
+                buttonClassName="h-8 bg-slate-50"
+                options={COURSES.map((c) => ({
+                  value: c.code,
+                  label: c.code === 'GEN' ? c.name : `${c.code} — ${c.name}`,
+                }))}
+              />
             )}
           </div>
 

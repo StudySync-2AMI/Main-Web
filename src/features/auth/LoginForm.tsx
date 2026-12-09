@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useSharedLanguage } from '../../shared/LanguageContext';
+import { SocialAuthButtons } from './SocialAuthButtons';
 
 interface LoginFormProps {
   identifier: string;
@@ -9,7 +10,7 @@ interface LoginFormProps {
   setPassword: (val: string) => void;
   inputBaseClass: string;
   onSubmit: (e: React.FormEvent) => void;
-  onSsoContinue: () => void;
+  onSocialLogin: (provider: 'google' | 'facebook') => void;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
@@ -19,7 +20,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   setPassword,
   inputBaseClass,
   onSubmit,
-  onSsoContinue,
+  onSocialLogin,
 }) => {
   const { t } = useSharedLanguage();
   const [showPassword, setShowPassword] = useState(false);
@@ -106,22 +107,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </button>
 
-        <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-slate-200" />
-          <span className="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            {t('auth.or')}
-          </span>
-          <div className="flex-grow border-t border-slate-200" />
-        </div>
-
-        <button
-          type="button"
-          onClick={onSsoContinue}
-          className="w-full h-11 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-        >
-          <ShieldCheck className="w-4 h-4 text-blue-600" />
-          <span>{t('auth.continueSso')}</span>
-        </button>
+        <SocialAuthButtons mode="login" onSocialAuth={onSocialLogin} />
       </div>
     </form>
   );

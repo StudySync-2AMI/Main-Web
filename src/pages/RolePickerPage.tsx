@@ -184,7 +184,7 @@ export const RolePickerPage: React.FC = () => {
               setPassword={auth.setPassword}
               inputBaseClass={INPUT_BASE_CLASS}
               onSubmit={auth.handleLoginSubmit}
-              onSsoContinue={() => auth.navigateByRole(auth.selectedRole)}
+              onSocialLogin={() => auth.navigateByRole(auth.selectedRole)}
             />
           ) : (
             <SignupForm
@@ -203,6 +203,7 @@ export const RolePickerPage: React.FC = () => {
               setConfirmPassword={auth.setConfirmPassword}
               inputBaseClass={INPUT_BASE_CLASS}
               onSubmit={auth.handleSignupSubmit}
+              onSocialSignup={() => auth.navigateByRole(auth.selectedRole)}
             />
           )}
         </section>

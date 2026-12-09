@@ -10,6 +10,7 @@ import {
 import { useTranslation } from '../../../shared/LanguageContext';
 import { getTrackPreferences } from '../../../shared/trackPreferencesStore';
 import { ArchivalStampBadge } from '../../../shared/ui/AtelierPrimitives';
+import { CustomSelect } from '../../../shared/ui/CustomSelect';
 import {
   AdvisorGoal,
   AdvisorProgramId,
@@ -124,33 +125,35 @@ export const AcademicAdvisorPanel: React.FC = () => {
               <label className="block font-semibold text-slate-600 mb-1">
                 {t('ui.campus_components_Advisor.program_label')}
               </label>
-              <select
+              <CustomSelect
                 value={programId}
-                onChange={(e) => {
-                  setProgramId(e.target.value as AdvisorProgramId);
+                onChange={(val) => {
+                  setProgramId(val as AdvisorProgramId);
                   setChosenCodes([]);
                 }}
-                className="w-full h-9 px-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
-              >
-                <option value="cs">Computer Science (CS)</option>
-                <option value="stat_cs">Statistics & CS</option>
-                <option value="math">Mathematics</option>
-              </select>
+                buttonClassName="bg-slate-50"
+                options={[
+                  { value: 'cs', label: 'Computer Science (CS)' },
+                  { value: 'stat_cs', label: 'Statistics & CS' },
+                  { value: 'math', label: 'Mathematics' },
+                ]}
+              />
             </div>
 
             <div>
               <label className="block font-semibold text-slate-600 mb-1">
                 {t('ui.campus_components_Advisor.goal_label')}
               </label>
-              <select
+              <CustomSelect
                 value={goal}
-                onChange={(e) => setGoal(e.target.value as AdvisorGoal)}
-                className="w-full h-9 px-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
-              >
-                <option value="balanced">Balanced</option>
-                <option value="gpa_boost">GPA Boost</option>
-                <option value="track_focus">Track Focus</option>
-              </select>
+                onChange={(val) => setGoal(val as AdvisorGoal)}
+                buttonClassName="bg-slate-50"
+                options={[
+                  { value: 'balanced', label: 'Balanced' },
+                  { value: 'gpa_boost', label: 'GPA Boost' },
+                  { value: 'track_focus', label: 'Track Focus' },
+                ]}
+              />
             </div>
 
             <div>
@@ -158,25 +161,26 @@ export const AcademicAdvisorPanel: React.FC = () => {
                 {t('ui.campus_components_Advisor.term_label')} · L{level}
               </label>
               <div className="flex gap-1.5">
-                <select
+                <CustomSelect
                   value={term}
-                  onChange={(e) => setTerm(e.target.value as AdvisorTermType)}
-                  className="flex-1 h-9 px-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
-                >
-                  <option value="regular">Regular</option>
-                  <option value="summer">Summer (9 CH)</option>
-                </select>
-                <select
-                  value={level}
-                  onChange={(e) => setLevel(Number(e.target.value))}
-                  className="w-16 h-9 px-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
-                >
-                  {[1, 2, 3, 4].map((lv) => (
-                    <option key={lv} value={lv}>
-                      L{lv}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setTerm(val as AdvisorTermType)}
+                  className="flex-1"
+                  buttonClassName="bg-slate-50"
+                  options={[
+                    { value: 'regular', label: 'Regular' },
+                    { value: 'summer', label: 'Summer (9 CH)' },
+                  ]}
+                />
+                <CustomSelect
+                  value={String(level)}
+                  onChange={(val) => setLevel(Number(val))}
+                  className="w-20"
+                  buttonClassName="bg-slate-50 font-mono font-bold"
+                  options={[1, 2, 3, 4].map((lv) => ({
+                    value: String(lv),
+                    label: `L${lv}`,
+                  }))}
+                />
               </div>
             </div>
 

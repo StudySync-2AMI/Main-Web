@@ -5,6 +5,7 @@ import {
   ExamFeedbackPhase,
   submitPostExamFeedback,
 } from '../../../shared/postExamFeedbackStore';
+import { CustomSelect } from '../../../shared/ui/CustomSelect';
 
 interface PostExamFeedbackModalProps {
   initialCourseCode?: string;
@@ -117,20 +118,21 @@ export const PostExamFeedbackModal: React.FC<PostExamFeedbackModalProps> = ({
               <label className="block font-semibold text-slate-700 mb-1">
                 {t('ui.campus_components_Advisor.exam_phase')}
               </label>
-              <select
+              <CustomSelect
                 value={phase}
-                onChange={(e) => {
-                  setPhase(e.target.value as ExamFeedbackPhase);
+                onChange={(val) => {
+                  setPhase(val as ExamFeedbackPhase);
                   setError(null);
                 }}
-                className="w-full h-9 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
-              >
-                <option value="quiz">Quiz</option>
-                <option value="midterm">Midterm</option>
-                <option value="practical">Practical</option>
-                <option value="oral">Oral</option>
-                <option value="final_exam">Final Exam</option>
-              </select>
+                buttonClassName="bg-slate-50"
+                options={[
+                  { value: 'quiz', label: 'Quiz' },
+                  { value: 'midterm', label: 'Midterm' },
+                  { value: 'practical', label: 'Practical' },
+                  { value: 'oral', label: 'Oral' },
+                  { value: 'final_exam', label: 'Final Exam' },
+                ]}
+              />
             </div>
           </div>
 

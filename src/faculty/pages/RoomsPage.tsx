@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from '../../shared/LanguageContext';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 import {
   FacultyRoom,
   INITIAL_ROOMS,
@@ -234,19 +235,14 @@ export const RoomsPage: React.FC = () => {
               <label className="block font-bold text-slate-700 mb-1">
                 {t('ui.faculty_pages_RoomsPage.time_slot')}
               </label>
-              <select
+              <CustomSelect
                 value={reserveTime}
-                onChange={(e) => setReserveTime(e.target.value)}
-                className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
-              >
-                {reserveRoom.scheduleToday
+                onChange={setReserveTime}
+                buttonClassName="bg-slate-50"
+                options={reserveRoom.scheduleToday
                   .filter((s) => s.free)
-                  .map((s) => (
-                    <option key={s.time} value={s.time}>
-                      {s.time}
-                    </option>
-                  ))}
-              </select>
+                  .map((s) => ({ value: s.time, label: s.time }))}
+              />
             </div>
 
             <div>

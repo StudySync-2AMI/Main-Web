@@ -32,6 +32,7 @@ import {
   startAttendanceSession,
 } from '../../shared/attendanceSessionStore';
 import { SessionQrCode } from '../../shared/ui/SessionQrCode';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 
 interface AttendancePageProps {
   embeddedCourseCode?: string;
@@ -287,17 +288,15 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                 {t('ui.faculty_pages_AttendancePage.synced_with_student_sis_attendan')}
               </p>
             </div>
-            <select
+            <CustomSelect
               value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-500"
-            >
-              {mockFacultyCourses.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} — {isAr ? c.titleAr : c.title}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedCourse}
+              className="w-64"
+              options={mockFacultyCourses.map((c) => ({
+                value: c.code,
+                label: `${c.code} — ${isAr ? c.titleAr : c.title}`,
+              }))}
+            />
           </div>
         )}
 

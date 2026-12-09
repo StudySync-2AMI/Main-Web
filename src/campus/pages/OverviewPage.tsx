@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ArchivalStampBadge, DotGridBackground } from '../../shared/ui/AtelierPrimitives';
+import { CustomSelect } from '../../shared/ui/CustomSelect';
 import {
   currentUser,
   sampleCalendarEvents,
@@ -354,17 +355,19 @@ export const OverviewPage: React.FC = () => {
                 onSubmit={handleAddTask}
                 className="p-3 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2"
               >
-                <select
+                <CustomSelect
                   value={newTaskCourse}
-                  onChange={(e) => setNewTaskCourse(e.target.value)}
-                  aria-label="Course code"
-                  className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500"
-                >
-                  <option value="CS301">CS301</option>
-                  <option value="CS302">CS302</option>
-                  <option value="AI304">AI304</option>
-                  <option value="IS305">IS305</option>
-                </select>
+                  onChange={setNewTaskCourse}
+                  ariaLabel="Course code"
+                  className="w-28 shrink-0"
+                  buttonClassName="h-8 font-mono font-bold"
+                  options={[
+                    { value: 'CS301', label: 'CS301' },
+                    { value: 'CS302', label: 'CS302' },
+                    { value: 'AI304', label: 'AI304' },
+                    { value: 'IS305', label: 'IS305' },
+                  ]}
+                />
                 <input
                   type="text"
                   value={newTaskTitle}
