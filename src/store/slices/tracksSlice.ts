@@ -1,3 +1,5 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
 export type CareerTrackSlug =
   | 'mobile'
   | 'frontend'
@@ -52,8 +54,7 @@ export const CAREER_TRACKS: CareerTrackMeta[] = [
   { slug: 'problem_solving', codeTag: 'TRK-CP', title: 'Competitive Programming', titleAr: 'البرمجة التنافسية والخوارزميات', subtitle: 'ICPC, graphs, DP & algorithmic thinking.', subtitleAr: 'مسابقات ICPC، الخوارزميات وهياكل البيانات.' },
 ];
 
-const STORAGE_KEY = 'studysync_track_preferences_v1';
-export const TRACK_PREFS_UPDATED_EVENT = 'studysync_track_prefs_updated';
+export const TRACKS_STORAGE_KEY = 'studysync_track_preferences_v1';
 
 const DEFAULT_PREFS: TrackPreferences = {
   primaryTrack: 'ai_ml',
@@ -63,23 +64,48 @@ const DEFAULT_PREFS: TrackPreferences = {
   enrolledResourceIds: ['res-ai-1'],
 };
 
-export function getTrackPreferences(): TrackPreferences {
+function loadTracks(): TrackPreferences {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(TRACKS_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw);
-    return { ...DEFAULT_PREFS, ...parsed };
+    return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
   } catch {
     return DEFAULT_PREFS;
   }
 }
 
-export function saveTrackPreferences(next: TrackPreferences): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent(TRACK_PREFS_UPDATED_EVENT));
-  } catch {
-    // ignore
-  }
-}
+const tracksSlice = createSlice({
+  name: 'tracks',
+  initialState: loadTracks(),
+  reducers: {
+    updateTrackPrefs(state, action: PayloadAction<Partial<TrackPreferences>>) {
+      return { ...state, ...action.payload };
+    },
+    setPrimaryTrack(state, action: PayloadAction<CareerTrackSlug>) {
+      state.primaryTrack = action.payload;
+      if (!state.selectedTracks.includes(action.payload)) {
+        state.selectedTracks.push(action.payload);
+      }
+    },
+    toggleTrackResource(state, action: PayloadAction<string>) {
+      const id = action.payload;
+      if (state.enrolledResourceIds.includes(id)) {
+        state.enrolledResourceIds = state.enrolledResourceIds.filter((x) => x !== id);
+      } else {
+        state.enrolledResourceIds.push(id);
+      }
+    },
+    resetTracks() {
+      return DEFAULT_PREFS;
+    },
+  },
+});
+
+export const {
+  updateTrackPrefs,
+  setPrimaryTrack,
+  toggleTrackResource,
+  resetTracks,
+} = tracksSlice.actions;
+export default tracksSlice.reducer;
 

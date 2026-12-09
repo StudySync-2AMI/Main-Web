@@ -14,16 +14,15 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../../shared/LanguageContext';
 import { ArchivalStampBadge } from '../../../shared/ui/AtelierPrimitives';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
-  addPersonalArtifact,
-  getPersonalArtifacts,
+  addVaultArtifact,
   PersonalArtifact,
   PersonalArtifactType,
   PersonalNoteTag,
-  removePersonalArtifact,
-  restorePersonalArtifact,
-  VAULT_UPDATED_EVENT,
-} from '../../../shared/personalVaultStore';
+  removeVaultArtifact,
+  restoreVaultArtifact,
+} from '../../../store/slices/vaultSlice';
 
 interface CoursePersonalVaultTabProps {
   courseCode: string;
@@ -33,8 +32,11 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
   courseCode,
 }) => {
   const { t } = useTranslation('campus');
-  const [artifacts, setArtifacts] = useState<PersonalArtifact[]>(() =>
-    getPersonalArtifacts(courseCode)
+  const dispatch = useAppDispatch();
+  const allVaultItems = useAppSelector((s) => s.vault.items);
+  const artifacts = useMemo(
+    () => allVaultItems.filter((a) => a.courseCode === courseCode),
+    [allVaultItems, courseCode]
   );
   const [typeFilter, setTypeFilter] = useState<'all' | PersonalArtifactType>('all');
   const [composer, setComposer] = useState<'none' | 'note' | 'voice'>('none');
@@ -56,17 +58,6 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const sync = () => setArtifacts(getPersonalArtifacts(courseCode));
-    sync();
-    window.addEventListener(VAULT_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(VAULT_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, [courseCode]);
-
-  useEffect(() => {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       audioElRef.current?.pause();
@@ -84,13 +75,15 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
   const handleSaveNote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteBody.trim()) return;
-    addPersonalArtifact({
-      courseCode,
-      type: 'note',
-      tag: noteTag,
-      title: noteTitle.trim() || t('ui.campus_components_Vault.untitled_note'),
-      body: noteBody.trim(),
-    });
+    dispatch(
+      addVaultArtifact({
+        courseCode,
+        type: 'note',
+        tag: noteTag,
+        title: noteTitle.trim() || t('ui.campus_components_Vault.untitled_note'),
+        body: noteBody.trim(),
+      })
+    );
     setNoteTitle('');
     setNoteBody('');
     setComposer('none');
@@ -101,14 +94,16 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      addPersonalArtifact({
-        courseCode,
-        type: 'image',
-        title: file.name.replace(/\.[^/.]+$/, ''),
-        fileName: file.name,
-        fileSizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
-        dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
-      });
+      dispatch(
+        addVaultArtifact({
+          courseCode,
+          type: 'image',
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          fileName: file.name,
+          fileSizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
+        })
+      );
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -117,13 +112,15 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    addPersonalArtifact({
-      courseCode,
-      type: 'file',
-      title: file.name.replace(/\.[^/.]+$/, ''),
-      fileName: file.name,
-      fileSizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
-    });
+    dispatch(
+      addVaultArtifact({
+        courseCode,
+        type: 'file',
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        fileName: file.name,
+        fileSizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+      })
+    );
     e.target.value = '';
   };
 
@@ -166,25 +163,29 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const reader = new FileReader();
         reader.onload = () => {
-          addPersonalArtifact({
-            courseCode,
-            type: 'voice',
-            title,
-            durationSeconds: duration,
-            dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
-          });
+          dispatch(
+            addVaultArtifact({
+              courseCode,
+              type: 'voice',
+              title,
+              durationSeconds: duration,
+              dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
+            })
+          );
         };
         reader.readAsDataURL(blob);
         mr.stream.getTracks().forEach((tr) => tr.stop());
       };
       mr.stop();
     } else {
-      addPersonalArtifact({
-        courseCode,
-        type: 'voice',
-        title,
-        durationSeconds: duration,
-      });
+      dispatch(
+        addVaultArtifact({
+          courseCode,
+          type: 'voice',
+          title,
+          durationSeconds: duration,
+        })
+      );
     }
 
     setIsRecording(false);
@@ -212,13 +213,14 @@ export const CoursePersonalVaultTab: React.FC<CoursePersonalVaultTabProps> = ({
   };
 
   const handleDelete = (id: string) => {
-    const removed = removePersonalArtifact(id);
-    if (removed) setDeletedUndo(removed);
+    const target = artifacts.find((a) => a.id === id) || null;
+    dispatch(removeVaultArtifact(id));
+    if (target) setDeletedUndo(target);
   };
 
   const handleUndoDelete = () => {
     if (!deletedUndo) return;
-    restorePersonalArtifact(deletedUndo);
+    dispatch(restoreVaultArtifact(deletedUndo));
     setDeletedUndo(null);
   };
 

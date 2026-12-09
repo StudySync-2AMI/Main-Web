@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   Ban,
   BookOpen,
   CalendarClock,
@@ -15,19 +14,13 @@ import { useTranslation } from '../../shared/LanguageContext';
 import { useRole } from '../../shared/RoleContext';
 import { Toast } from '../../shared/ui/Toast';
 import { mockFacultyCourses, mockFacultyProfile } from '../data/facultyData';
-import { CourseMaterial, MaterialType } from '../../campus/types/material';
+import { MaterialType } from '../../campus/types/material';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
-  getAllCourseMaterials,
-  MATERIALS_UPDATED_EVENT,
-  publishMaterialFromChat,
-} from '../../shared/courseMaterialsStore';
-import {
-  BROADCASTS_UPDATED_EVENT,
   BroadcastType,
-  CourseBroadcast,
-  getCourseBroadcasts,
-  publishCourseBroadcast,
-} from '../../shared/courseBroadcastsStore';
+  publishBroadcast,
+  publishMaterial,
+} from '../../store/slices/coursesFeedSlice';
 
 interface MaterialsAndUpdatesPageProps {
   embeddedCourseCode?: string;
@@ -57,12 +50,17 @@ export const MaterialsAndUpdatesPage: React.FC<MaterialsAndUpdatesPageProps> = (
   const [feedTab, setFeedTab] = useState<'broadcasts' | 'materials'>('broadcasts');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Synced state
-  const [broadcasts, setBroadcasts] = useState<CourseBroadcast[]>(() =>
-    getCourseBroadcasts(activeCourseCode)
+  const dispatch = useAppDispatch();
+  const allBroadcasts = useAppSelector((s) => s.coursesFeed.broadcasts);
+  const allMaterials = useAppSelector((s) => s.coursesFeed.materials);
+
+  const broadcasts = useMemo(
+    () => allBroadcasts.filter((b) => b.courseCode === activeCourseCode),
+    [allBroadcasts, activeCourseCode]
   );
-  const [materials, setMaterials] = useState<CourseMaterial[]>(() =>
-    getAllCourseMaterials().filter((m) => m.courseCode === activeCourseCode)
+  const materials = useMemo(
+    () => allMaterials.filter((m) => m.courseCode === activeCourseCode),
+    [allMaterials, activeCourseCode]
   );
 
   // Broadcast form
@@ -77,24 +75,6 @@ export const MaterialsAndUpdatesPage: React.FC<MaterialsAndUpdatesPageProps> = (
   const [matFileSize, setMatFileSize] = useState('2.4 MB');
   const [notifyInFeed, setNotifyInFeed] = useState(true);
 
-  useEffect(() => {
-    const sync = () => {
-      setBroadcasts(getCourseBroadcasts(activeCourseCode));
-      setMaterials(
-        getAllCourseMaterials().filter((m) => m.courseCode === activeCourseCode)
-      );
-    };
-    sync();
-    window.addEventListener(BROADCASTS_UPDATED_EVENT, sync);
-    window.addEventListener(MATERIALS_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(BROADCASTS_UPDATED_EVENT, sync);
-      window.removeEventListener(MATERIALS_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, [activeCourseCode]);
-
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3000);
@@ -103,14 +83,16 @@ export const MaterialsAndUpdatesPage: React.FC<MaterialsAndUpdatesPageProps> = (
   const handleBroadcastSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!bcTitle.trim() || !bcBody.trim()) return;
-    publishCourseBroadcast({
-      courseCode: activeCourseCode,
-      channel: isTA ? 'ta' : 'doctor',
-      type: bcType,
-      title: bcTitle,
-      body: bcBody,
-      authorName,
-    });
+    dispatch(
+      publishBroadcast({
+        courseCode: activeCourseCode,
+        channel: isTA ? 'ta' : 'doctor',
+        type: bcType,
+        title: bcTitle,
+        body: bcBody,
+        authorName,
+      })
+    );
     setBcTitle('');
     setBcBody('');
     setFeedTab('broadcasts');
@@ -134,27 +116,31 @@ export const MaterialsAndUpdatesPage: React.FC<MaterialsAndUpdatesPageProps> = (
     e.preventDefault();
     if (!matTitle.trim()) return;
     const fileName = matFileName.trim() || `${matTitle.trim().replace(/\s+/g, '_')}.pdf`;
-    publishMaterialFromChat({
-      courseCode: activeCourseCode,
-      courseName: isAr ? activeCourse.titleAr : activeCourse.title,
-      title: matTitle.trim(),
-      type: matType,
-      uploadedBy: authorName,
-      uploaderRole: isTA ? 'ta' : 'doctor',
-      fileName,
-      fileSize: matFileSize,
-    });
+    dispatch(
+      publishMaterial({
+        courseCode: activeCourseCode,
+        courseName: isAr ? activeCourse.titleAr : activeCourse.title,
+        title: matTitle.trim(),
+        type: matType,
+        uploadedBy: authorName,
+        uploaderRole: isTA ? 'ta' : 'doctor',
+        fileName,
+        fileSize: matFileSize,
+      })
+    );
 
     if (notifyInFeed) {
-      publishCourseBroadcast({
-        courseCode: activeCourseCode,
-        channel: isTA ? 'ta' : 'doctor',
-        type: 'material',
-        title: matTitle.trim(),
-        body: t('ui.faculty_pages_MaterialsAndUpdates.material_auto_broadcast_body'),
-        authorName,
-        attachmentTitle: fileName,
-      });
+      dispatch(
+        publishBroadcast({
+          courseCode: activeCourseCode,
+          channel: isTA ? 'ta' : 'doctor',
+          type: 'material',
+          title: matTitle.trim(),
+          body: t('ui.faculty_pages_MaterialsAndUpdates.material_auto_broadcast_body'),
+          authorName,
+          attachmentTitle: fileName,
+        })
+      );
     }
 
     setMatTitle('');

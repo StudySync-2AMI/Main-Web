@@ -22,15 +22,15 @@ import {
 } from '../data/facultyData';
 import { StudentRosterEntry } from '../types/faculty';
 import { useTranslation } from '../../shared/LanguageContext';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
-  ATTENDANCE_UPDATED_EVENT,
   AttendanceSession,
   AttendanceSessionType,
-  closeAttendanceSession,
-  getActiveAttendanceSessions,
-  getCourseQrCheckInMap,
-  startAttendanceSession,
-} from '../../shared/attendanceSessionStore';
+  closeSession,
+  getActiveSessionsFromList,
+  getCourseQrCheckInMapFromList,
+  startSession,
+} from '../../store/slices/attendanceSlice';
 import { SessionQrCode } from '../../shared/ui/SessionQrCode';
 import { CustomSelect } from '../../shared/ui/CustomSelect';
 
@@ -57,10 +57,14 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
   const [durationInput, setDurationInput] = useState<string>('10');
   const [projectorOpen, setProjectorOpen] = useState(false);
 
-  const [roster, setRoster] = useState<StudentRosterEntry[]>(mockStudentRoster);
-  const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>(() =>
-    getActiveAttendanceSessions()
+  const dispatch = useAppDispatch();
+  const allSessions = useAppSelector((s) => s.attendance.sessions);
+  const activeSessions = useMemo(
+    () => getActiveSessionsFromList(allSessions),
+    [allSessions]
   );
+
+  const [roster, setRoster] = useState<StudentRosterEntry[]>(mockStudentRoster);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -82,57 +86,44 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
   );
 
   useEffect(() => {
-    const syncSessions = () => {
-      const current = getActiveAttendanceSessions();
-      setActiveSessions(current);
-
-      const checkedTypeByCourse = new Map<
-        string,
-        Map<string, AttendanceSessionType>
-      >();
-      current.forEach((session) => {
-        const existing =
-          checkedTypeByCourse.get(session.courseCode) ||
-          new Map<string, AttendanceSessionType>();
-        session.checkedInStudents.forEach((entry) =>
-          existing.set(entry.studentId, session.sessionType)
-        );
-        checkedTypeByCourse.set(session.courseCode, existing);
-      });
-
-      setRoster((prev) =>
-        prev.map((student) => {
-          const checkedType = checkedTypeByCourse
-            .get(student.courseCode)
-            ?.get(student.studentId);
-          if (checkedType && !student.presentToday) {
-            const isLecture = checkedType === 'lecture';
-            return {
-              ...student,
-              presentToday: true,
-              attendedSessions: student.attendedSessions + 1,
-              absentSessions: Math.max(0, student.absentSessions - 1),
-              lecturesAttended: isLecture
-                ? student.lecturesAttended + 1
-                : student.lecturesAttended,
-              sectionsAttended: !isLecture
-                ? student.sectionsAttended + 1
-                : student.sectionsAttended,
-            };
-          }
-          return student;
-        })
+    const checkedTypeByCourse = new Map<
+      string,
+      Map<string, AttendanceSessionType>
+    >();
+    activeSessions.forEach((session) => {
+      const existing =
+        checkedTypeByCourse.get(session.courseCode) ||
+        new Map<string, AttendanceSessionType>();
+      session.checkedInStudents.forEach((entry) =>
+        existing.set(entry.studentId, session.sessionType)
       );
-    };
+      checkedTypeByCourse.set(session.courseCode, existing);
+    });
 
-    syncSessions();
-    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
-    window.addEventListener('storage', syncSessions);
-    return () => {
-      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
-      window.removeEventListener('storage', syncSessions);
-    };
-  }, []);
+    setRoster((prev) =>
+      prev.map((student) => {
+        const checkedType = checkedTypeByCourse
+          .get(student.courseCode)
+          ?.get(student.studentId);
+        if (checkedType && !student.presentToday) {
+          const isLecture = checkedType === 'lecture';
+          return {
+            ...student,
+            presentToday: true,
+            attendedSessions: student.attendedSessions + 1,
+            absentSessions: Math.max(0, student.absentSessions - 1),
+            lecturesAttended: isLecture
+              ? student.lecturesAttended + 1
+              : student.lecturesAttended,
+            sectionsAttended: !isLecture
+              ? student.sectionsAttended + 1
+              : student.sectionsAttended,
+          };
+        }
+        return student;
+      })
+    );
+  }, [activeSessions]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -160,8 +151,8 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
   );
 
   const qrCheckInMap = useMemo(
-    () => getCourseQrCheckInMap(activeCourseCode),
-    [activeCourseCode, activeSessions]
+    () => getCourseQrCheckInMapFromList(allSessions, activeCourseCode),
+    [allSessions, activeCourseCode]
   );
 
   const togglePresence = (studentId: string) => {
@@ -191,22 +182,22 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     const durationMinutes =
       !Number.isNaN(parsedMinutes) && parsedMinutes > 0 ? parsedMinutes : null;
 
-    startAttendanceSession({
-      courseCode: selectedCourseObj.code,
-      courseTitle: selectedCourseObj.title,
-      courseTitleAr: selectedCourseObj.titleAr,
-      sessionType: type,
-      sectionLabel: hallLabel,
-      durationMinutes,
-      createdBy: isAr ? mockFacultyProfile.nameAr : mockFacultyProfile.name,
-    });
-    setActiveSessions(getActiveAttendanceSessions());
+    dispatch(
+      startSession({
+        courseCode: selectedCourseObj.code,
+        courseTitle: selectedCourseObj.title,
+        courseTitleAr: selectedCourseObj.titleAr,
+        sessionType: type,
+        sectionLabel: hallLabel,
+        durationMinutes,
+        createdBy: isAr ? mockFacultyProfile.nameAr : mockFacultyProfile.name,
+      })
+    );
   };
 
   const handleCloseSession = (sessionId: string) => {
-    closeAttendanceSession(sessionId);
+    dispatch(closeSession(sessionId));
     setProjectorOpen(false);
-    setActiveSessions(getActiveAttendanceSessions());
   };
 
   const handleCopyCode = async (code: string) => {

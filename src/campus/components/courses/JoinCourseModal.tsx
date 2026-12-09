@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { BookPlus, CheckCircle2, Search, X } from 'lucide-react';
 import { useTranslation } from '../../../shared/LanguageContext';
+import { useAppDispatch } from '../../../store/hooks';
 import {
   DISCOVERABLE_CATALOG,
-  submitCourseJoinRequest,
-} from '../../../shared/courseEnrollmentStore';
+  submitJoinRequest,
+} from '../../../store/slices/enrollmentSlice';
 import { currentUser } from '../../data/mockData';
 
 interface JoinCourseModalProps {
@@ -21,6 +22,7 @@ export const JoinCourseModal: React.FC<JoinCourseModalProps> = ({
   onSubmitted,
 }) => {
   const { t, language } = useTranslation('campus');
+  const dispatch = useAppDispatch();
   const isAr = language === 'ar';
 
   const [codeInput, setCodeInput] = useState('');
@@ -52,12 +54,14 @@ export const JoinCourseModal: React.FC<JoinCourseModalProps> = ({
       return;
     }
 
-    submitCourseJoinRequest({
-      courseCode: normalized,
-      studentName: currentUser.name,
-      studentId: '20240042',
-      note,
-    });
+    dispatch(
+      submitJoinRequest({
+        courseCode: normalized,
+        studentName: currentUser.name,
+        studentId: '20240042',
+        note,
+      })
+    );
     onSubmitted(normalized);
     onClose();
   };

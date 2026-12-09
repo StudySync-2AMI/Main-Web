@@ -1,12 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AlertTriangle, BarChart3, Send, CheckCircle2, Star } from 'lucide-react';
 import { mockStudentRoster } from '../data/facultyData';
 import { useTranslation } from '../../shared/LanguageContext';
-import {
-  FEEDBACK_UPDATED_EVENT,
-  getPostExamFeedback,
-  PostExamFeedbackItem,
-} from '../../shared/postExamFeedbackStore';
+import { useAppSelector } from '../../store/hooks';
 
 const GRADE_DISTRIBUTION = [
   { grade: 'A / A-', count: 68, pct: 26, color: 'bg-emerald-500' },
@@ -25,20 +21,14 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
   const { t, language } = useTranslation('faculty');
   const isAr = language === 'ar';
   const [nudgedIds, setNudgedIds] = useState<string[]>([]);
-  const [feedbackItems, setFeedbackItems] = useState<PostExamFeedbackItem[]>(() =>
-    getPostExamFeedback(embeddedCourseCode)
+  const allFeedback = useAppSelector((s) => s.feedback.items);
+  const feedbackItems = useMemo(
+    () =>
+      embeddedCourseCode
+        ? allFeedback.filter((f) => f.courseCode === embeddedCourseCode)
+        : allFeedback,
+    [allFeedback, embeddedCourseCode]
   );
-
-  useEffect(() => {
-    const sync = () => setFeedbackItems(getPostExamFeedback(embeddedCourseCode));
-    sync();
-    window.addEventListener(FEEDBACK_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(FEEDBACK_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, [embeddedCourseCode]);
 
   const visibleRoster = embeddedCourseCode
     ? mockStudentRoster.filter((s) => s.courseCode === embeddedCourseCode)

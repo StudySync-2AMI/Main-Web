@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,19 +16,19 @@ import {
 } from 'lucide-react';
 import { mockFacultyCourses, mockStudentRoster } from '../data/facultyData';
 import { INITIAL_SUBMISSIONS } from '../components/assignments/facultyAssignmentsData';
-import {
-  CourseJoinRequest,
-  ENROLLMENT_UPDATED_EVENT,
-  getJoinRequests,
-  resolveCourseJoinRequest,
-} from '../../shared/courseEnrollmentStore';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { resolveJoinRequest } from '../../store/slices/enrollmentSlice';
+import { selectPendingJoinRequests } from '../../store/selectors';
 import { useTranslation } from '../../shared/LanguageContext';
 import { useRole } from '../../shared/RoleContext';
-import { MaterialsAndUpdatesPage } from './MaterialsAndUpdatesPage';
-import { AttendancePage } from './AttendancePage';
-import { AssignmentsPage } from './AssignmentsPage';
-import { GradingPage } from './GradingPage';
-import { AnalyticsPage } from './AnalyticsPage';
+import { lazyNamed } from '../../app/routes/lazyNamed';
+import { PageLoader } from '../../shared/ui/PageLoader';
+
+const MaterialsAndUpdatesPage = lazyNamed(() => import('./MaterialsAndUpdatesPage'), 'MaterialsAndUpdatesPage');
+const AttendancePage = lazyNamed(() => import('./AttendancePage'), 'AttendancePage');
+const AssignmentsPage = lazyNamed(() => import('./AssignmentsPage'), 'AssignmentsPage');
+const GradingPage = lazyNamed(() => import('./GradingPage'), 'GradingPage');
+const AnalyticsPage = lazyNamed(() => import('./AnalyticsPage'), 'AnalyticsPage');
 
 type WorkspaceTab = 'materials' | 'attendance' | 'assignments' | 'grading' | 'analytics';
 
@@ -41,35 +41,21 @@ export const CourseWorkspacePage: React.FC = () => {
 
   const paramCourse = searchParams.get('course');
   const rawTab = searchParams.get('tab') as WorkspaceTab | null;
-  const initialTab: WorkspaceTab =
+  const parsedTab: WorkspaceTab =
     rawTab && ['materials', 'attendance', 'assignments', 'grading', 'analytics'].includes(rawTab)
       ? rawTab
       : 'materials';
 
-  const [selectedCourseCode, setSelectedCourseCode] = useState<string | null>(
+  const selectedCourseCode =
     paramCourse && mockFacultyCourses.some((c) => c.code === paramCourse)
       ? paramCourse
-      : null
-  );
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>(
-    initialTab === 'analytics' && isTA ? 'attendance' : initialTab
-  );
+      : null;
+  const activeTab: WorkspaceTab =
+    parsedTab === 'analytics' && isTA ? 'attendance' : parsedTab;
   const [searchQuery, setSearchQuery] = useState('');
-  const [joinRequests, setJoinRequests] = useState<CourseJoinRequest[]>(() =>
-    getJoinRequests().filter((r) => r.status === 'pending')
-  );
+  const dispatch = useAppDispatch();
+  const joinRequests = useAppSelector(selectPendingJoinRequests);
   const [showRequestsPanel, setShowRequestsPanel] = useState(false);
-
-  useEffect(() => {
-    const sync = () =>
-      setJoinRequests(getJoinRequests().filter((r) => r.status === 'pending'));
-    window.addEventListener(ENROLLMENT_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(ENROLLMENT_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
 
   const selectedCourse = useMemo(
     () =>
@@ -91,17 +77,14 @@ export const CourseWorkspacePage: React.FC = () => {
   }, [searchQuery]);
 
   const handleOpenCourse = (code: string) => {
-    setSelectedCourseCode(code);
     setSearchParams({ course: code, tab: activeTab });
   };
 
   const handleBackToCourses = () => {
-    setSelectedCourseCode(null);
     setSearchParams({});
   };
 
   const handleSelectTab = (tab: WorkspaceTab) => {
-    setActiveTab(tab);
     if (selectedCourse) {
       setSearchParams({ course: selectedCourse.code, tab });
     }
@@ -326,7 +309,9 @@ export const CourseWorkspacePage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => resolveCourseJoinRequest(req.id, 'approved')}
+                        onClick={() =>
+                          dispatch(resolveJoinRequest({ requestId: req.id, decision: 'approved' }))
+                        }
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
                       >
                         <Check className="w-3 h-3" />
@@ -334,7 +319,9 @@ export const CourseWorkspacePage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => resolveCourseJoinRequest(req.id, 'rejected')}
+                        onClick={() =>
+                          dispatch(resolveJoinRequest({ requestId: req.id, decision: 'rejected' }))
+                        }
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer"
                       >
                         <X className="w-3 h-3" />
@@ -372,21 +359,23 @@ export const CourseWorkspacePage: React.FC = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {activeTab === 'materials' && (
-          <MaterialsAndUpdatesPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'attendance' && (
-          <AttendancePage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'assignments' && (
-          <AssignmentsPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'grading' && (
-          <GradingPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'analytics' && !isTA && (
-          <AnalyticsPage embeddedCourseCode={selectedCourse.code} />
-        )}
+        <Suspense fallback={<PageLoader />}>
+          {activeTab === 'materials' && (
+            <MaterialsAndUpdatesPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'attendance' && (
+            <AttendancePage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'assignments' && (
+            <AssignmentsPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'grading' && (
+            <GradingPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'analytics' && !isTA && (
+            <AnalyticsPage embeddedCourseCode={selectedCourse.code} />
+          )}
+        </Suspense>
       </div>
     </div>
   );

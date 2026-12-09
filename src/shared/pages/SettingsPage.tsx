@@ -4,55 +4,56 @@ import { useTranslation } from '../LanguageContext';
 import { useRole } from '../RoleContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   AppUserSettings,
-  getAppUserSettings,
-  saveAppUserSettings,
-} from '../settingsStore';
+  resetSettings,
+  toggleSetting as toggleSettingAction,
+} from '../../store/slices/settingsSlice';
 import {
-  getTrackPreferences,
-  saveTrackPreferences,
+  resetTracks,
   TrackAlertScope,
   TrackPreferences,
-} from '../trackPreferencesStore';
+  updateTrackPrefs,
+} from '../../store/slices/tracksSlice';
+import { resetEnrollment } from '../../store/slices/enrollmentSlice';
+import { resetCoursesFeed } from '../../store/slices/coursesFeedSlice';
+import { resetAttendance } from '../../store/slices/attendanceSlice';
+import { resetVault } from '../../store/slices/vaultSlice';
+import { resetFeedback } from '../../store/slices/feedbackSlice';
 
 export const SettingsPage: React.FC = () => {
   const { t } = useTranslation('campus');
   const { role } = useRole();
+  const dispatch = useAppDispatch();
 
-  const [settings, setSettings] = useState<AppUserSettings>(() => getAppUserSettings());
-  const [trackPrefs, setTrackPrefs] = useState<TrackPreferences>(() => getTrackPreferences());
+  const settings = useAppSelector((s) => s.settings);
+  const trackPrefs = useAppSelector((s) => s.tracks);
   const [savedNotice, setSavedNotice] = useState(false);
 
   const toggleSetting = (key: keyof AppUserSettings) => {
-    const next = { ...settings, [key]: !settings[key] };
-    setSettings(next);
-    saveAppUserSettings(next);
+    dispatch(toggleSettingAction(key));
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 1800);
   };
 
-  const updateTrackPrefs = (patch: Partial<TrackPreferences>) => {
-    const next = { ...trackPrefs, ...patch };
-    setTrackPrefs(next);
-    saveTrackPreferences(next);
+  const handleUpdateTrackPrefs = (patch: Partial<TrackPreferences>) => {
+    dispatch(updateTrackPrefs(patch));
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 1800);
   };
 
   const resetDemoData = () => {
-    const keys = [
-      'studysync_enrolled_courses_v1',
-      'studysync_course_join_requests_v1',
-      'studysync_personal_vault_v1',
-      'studysync_course_broadcasts_v1',
-      'studysync_chat_synced_materials_v1',
-      'studysync_post_exam_feedback_v1',
-      'studysync_track_preferences_v1',
-      'studysync_home_tasks_v1',
-    ];
-    keys.forEach((k) => localStorage.removeItem(k));
-    window.location.reload();
+    dispatch(resetEnrollment());
+    dispatch(resetCoursesFeed());
+    dispatch(resetAttendance());
+    dispatch(resetVault());
+    dispatch(resetFeedback());
+    dispatch(resetTracks());
+    dispatch(resetSettings());
+    localStorage.removeItem('studysync_home_tasks_v1');
+    setSavedNotice(true);
+    window.setTimeout(() => setSavedNotice(false), 1800);
   };
 
   return (
@@ -171,7 +172,9 @@ export const SettingsPage: React.FC = () => {
                     <button
                       key={scope}
                       type="button"
-                      onClick={() => updateTrackPrefs({ alertScope: scope, alertsEnabled: true })}
+                      onClick={() =>
+                        handleUpdateTrackPrefs({ alertScope: scope, alertsEnabled: true })
+                      }
                       className={`px-2.5 py-1 rounded-lg border font-semibold capitalize cursor-pointer ${
                         trackPrefs.alertScope === scope && trackPrefs.alertsEnabled
                           ? 'bg-blue-50 text-blue-700 border-blue-200'

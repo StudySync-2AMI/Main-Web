@@ -2,7 +2,7 @@ import coursesMasterRaw from '../../data/dataset/courses_master.json';
 import programPlansRaw from '../../data/dataset/program_plans.json';
 import termSchedulesRaw from '../../data/dataset/term_schedules_s2_2026.json';
 import examRulesRaw from '../../data/dataset/exam_rules.json';
-import { CareerTrackSlug } from '../../shared/trackPreferencesStore';
+import { CareerTrackSlug } from '../../store/slices/tracksSlice';
 
 export type AdvisorProgramId = 'cs' | 'stat_cs' | 'math';
 export type AdvisorGoal = 'gpa_boost' | 'track_focus' | 'balanced';

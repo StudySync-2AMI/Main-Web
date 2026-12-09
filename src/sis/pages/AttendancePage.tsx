@@ -1,16 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { mockAttendanceRecords } from '../data/academicExtendedData';
 import { mockStudentProfile } from '../data/sisData';
 import { CourseAttendance } from '../types/academicDetails';
 import { useTranslation } from '../../shared/LanguageContext';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
-  ATTENDANCE_UPDATED_EVENT,
-  AttendanceSession,
   AttendanceSessionType,
-  checkInWithSessionCode,
-  getActiveAttendanceSessions,
-  getStudentCourseCheckInTypes,
-} from '../../shared/attendanceSessionStore';
+  checkInStudent,
+  getActiveSessionsFromList,
+  getStudentCourseCheckInTypesFromList,
+} from '../../store/slices/attendanceSlice';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -33,12 +32,16 @@ export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
   const { t, language } = useTranslation('sis');
   const [records, setRecords] = useState<CourseAttendance[]>(mockAttendanceRecords);
 
+  const dispatch = useAppDispatch();
+  const allSessions = useAppSelector((s) => s.attendance.sessions);
+  const activeSessions = useMemo(
+    () => getActiveSessionsFromList(allSessions),
+    [allSessions]
+  );
+
   const [showCheckInModal, setShowCheckInModal] = useState(false);
   const [manualCode, setManualCode] = useState('');
-  const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>(() =>
-    getActiveAttendanceSessions()
-  );
-  const [checkedInCourses, setCheckedInCourses] = useState<string[]>([]);
+  const [localCheckedCourses, setLocalCheckedCourses] = useState<string[]>([]);
   const [checkInFeedback, setCheckInFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -46,28 +49,16 @@ export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
 
   const isAr = language === 'ar';
 
-  useEffect(() => {
-    const syncSessions = () => {
-      const current = getActiveAttendanceSessions();
-      setActiveSessions(current);
-      const checked = current
-        .filter((s) =>
-          s.checkedInStudents.some(
-            (entry) => entry.studentId === mockStudentProfile.academicId
-          )
+  const checkedInCourses = useMemo(() => {
+    const fromRedux = activeSessions
+      .filter((s) =>
+        s.checkedInStudents.some(
+          (entry) => entry.studentId === mockStudentProfile.academicId
         )
-        .map((s) => s.courseCode);
-      setCheckedInCourses((prev) => Array.from(new Set([...prev, ...checked])));
-    };
-
-    syncSessions();
-    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
-    window.addEventListener('storage', syncSessions);
-    return () => {
-      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncSessions);
-      window.removeEventListener('storage', syncSessions);
-    };
-  }, []);
+      )
+      .map((s) => s.courseCode);
+    return Array.from(new Set([...localCheckedCourses, ...fromRedux]));
+  }, [activeSessions, localCheckedCourses]);
 
   const sessionTypeLabel = (type: AttendanceSessionType) => {
     if (type === 'lab') return t('ui.sis_pages_AttendancePage.session_type_lab');
@@ -76,7 +67,7 @@ export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
   };
 
   const applyCourseCheckIn = (courseCode: string) => {
-    setCheckedInCourses((prev) =>
+    setLocalCheckedCourses((prev) =>
       prev.includes(courseCode) ? prev : [...prev, courseCode]
     );
     setRecords((prev) =>
@@ -106,31 +97,55 @@ export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
   };
 
   const performCheckIn = (codeToSubmit: string) => {
-    const result = checkInWithSessionCode({
-      code: codeToSubmit,
-      studentId: mockStudentProfile.academicId,
-      studentName: mockStudentProfile.fullName,
-      studentNameAr: mockStudentProfile.fullNameAr,
-    });
+    const normalized = codeToSubmit.trim().toUpperCase();
+    const target = allSessions.find(
+      (s) => s.code.trim().toUpperCase() === normalized
+    );
 
-    if (!result.ok) {
-      const errorKey =
-        result.reason === 'expired'
-          ? 'ui.sis_pages_AttendancePage.qr_error_expired'
-          : result.reason === 'already_checked_in'
-          ? 'ui.sis_pages_AttendancePage.qr_error_already_checked_in'
-          : 'ui.sis_pages_AttendancePage.qr_error_invalid';
-      setCheckInFeedback({ type: 'error', message: t(errorKey) });
+    if (!target) {
+      setCheckInFeedback({
+        type: 'error',
+        message: t('ui.sis_pages_AttendancePage.qr_error_invalid'),
+      });
       return;
     }
 
-    applyCourseCheckIn(result.session.courseCode);
+    if (target.expiresAt !== null && target.expiresAt <= Date.now()) {
+      setCheckInFeedback({
+        type: 'error',
+        message: t('ui.sis_pages_AttendancePage.qr_error_expired'),
+      });
+      return;
+    }
+
+    if (
+      target.checkedInStudents.some(
+        (entry) => entry.studentId === mockStudentProfile.academicId
+      )
+    ) {
+      setCheckInFeedback({
+        type: 'error',
+        message: t('ui.sis_pages_AttendancePage.qr_error_already_checked_in'),
+      });
+      return;
+    }
+
+    dispatch(
+      checkInStudent({
+        sessionId: target.id,
+        studentId: mockStudentProfile.academicId,
+        studentName: mockStudentProfile.fullName,
+        studentNameAr: mockStudentProfile.fullNameAr,
+      })
+    );
+
+    applyCourseCheckIn(target.courseCode);
     setManualCode('');
     setCheckInFeedback({
       type: 'success',
       message: t('ui.sis_pages_AttendancePage.qr_checkin_success', {
-        course: result.session.courseCode,
-        type: sessionTypeLabel(result.session.sessionType),
+        course: target.courseCode,
+        type: sessionTypeLabel(target.sessionType),
       }),
     });
   };
@@ -278,7 +293,8 @@ export const AttendancePage: React.FC<StudentAttendancePageProps> = ({
                           <CheckCircle2 className="w-3 h-3" />
                           {t('ui.sis_pages_AttendancePage.checked_in_today')}
                         </span>
-                        {getStudentCourseCheckInTypes(
+                        {getStudentCourseCheckInTypesFromList(
+                          allSessions,
                           rec.courseCode,
                           mockStudentProfile.academicId
                         ).map((type) => (

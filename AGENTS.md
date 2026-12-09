@@ -59,6 +59,11 @@ Whenever the user states a preference, convention, or correction that is **not y
    - All portal routes in `src/App.tsx` MUST be lazy-loaded via `lazyNamed` and wrapped in `<RoleGuard allowedRoles={[...]}>`.
    - Keep `src/App.tsx` as the single router entrypoint.
 
+6. **Global State Uses Redux Toolkit (`src/store/`)**
+   - `ALWAYS` manage cross-portal and persistent app state in typed RTK slices under `src/store/slices/` and read/write via `useAppSelector` / `useAppDispatch` from `src/store/hooks.ts`.
+   - `NEVER` create new `localStorage` + `CustomEvent` stores in `src/shared/` — add or extend a Redux slice instead.
+   - Keep temporary demo `localStorage` persistence isolated inside `src/store/index.ts` (`persistenceMiddleware`) so slices can later transition to RTK Query / async thunks without modifying UI components.
+
 ---
 
 ## Task → Playbook Routing

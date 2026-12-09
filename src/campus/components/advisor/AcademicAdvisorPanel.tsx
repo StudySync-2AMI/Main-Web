@@ -8,7 +8,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useTranslation } from '../../../shared/LanguageContext';
-import { getTrackPreferences } from '../../../shared/trackPreferencesStore';
+import { useAppSelector } from '../../../store/hooks';
 import { ArchivalStampBadge } from '../../../shared/ui/AtelierPrimitives';
 import { CustomSelect } from '../../../shared/ui/CustomSelect';
 import {
@@ -35,7 +35,7 @@ export const AcademicAdvisorPanel: React.FC = () => {
   const [feedbackCourse, setFeedbackCourse] = useState<string | null>(null);
   const [importedBanner, setImportedBanner] = useState(false);
 
-  const trackPrefs = useMemo(() => getTrackPreferences(), []);
+  const trackPrefs = useAppSelector((s) => s.tracks);
 
   const solution = useMemo(
     () =>

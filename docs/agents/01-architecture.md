@@ -11,6 +11,10 @@ StudySyncApp/
     ├── main.tsx                  # React DOM entrypoint
     ├── app/routes/
     │   └── lazyNamed.ts          # Helper for lazy-loading named page exports
+    ├── store/                    # Redux Toolkit store, hooks, persistence middleware & slices
+    │   ├── index.ts
+    │   ├── hooks.ts              # Typed useAppDispatch & useAppSelector
+    │   └── slices/               # session, enrollment, coursesFeed, attendance, vault, feedback, tracks, settings
     ├── pages/
     │   └── RolePickerPage.tsx    # Landing auth + role/demo picker (/)
     ├── features/auth/            # LoginForm, SignupForm, QuickDemoPanel, useRolePickerAuth, rolePickerData
@@ -37,6 +41,7 @@ StudySyncApp/
 ## Where to Place New Code
 
 - **Cross-portal UI or layout primitives**: `src/shared/ui/` or `src/shared/layout/`
+- **Cross-portal or persistent state**: `src/store/slices/` + `useAppSelector` / `useAppDispatch` from `src/store/hooks.ts`
 - **New portal page**: `src/<portal>/pages/<Name>Page.tsx` + register lazy route in `src/App.tsx`
 - **Portal-specific subcomponents**: `src/<portal>/components/<feature>/`
 - **Mock data**: `src/<portal>/data/` (or `src/<portal>/components/<feature>/*Data.ts`)

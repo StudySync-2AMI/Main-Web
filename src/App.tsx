@@ -1,5 +1,7 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store } from './store';
 import { RoleProvider } from './shared/RoleContext';
 import { SharedLanguageProvider } from './shared/LanguageContext';
 import { PageLoader } from './shared/ui/PageLoader';
@@ -41,7 +43,8 @@ const ItAdminPage = lazyNamed(() => import('./admin/ItAdminPage'), 'ItAdminPage'
 
 export const App: React.FC = () => {
   return (
-    <RoleProvider>
+    <Provider store={store}>
+      <RoleProvider>
       <SharedLanguageProvider>
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
@@ -123,6 +126,7 @@ export const App: React.FC = () => {
         </BrowserRouter>
       </SharedLanguageProvider>
     </RoleProvider>
+    </Provider>
   );
 };
 

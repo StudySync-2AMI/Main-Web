@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,29 +14,32 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { CourseSubject } from '../types/material';
 import { INITIAL_ASSIGNMENTS } from '../components/assignments/assignmentsData';
 import { mockAttendanceRecords, mockYearWorkGrades } from '../../sis/data/academicExtendedData';
-import { getAllCourseMaterials } from '../../shared/courseMaterialsStore';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
-  cancelCourseJoinRequest,
-  CourseJoinRequest,
-  dropEnrolledCourse,
-  ENROLLMENT_UPDATED_EVENT,
-  getEnrolledCourses,
-  getJoinRequests,
-  restoreEnrolledCourse,
-} from '../../shared/courseEnrollmentStore';
-import { getPersonalArtifacts } from '../../shared/personalVaultStore';
+  cancelJoinRequest,
+  dropCourse,
+  restoreCourse,
+} from '../../store/slices/enrollmentSlice';
+import {
+  selectAllMaterials,
+  selectAllVaultItems,
+  selectEnrolledCourses,
+  selectPendingJoinRequests,
+} from '../../store/selectors';
 import { useTranslation } from '../../shared/LanguageContext';
 import { ArchivalStampBadge, DotGridBackground } from '../../shared/ui/AtelierPrimitives';
 import { CustomSelect } from '../../shared/ui/CustomSelect';
-import { MaterialsPage } from './MaterialsPage';
-import { AssignmentsPage } from './AssignmentsPage';
-import { AttendancePage } from '../../sis/pages/AttendancePage';
-import { YearWorkGradesPage } from '../../sis/pages/YearWorkGradesPage';
-import { CoursePersonalVaultTab } from '../components/courses/CoursePersonalVaultTab';
-import { JoinCourseModal } from '../components/courses/JoinCourseModal';
+import { lazyNamed } from '../../app/routes/lazyNamed';
+import { PageLoader } from '../../shared/ui/PageLoader';
+
+const MaterialsPage = lazyNamed(() => import('./MaterialsPage'), 'MaterialsPage');
+const AssignmentsPage = lazyNamed(() => import('./AssignmentsPage'), 'AssignmentsPage');
+const AttendancePage = lazyNamed(() => import('../../sis/pages/AttendancePage'), 'AttendancePage');
+const YearWorkGradesPage = lazyNamed(() => import('../../sis/pages/YearWorkGradesPage'), 'YearWorkGradesPage');
+const CoursePersonalVaultTab = lazyNamed(() => import('../components/courses/CoursePersonalVaultTab'), 'CoursePersonalVaultTab');
+const JoinCourseModal = lazyNamed(() => import('../components/courses/JoinCourseModal'), 'JoinCourseModal');
 
 type CourseTab = 'materials' | 'assignments' | 'attendance' | 'grades' | 'vault';
 type SortOption = 'default' | 'absence_risk' | 'materials_desc';
@@ -48,40 +51,23 @@ export const MyCoursesPage: React.FC = () => {
   const { t: tFaculty } = useTranslation('faculty');
   const isAr = language === 'ar';
 
-  const paramCourse = searchParams.get('course');
+  const selectedCode = searchParams.get('course');
   const rawTab = searchParams.get('tab') as CourseTab | null;
-  const initialTab: CourseTab =
+  const activeTab: CourseTab =
     rawTab && ['materials', 'assignments', 'attendance', 'grades', 'vault'].includes(rawTab)
       ? rawTab
       : 'materials';
 
-  const [enrolledCourses, setEnrolledCourses] = useState<CourseSubject[]>(() =>
-    getEnrolledCourses()
-  );
-  const [joinRequests, setJoinRequests] = useState<CourseJoinRequest[]>(() =>
-    getJoinRequests().filter((r) => r.status === 'pending')
-  );
-  const [selectedCode, setSelectedCode] = useState<string | null>(paramCourse);
-  const [activeTab, setActiveTab] = useState<CourseTab>(initialTab);
+  const dispatch = useAppDispatch();
+  const enrolledCourses = useAppSelector(selectEnrolledCourses);
+  const joinRequests = useAppSelector(selectPendingJoinRequests);
+  const allMaterials = useAppSelector(selectAllMaterials);
+  const allVaultItems = useAppSelector(selectAllVaultItems);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [droppedUndoCode, setDroppedUndoCode] = useState<string | null>(null);
-
-  useEffect(() => {
-    const sync = () => {
-      setEnrolledCourses(getEnrolledCourses());
-      setJoinRequests(getJoinRequests().filter((r) => r.status === 'pending'));
-    };
-    window.addEventListener(ENROLLMENT_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(ENROLLMENT_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
-  const allMaterials = useMemo(() => getAllCourseMaterials(), []);
 
   const selectedCourse = useMemo(
     () => (selectedCode ? enrolledCourses.find((c) => c.code === selectedCode) || null : null),
@@ -117,24 +103,21 @@ export const MyCoursesPage: React.FC = () => {
   }, [enrolledCourses, searchQuery, sortBy, allMaterials]);
 
   const handleOpenCourse = (code: string) => {
-    setSelectedCode(code);
     setSearchParams({ course: code, tab: activeTab });
   };
 
   const handleBackToCourses = () => {
-    setSelectedCode(null);
     setSearchParams({});
   };
 
   const handleSelectTab = (tab: CourseTab) => {
-    setActiveTab(tab);
     if (selectedCourse) {
       setSearchParams({ course: selectedCourse.code, tab });
     }
   };
 
   const handleDropCourse = (code: string) => {
-    dropEnrolledCourse(code);
+    dispatch(dropCourse(code));
     setDroppedUndoCode(code);
     handleBackToCourses();
   };
@@ -188,7 +171,7 @@ export const MyCoursesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  restoreEnrolledCourse(droppedUndoCode);
+                  dispatch(restoreCourse(droppedUndoCode));
                   setDroppedUndoCode(null);
                 }}
                 className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
@@ -215,7 +198,7 @@ export const MyCoursesPage: React.FC = () => {
                     <ArchivalStampBadge label={req.status} tone="amber" />
                     <button
                       type="button"
-                      onClick={() => cancelCourseJoinRequest(req.id)}
+                      onClick={() => dispatch(cancelJoinRequest(req.id))}
                       aria-label="Cancel request"
                       className="text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
@@ -266,7 +249,7 @@ export const MyCoursesPage: React.FC = () => {
                     a.courseCode === course.code &&
                     (a.status === 'pending' || a.status === 'overdue')
                 ).length;
-                const vaultCount = getPersonalArtifacts(course.code).length;
+                const vaultCount = allVaultItems.filter((v) => v.courseCode === course.code).length;
                 const att = mockAttendanceRecords.find((r) => r.courseCode === course.code);
                 const absPct = att ? att.absencePercentage : 0;
                 const attPct = att ? Math.max(0, 100 - absPct) : null;
@@ -349,12 +332,14 @@ export const MyCoursesPage: React.FC = () => {
         </div>
 
         {showJoinModal && (
-          <JoinCourseModal
-            enrolledCodes={enrolledCourses.map((c) => c.code)}
-            pendingCodes={joinRequests.map((r) => r.courseCode)}
-            onClose={() => setShowJoinModal(false)}
-            onSubmitted={() => {}}
-          />
+          <Suspense fallback={null}>
+            <JoinCourseModal
+              enrolledCodes={enrolledCourses.map((c) => c.code)}
+              pendingCodes={joinRequests.map((r) => r.courseCode)}
+              onClose={() => setShowJoinModal(false)}
+              onSubmitted={() => {}}
+            />
+          </Suspense>
         )}
       </div>
     );
@@ -433,21 +418,23 @@ export const MyCoursesPage: React.FC = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {activeTab === 'materials' && (
-          <MaterialsPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'assignments' && (
-          <AssignmentsPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'attendance' && (
-          <AttendancePage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'grades' && (
-          <YearWorkGradesPage embeddedCourseCode={selectedCourse.code} />
-        )}
-        {activeTab === 'vault' && (
-          <CoursePersonalVaultTab courseCode={selectedCourse.code} />
-        )}
+        <Suspense fallback={<PageLoader />}>
+          {activeTab === 'materials' && (
+            <MaterialsPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'assignments' && (
+            <AssignmentsPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'attendance' && (
+            <AttendancePage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'grades' && (
+            <YearWorkGradesPage embeddedCourseCode={selectedCourse.code} />
+          )}
+          {activeTab === 'vault' && (
+            <CoursePersonalVaultTab courseCode={selectedCourse.code} />
+          )}
+        </Suspense>
       </div>
     </div>
   );

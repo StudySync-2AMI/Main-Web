@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { useTranslation } from '../../../shared/LanguageContext';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
+  addPostExamFeedback,
   ExamFeedbackPhase,
-  submitPostExamFeedback,
-} from '../../../shared/postExamFeedbackStore';
+} from '../../../store/slices/feedbackSlice';
 import { CustomSelect } from '../../../shared/ui/CustomSelect';
 
 interface PostExamFeedbackModalProps {
@@ -21,6 +22,8 @@ export const PostExamFeedbackModal: React.FC<PostExamFeedbackModalProps> = ({
   onSubmitted,
 }) => {
   const { t } = useTranslation('campus');
+  const dispatch = useAppDispatch();
+  const existingFeedback = useAppSelector((s) => s.feedback.items);
 
   const [courseCode, setCourseCode] = useState(initialCourseCode);
   const [doctorName, setDoctorName] = useState(initialDoctor);
@@ -33,19 +36,25 @@ export const PostExamFeedbackModal: React.FC<PostExamFeedbackModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const res = submitPostExamFeedback({
-      courseCode: courseCode.trim().toUpperCase(),
-      phase,
-      doctorName: doctorName.trim() || 'Course Instructor',
-      difficulty,
-      doctorStrictness,
-      gpaEase,
-      advice: advice.trim(),
-    });
-    if (!res.ok) {
+    const normalizedCode = courseCode.trim().toUpperCase();
+    const isDup = existingFeedback.some(
+      (f) => f.courseCode === normalizedCode && f.phase === phase
+    );
+    if (isDup) {
       setError(t('ui.campus_components_Advisor.duplicate_feedback_error'));
       return;
     }
+    dispatch(
+      addPostExamFeedback({
+        courseCode: normalizedCode,
+        phase,
+        doctorName: doctorName.trim() || 'Course Instructor',
+        difficulty,
+        doctorStrictness,
+        gpaEase,
+        advice: advice.trim(),
+      })
+    );
     onSubmitted();
     onClose();
   };

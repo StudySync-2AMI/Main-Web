@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Bell,
   Check,
@@ -9,15 +9,15 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../shared/LanguageContext';
 import { ArchivalStampBadge, DotGridBackground } from '../../shared/ui/AtelierPrimitives';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   CAREER_TRACKS,
   CareerTrackSlug,
-  getTrackPreferences,
-  saveTrackPreferences,
-  TRACK_PREFS_UPDATED_EVENT,
+  setPrimaryTrack,
+  toggleTrackResource,
   TrackAlertScope,
-  TrackPreferences,
-} from '../../shared/trackPreferencesStore';
+  updateTrackPrefs,
+} from '../../store/slices/tracksSlice';
 
 interface TrackCatalogItem {
   id: string;
@@ -53,25 +53,10 @@ export const CareerTrackPage: React.FC = () => {
   const { t, language } = useTranslation('campus');
   const isAr = language === 'ar';
 
-  const [prefs, setPrefs] = useState<TrackPreferences>(() => getTrackPreferences());
+  const dispatch = useAppDispatch();
+  const prefs = useAppSelector((s) => s.tracks);
   const [viewedTrack, setViewedTrack] = useState<CareerTrackSlug>(prefs.primaryTrack);
   const [kindFilter, setKindFilter] = useState<'all' | 'course' | 'training'>('all');
-
-  useEffect(() => {
-    const sync = () => setPrefs(getTrackPreferences());
-    window.addEventListener(TRACK_PREFS_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(TRACK_PREFS_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
-  const updatePrefs = (patch: Partial<TrackPreferences>) => {
-    const next = { ...prefs, ...patch };
-    setPrefs(next);
-    saveTrackPreferences(next);
-  };
 
   const activeMeta = useMemo(
     () => CAREER_TRACKS.find((tr) => tr.slug === viewedTrack) || CAREER_TRACKS[0],
@@ -83,15 +68,6 @@ export const CareerTrackPage: React.FC = () => {
     if (kindFilter === 'all') return byTrack;
     return byTrack.filter((r) => r.kind === kindFilter);
   }, [viewedTrack, kindFilter]);
-
-  const toggleEnroll = (id: string) => {
-    const exists = prefs.enrolledResourceIds.includes(id);
-    updatePrefs({
-      enrolledResourceIds: exists
-        ? prefs.enrolledResourceIds.filter((x) => x !== id)
-        : [...prefs.enrolledResourceIds, id],
-    });
-  };
 
   const isPrimary = prefs.primaryTrack === viewedTrack;
 
@@ -150,12 +126,7 @@ export const CareerTrackPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                const selected = prefs.selectedTracks.includes(viewedTrack)
-                  ? prefs.selectedTracks
-                  : [...prefs.selectedTracks, viewedTrack];
-                updatePrefs({ primaryTrack: viewedTrack, selectedTracks: selected });
-              }}
+              onClick={() => dispatch(setPrimaryTrack(viewedTrack))}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto ${
                 isPrimary
                   ? 'bg-emerald-600 text-white'
@@ -192,7 +163,9 @@ export const CareerTrackPage: React.FC = () => {
                 <button
                   key={scope}
                   type="button"
-                  onClick={() => updatePrefs({ alertScope: scope, alertsEnabled: true })}
+                  onClick={() =>
+                    dispatch(updateTrackPrefs({ alertScope: scope, alertsEnabled: true }))
+                  }
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer capitalize ${
                     prefs.alertScope === scope && prefs.alertsEnabled
                       ? 'bg-blue-50 text-blue-700 border-blue-200'
@@ -290,7 +263,7 @@ export const CareerTrackPage: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => toggleEnroll(res.id)}
+                    onClick={() => dispatch(toggleTrackResource(res.id))}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
                       joined
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'

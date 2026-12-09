@@ -6,6 +6,8 @@ import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { NotificationBell, NotificationItem } from '../ui/NotificationBell';
 import { BrandLogo } from '../ui/BrandLogo';
+import { useAppDispatch } from '../../store/hooks';
+import { signOut } from '../../store/slices/sessionSlice';
 
 interface PortalHeaderProps {
   appName: string;
@@ -34,10 +36,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   notifications,
 }) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { t } = useTranslation('campus');
 
   const handleSignOut = () => {
-    localStorage.removeItem('studysync_active_role');
+    dispatch(signOut());
     navigate('/');
   };
   return (

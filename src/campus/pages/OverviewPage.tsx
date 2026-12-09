@@ -29,21 +29,7 @@ import {
 } from '../data/campusExtendedData';
 import { INITIAL_ASSIGNMENTS } from '../components/assignments/assignmentsData';
 import { useTranslation } from '../../shared/LanguageContext';
-import {
-  BROADCASTS_UPDATED_EVENT,
-  CourseBroadcast,
-  getCourseBroadcasts,
-} from '../../shared/courseBroadcastsStore';
-import {
-  getAllCourseMaterials,
-  MATERIALS_UPDATED_EVENT,
-} from '../../shared/courseMaterialsStore';
-import { CourseMaterial } from '../types/material';
-import {
-  ATTENDANCE_UPDATED_EVENT,
-  AttendanceSession,
-  getActiveAttendanceSessions,
-} from '../../shared/attendanceSessionStore';
+import { useAppSelector } from '../../store/hooks';
 
 const TASKS_STORAGE_KEY = 'studysync_home_tasks_v1';
 
@@ -78,15 +64,13 @@ export const OverviewPage: React.FC = () => {
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskCourse, setNewTaskCourse] = useState('CS301');
 
-  const [materials, setMaterials] = useState<CourseMaterial[]>(() =>
-    getAllCourseMaterials()
-  );
-  const [broadcasts, setBroadcasts] = useState<CourseBroadcast[]>(() =>
-    getCourseBroadcasts()
-  );
-  const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>(() =>
-    getActiveAttendanceSessions()
-  );
+  const materials = useAppSelector((s) => s.coursesFeed.materials);
+  const broadcasts = useAppSelector((s) => s.coursesFeed.broadcasts);
+  const allSessions = useAppSelector((s) => s.attendance.sessions);
+  const activeSessions = useMemo(() => {
+    const now = Date.now();
+    return allSessions.filter((s) => s.expiresAt === null || s.expiresAt > now);
+  }, [allSessions]);
 
   useEffect(() => {
     try {
@@ -95,24 +79,6 @@ export const OverviewPage: React.FC = () => {
       // ignore
     }
   }, [tasks]);
-
-  useEffect(() => {
-    const syncAll = () => {
-      setMaterials(getAllCourseMaterials());
-      setBroadcasts(getCourseBroadcasts());
-      setActiveSessions(getActiveAttendanceSessions());
-    };
-    window.addEventListener(MATERIALS_UPDATED_EVENT, syncAll);
-    window.addEventListener(BROADCASTS_UPDATED_EVENT, syncAll);
-    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncAll);
-    window.addEventListener('storage', syncAll);
-    return () => {
-      window.removeEventListener(MATERIALS_UPDATED_EVENT, syncAll);
-      window.removeEventListener(BROADCASTS_UPDATED_EVENT, syncAll);
-      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncAll);
-      window.removeEventListener('storage', syncAll);
-    };
-  }, []);
 
   const handleAddTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -485,7 +451,7 @@ export const OverviewPage: React.FC = () => {
 
           {/* RIGHT COLUMN (1 column): Course Broadcasts, Pending Work, Exams */}
           <div className="space-y-5 min-w-0">
-            {/* 1. Doctor & TA Course Updates (live-synced from courseBroadcastsStore) */}
+            {/* 1. Doctor & TA Course Updates (live-synced from coursesFeedSlice) */}
             <section className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">

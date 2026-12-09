@@ -20,11 +20,7 @@ import {
   Ban,
   BookOpen,
 } from 'lucide-react';
-import {
-  BROADCASTS_UPDATED_EVENT,
-  CourseBroadcast,
-  getCourseBroadcasts,
-} from '../../../shared/courseBroadcastsStore';
+import { useAppSelector } from '../../../store/hooks';
 
 interface MaterialsExplorerProps {
   courses: CourseSubject[];
@@ -52,8 +48,13 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
   const [previewItem, setPreviewItem] = useState<CourseMaterial | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
-  const [broadcasts, setBroadcasts] = useState<CourseBroadcast[]>(() =>
-    embeddedCourseCode ? getCourseBroadcasts(embeddedCourseCode) : []
+  const allBroadcasts = useAppSelector((s) => s.coursesFeed.broadcasts);
+  const broadcasts = useMemo(
+    () =>
+      embeddedCourseCode
+        ? allBroadcasts.filter((b) => b.courseCode === embeddedCourseCode)
+        : [],
+    [allBroadcasts, embeddedCourseCode]
   );
   const [channelFilter, setChannelFilter] = useState<'all' | 'doctor' | 'ta'>('all');
 
@@ -169,14 +170,6 @@ export const MaterialsExplorer: React.FC<MaterialsExplorerProps> = ({
   useEffect(() => {
     if (embeddedCourseCode) {
       setSelectedCourse(embeddedCourseCode);
-      const syncBroadcasts = () => setBroadcasts(getCourseBroadcasts(embeddedCourseCode));
-      syncBroadcasts();
-      window.addEventListener(BROADCASTS_UPDATED_EVENT, syncBroadcasts);
-      window.addEventListener('storage', syncBroadcasts);
-      return () => {
-        window.removeEventListener(BROADCASTS_UPDATED_EVENT, syncBroadcasts);
-        window.removeEventListener('storage', syncBroadcasts);
-      };
     }
   }, [embeddedCourseCode]);
 

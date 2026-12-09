@@ -1,3 +1,5 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
 export type PersonalArtifactType = 'note' | 'image' | 'file' | 'voice';
 export type PersonalNoteTag = 'summary' | 'reminder' | 'question';
 
@@ -15,8 +17,7 @@ export interface PersonalArtifact {
   createdAt: string;
 }
 
-const STORAGE_KEY = 'studysync_personal_vault_v1';
-export const VAULT_UPDATED_EVENT = 'studysync_vault_updated';
+export const VAULT_STORAGE_KEY = 'studysync_personal_vault_v1';
 
 const SEED_ARTIFACTS: PersonalArtifact[] = [
   {
@@ -47,9 +48,9 @@ const SEED_ARTIFACTS: PersonalArtifact[] = [
   },
 ];
 
-function readVault(): PersonalArtifact[] {
+function loadVault(): PersonalArtifact[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(VAULT_STORAGE_KEY);
     if (!raw) return SEED_ARTIFACTS;
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : SEED_ARTIFACTS;
@@ -58,41 +59,47 @@ function readVault(): PersonalArtifact[] {
   }
 }
 
-function writeVault(items: PersonalArtifact[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent(VAULT_UPDATED_EVENT));
-  } catch {
-    // ignore storage quota errors
-  }
+interface VaultState {
+  items: PersonalArtifact[];
 }
 
-export function getPersonalArtifacts(courseCode: string): PersonalArtifact[] {
-  return readVault().filter((a) => a.courseCode === courseCode);
-}
+const initialState: VaultState = {
+  items: loadVault(),
+};
 
-export function addPersonalArtifact(
-  item: Omit<PersonalArtifact, 'id' | 'createdAt'>
-): PersonalArtifact {
-  const created: PersonalArtifact = {
-    ...item,
-    id: `vault-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    createdAt: 'Just now',
-  };
-  writeVault([created, ...readVault()]);
-  return created;
-}
+const vaultSlice = createSlice({
+  name: 'vault',
+  initialState,
+  reducers: {
+    addVaultArtifact(
+      state,
+      action: PayloadAction<Omit<PersonalArtifact, 'id' | 'createdAt'>>
+    ) {
+      state.items.unshift({
+        ...action.payload,
+        id: `vault-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        createdAt: 'Just now',
+      });
+    },
+    removeVaultArtifact(state, action: PayloadAction<string>) {
+      state.items = state.items.filter((a) => a.id !== action.payload);
+    },
+    restoreVaultArtifact(state, action: PayloadAction<PersonalArtifact>) {
+      if (!state.items.some((a) => a.id === action.payload.id)) {
+        state.items.unshift(action.payload);
+      }
+    },
+    resetVault(state) {
+      state.items = SEED_ARTIFACTS;
+    },
+  },
+});
 
-export function removePersonalArtifact(id: string): PersonalArtifact | null {
-  const all = readVault();
-  const target = all.find((a) => a.id === id) || null;
-  writeVault(all.filter((a) => a.id !== id));
-  return target;
-}
-
-export function restorePersonalArtifact(item: PersonalArtifact): void {
-  const all = readVault();
-  if (all.some((a) => a.id === item.id)) return;
-  writeVault([item, ...all]);
-}
+export const {
+  addVaultArtifact,
+  removeVaultArtifact,
+  restoreVaultArtifact,
+  resetVault,
+} = vaultSlice.actions;
+export default vaultSlice.reducer;
 
